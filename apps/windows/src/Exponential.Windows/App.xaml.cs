@@ -27,8 +27,6 @@ public partial class App : Application
         Program.Trace("app constructor");
         InitializeComponent();
         Program.Trace("app xaml loaded");
-        DebugSettings.XamlResourceReferenceFailed += (_, e) => Program.Trace("xaml resource: " + e.Message);
-        DebugSettings.BindingFailed += (_, e) => Program.Trace("binding: " + e.Message);
         Services = new AppServices();
         Program.Trace("services");
         Ui.TextScale = Math.Clamp(Services.Settings.Value.TextScale, 0.85, 2.0);
