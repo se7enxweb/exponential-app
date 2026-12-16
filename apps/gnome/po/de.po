@@ -13,6 +13,91 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: data/app.desktop.in:2
+msgid "@APP_NAME@"
+msgstr "@APP_NAME@"
+
+#: data/app.desktop.in:3
+msgid "Content Manager"
+msgstr "Inhaltsverwaltung"
+
+#: data/app.desktop.in:4
+msgid "Read, edit and run the content of Exponential sites"
+msgstr "Inhalte von Exponential-Sites lesen, bearbeiten und verwalten"
+
+#. Translators: search terms, separated and ended by semicolons; do not translate "Exponential"
+#: data/app.desktop.in:11
+msgid "Exponential;CMS;content;website;publish;editor;"
+msgstr "Exponential;CMS;Inhalt;Website;veröffentlichen;Redaktion;"
+
+#: data/app.metainfo.xml.in:8
+msgid "Read, edit and run your Exponential sites"
+msgstr "Ihre Exponential-Sites lesen, bearbeiten und verwalten"
+
+#: data/app.metainfo.xml.in:13
+msgid "The free app for every Exponential site. Browse a site’s content tree, read articles with their images and media, search, keep bookmarks and read offline — on as many sites as you like."
+msgstr "Die freie App für jede Exponential-Site. Durchsuchen Sie den Inhaltsbaum einer Site, lesen Sie Artikel mit Bildern und Medien, suchen Sie, setzen Sie Lesezeichen und lesen Sie offline – auf so vielen Sites, wie Sie möchten."
+
+#: data/app.metainfo.xml.in:17
+msgid "Sign in with your site account to do more:"
+msgstr "Melden Sie sich mit Ihrem Konto der Site an, um mehr zu tun:"
+
+#: data/app.metainfo.xml.in:19
+msgid "Create and edit content with a form for every field of its class, save drafts and publish"
+msgstr "Inhalte mit einem Formular für jedes Feld ihrer Klasse erstellen und bearbeiten, Entwürfe speichern und veröffentlichen"
+
+#: data/app.metainfo.xml.in:20
+msgid "Upload images with a description for people who cannot see them"
+msgstr "Bilder mit einer Beschreibung für Menschen hochladen, die sie nicht sehen können"
+
+#: data/app.metainfo.xml.in:21
+msgid "See the health of the system, your notifications and the cache, and purge it"
+msgstr "Den Zustand des Systems, Ihre Benachrichtigungen und den Cache sehen und ihn leeren"
+
+#: data/app.metainfo.xml.in:23
+msgid "The app shows only what your account on the site allows, and nothing the site does not offer. It collects no data: no analytics, no tracking."
+msgstr "Die App zeigt nur, was Ihr Konto auf der Site erlaubt, und nichts, was die Site nicht anbietet. Sie sammelt keine Daten: keine Analyse, kein Tracking."
+
+#: data/app.metainfo.xml.in:45 src/ui/admin.vala:435
+msgid "Exponential"
+msgstr "Exponential"
+
+#: data/app.metainfo.xml.in:46
+msgid "CMS"
+msgstr "CMS"
+
+#: data/app.metainfo.xml.in:47
+msgid "content"
+msgstr "Inhalt"
+
+#: data/app.metainfo.xml.in:48
+msgid "website"
+msgstr "Website"
+
+#: data/app.metainfo.xml.in:49
+msgid "publish"
+msgstr "veröffentlichen"
+
+#: data/app.metainfo.xml.in:68
+msgid "A site’s home page with its content"
+msgstr "Die Startseite einer Site mit ihren Inhalten"
+
+#: data/app.metainfo.xml.in:72
+msgid "An article with rich text and images"
+msgstr "Ein Artikel mit formatiertem Text und Bildern"
+
+#: data/app.metainfo.xml.in:76
+msgid "Editing content with a form for every field"
+msgstr "Inhalte mit einem Formular für jedes Feld bearbeiten"
+
+#: data/app.metainfo.xml.in:80
+msgid "The system status of a site in dark style"
+msgstr "Der Systemstatus einer Site im dunklen Stil"
+
+#: data/app.metainfo.xml.in:88
+msgid "The first version of the GNOME app: reader, editor and admin modes, sign-in with OAuth and PKCE, offline reading, English and German."
+msgstr "Die erste Version der GNOME-App: Lesen, Bearbeiten und Verwalten, Anmeldung mit OAuth und PKCE, Offline-Lesen, Englisch und Deutsch."
+
 #: src/application.vala:45
 msgid "%d waiting draft was saved."
 msgid_plural "%d waiting drafts were saved."
@@ -157,6 +242,7 @@ msgstr "Über %s"
 msgid "Built on the Exponential App"
 msgstr "Gebaut auf der Exponential App"
 
+#. 2. version
 #: src/ui/about.vala:88 src/ui/about.vala:98
 msgid "Version"
 msgstr "Version"
@@ -185,6 +271,7 @@ msgstr "Veröffentlichungsdatum"
 msgid "Build Date"
 msgstr "Erstellungsdatum"
 
+#. 3. copyright, 4. license
 #: src/ui/about.vala:107
 msgid "Copyright and License"
 msgstr "Copyright und Lizenz"
@@ -205,6 +292,7 @@ msgstr "Lizenz"
 msgid "GNU General Public License v2.0 or later (GPL-2.0-or-later)"
 msgstr "GNU General Public License v2.0 oder neuer (GPL-2.0-or-later)"
 
+#. 5. credits
 #: src/ui/about.vala:120
 msgid "Credits"
 msgstr "Mitwirkende"
@@ -229,6 +317,7 @@ msgstr "Alle, die Exponential bauen, testen und übersetzen"
 msgid "Open-Source Components"
 msgstr "Open-Source-Komponenten"
 
+#. 6. support
 #: src/ui/about.vala:138
 msgid "Support"
 msgstr "Hilfe"
@@ -249,6 +338,7 @@ msgstr "Ein Problem melden"
 msgid "Commercial Support by 7x"
 msgstr "Kommerzielle Unterstützung durch 7x"
 
+#. 7. extending, 8. build your own
 #: src/ui/about.vala:147
 msgid "Extending"
 msgstr "Erweitern"
@@ -281,6 +371,7 @@ msgstr "Klonen Sie das Repository, bearbeiten Sie config/app.config.json, führe
 msgid "Source Code"
 msgstr "Quellcode"
 
+#. 9. links
 #: src/ui/about.vala:160
 msgid "Links"
 msgstr "Links"
@@ -485,7 +576,7 @@ msgstr "Genau die zwischengespeicherten Einträge dieser Tags werden geleert: %s
 
 #: src/ui/admin.vala:365 src/ui/dialogs.vala:27 src/ui/dialogs.vala:369
 #: src/ui/editor.vala:214 src/ui/editor.vala:676 src/ui/richtexteditor.vala:117
-#: src/ui/window.vala:440
+#: src/ui/window.vala:452
 msgid "_Cancel"
 msgstr "_Abbrechen"
 
@@ -512,10 +603,6 @@ msgstr "Site"
 #: src/ui/admin.vala:432 src/ui/dialogs.vala:40 src/ui/richtexteditor.vala:114
 msgid "Address"
 msgstr "Adresse"
-
-#: src/ui/admin.vala:435
-msgid "Exponential"
-msgstr "Exponential"
 
 #: src/ui/admin.vala:436
 msgid "API Version"
@@ -557,7 +644,7 @@ msgstr "Aus oder nicht erreichbar"
 msgid "Feature Sets"
 msgstr "Funktionssätze"
 
-#: src/ui/admin.vala:446 src/ui/editors.vala:386
+#: src/ui/admin.vala:446 src/ui/editors.vala:387
 msgid "None"
 msgstr "Keine"
 
@@ -621,6 +708,7 @@ msgstr "Wird geprüft …"
 msgid "Exponential %s, API version %s. Check the name and add the site."
 msgstr "Exponential %s, API-Version %s. Prüfen Sie den Namen und fügen Sie die Site hinzu."
 
+#. ---- General ----
 #: src/ui/dialogs.vala:145 src/ui/dialogs.vala:396
 msgid "General"
 msgstr "Allgemein"
@@ -705,6 +793,7 @@ msgstr "Gespeicherte Antworten und Bilder entfernen; für offline gespeicherte I
 msgid "Offline storage cleared."
 msgstr "Offline-Speicher geleert."
 
+#. ---- Sites and account ----
 #: src/ui/dialogs.vala:247 src/ui/dialogs.vala:250
 msgid "Sites"
 msgstr "Sites"
@@ -717,7 +806,7 @@ msgstr "Die erste Site wird geöffnet, wenn die App ohne Site startet."
 msgid "Account on %s"
 msgstr "Konto bei %s"
 
-#: src/ui/dialogs.vala:270 src/ui/window.vala:408
+#: src/ui/dialogs.vala:270 src/ui/window.vala:420
 msgid "Signed in"
 msgstr "Angemeldet"
 
@@ -729,7 +818,7 @@ msgstr "Nicht angemeldet"
 msgid "Reading works without signing in"
 msgstr "Lesen geht auch ohne Anmeldung"
 
-#: src/ui/dialogs.vala:272 src/ui/window.vala:415 src/ui/window.vala:418
+#: src/ui/dialogs.vala:272 src/ui/window.vala:427 src/ui/window.vala:430
 msgid "Sign Out"
 msgstr "Abmelden"
 
@@ -761,7 +850,7 @@ msgstr "%s (für offline gespeichert: %s; Bilder: %s) von %s"
 msgid "Open now"
 msgstr "Jetzt geöffnet"
 
-#: src/ui/dialogs.vala:341 src/ui/editors.vala:477
+#: src/ui/dialogs.vala:341 src/ui/editors.vala:478
 msgid "Move Up"
 msgstr "Nach oben"
 
@@ -921,7 +1010,7 @@ msgstr "Wählen Sie zuerst einen Ort."
 msgid "You may not create content here."
 msgstr "Sie dürfen hier keine Inhalte erstellen."
 
-#: src/ui/editor.vala:375 src/ui/editor.vala:396 src/ui/window.vala:132
+#: src/ui/editor.vala:375 src/ui/editor.vala:396 src/ui/window.vala:144
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -1045,11 +1134,11 @@ msgstr "Wählen Sie Bilder aus Ihren Dateien. Jedes erhält einen Namen und eine
 msgid "Choose a folder"
 msgstr "Ordner wählen"
 
-#: src/ui/editor.vala:778 src/ui/editors.vala:332 src/ui/render.vala:131
+#: src/ui/editor.vala:778 src/ui/editors.vala:333 src/ui/render.vala:131
 msgid "Images"
 msgstr "Bilder"
 
-#: src/ui/editor.vala:817 src/ui/editors.vala:491 src/ui/reader.vala:792
+#: src/ui/editor.vala:817 src/ui/editors.vala:492 src/ui/reader.vala:792
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -1057,7 +1146,7 @@ msgstr "Entfernen"
 msgid "Alternative Text (required)"
 msgstr "Alternativtext (erforderlich)"
 
-#: src/ui/editor.vala:827 src/ui/editors.vala:318
+#: src/ui/editor.vala:827 src/ui/editors.vala:319
 msgid "Alternative Text"
 msgstr "Alternativtext"
 
@@ -1143,75 +1232,75 @@ msgstr "Linktext"
 msgid "Enter an address that starts with https://, http://, mailto: or tel:."
 msgstr "Geben Sie eine Adresse ein, die mit https://, http://, mailto: oder tel: beginnt."
 
-#: src/ui/editors.vala:288 src/ui/editors.vala:307
+#: src/ui/editors.vala:288 src/ui/editors.vala:308
 msgid "No file"
 msgstr "Keine Datei"
 
-#: src/ui/editors.vala:296 src/ui/editors.vala:439
+#: src/ui/editors.vala:297 src/ui/editors.vala:440
 msgid "C_hoose…"
 msgstr "_Auswählen …"
 
-#: src/ui/editors.vala:298
+#: src/ui/editors.vala:299
 msgid "Choose a file for %s"
 msgstr "Datei für %s auswählen"
 
-#: src/ui/editors.vala:304
+#: src/ui/editors.vala:305
 msgid "Remove the new file"
 msgstr "Die neue Datei entfernen"
 
-#: src/ui/editors.vala:319
+#: src/ui/editors.vala:320
 msgid "Describe the image for people who cannot see it."
 msgstr "Beschreiben Sie das Bild für Menschen, die es nicht sehen können."
 
-#: src/ui/editors.vala:329
+#: src/ui/editors.vala:330
 msgid "Choose a File for %s"
 msgstr "Datei für %s auswählen"
 
-#: src/ui/editors.vala:369
+#: src/ui/editors.vala:370
 msgid "Describe the image (alternative text)."
 msgstr "Beschreiben Sie das Bild (Alternativtext)."
 
-#: src/ui/editors.vala:414
+#: src/ui/editors.vala:415
 msgid "%s (separated by commas)"
 msgstr "%s (durch Kommas getrennt)"
 
-#: src/ui/editors.vala:439
+#: src/ui/editors.vala:440
 msgid "_Add…"
 msgstr "_Hinzufügen …"
 
-#: src/ui/editors.vala:440
+#: src/ui/editors.vala:441
 msgid "Choose content for %s"
 msgstr "Inhalt für %s auswählen"
 
-#: src/ui/editors.vala:463
+#: src/ui/editors.vala:464
 msgid "Nothing chosen"
 msgstr "Nichts ausgewählt"
 
-#: src/ui/editors.vala:484
+#: src/ui/editors.vala:485
 msgid "Move Down"
 msgstr "Nach unten"
 
-#: src/ui/editors.vala:492
+#: src/ui/editors.vala:493
 msgid "Remove %s"
 msgstr "%s entfernen"
 
-#: src/ui/editors.vala:542
+#: src/ui/editors.vala:543
 msgid "Not editable in the app"
 msgstr "In der App nicht bearbeitbar"
 
-#: src/ui/editors.vala:544
+#: src/ui/editors.vala:545
 msgid "Edit on the Website"
 msgstr "Auf der Website bearbeiten"
 
-#: src/ui/editors.vala:600
+#: src/ui/editors.vala:601
 msgid "Choose Content"
 msgstr "Inhalt auswählen"
 
-#: src/ui/editors.vala:607 src/ui/editors.vala:610
+#: src/ui/editors.vala:608 src/ui/editors.vala:611
 msgid "Search by name"
 msgstr "Nach Namen suchen"
 
-#: src/ui/editors.vala:677
+#: src/ui/editors.vala:678
 msgid "_Choose This Location"
 msgstr "Diesen Ort _wählen"
 
@@ -1223,7 +1312,7 @@ msgstr "Wird geladen"
 msgid "_Try Again"
 msgstr "_Erneut versuchen"
 
-#: src/ui/page.vala:79 src/ui/window.vala:427
+#: src/ui/page.vala:79 src/ui/window.vala:439
 msgid "_Sign In"
 msgstr "_Anmelden"
 
@@ -1539,144 +1628,85 @@ msgstr "Cache"
 msgid "System"
 msgstr "System"
 
-#: src/ui/window.vala:101 src/ui/window.vala:102
+#: src/ui/window.vala:113 src/ui/window.vala:114
 msgid "Switch Site"
 msgstr "Site wechseln"
 
-#: src/ui/window.vala:106
+#: src/ui/window.vala:118
 msgid "_Preferences"
 msgstr "_Einstellungen"
 
-#: src/ui/window.vala:107
+#: src/ui/window.vala:119
 msgid "_Keyboard Shortcuts"
 msgstr "_Tastenkürzel"
 
-#: src/ui/window.vala:108
+#: src/ui/window.vala:120
 msgid "_About %s"
 msgstr "_Info zu %s"
 
-#: src/ui/window.vala:114
+#: src/ui/window.vala:126
 msgid "Main Menu"
 msgstr "Hauptmenü"
 
-#: src/ui/window.vala:121
+#: src/ui/window.vala:133
 msgid "Destinations"
 msgstr "Ziele"
 
-#: src/ui/window.vala:132
+#: src/ui/window.vala:144
 msgid "Read"
 msgstr "Lesen"
 
-#: src/ui/window.vala:132
+#: src/ui/window.vala:144
 msgid "Administer"
 msgstr "Verwalten"
 
-#: src/ui/window.vala:149
+#. ---- content ----
+#: src/ui/window.vala:161
 msgid "Offline – showing saved content"
 msgstr "Offline – gespeicherte Inhalte werden angezeigt"
 
-#: src/ui/window.vala:150
+#: src/ui/window.vala:162
 msgid "_Retry"
 msgstr "_Erneut versuchen"
 
-#: src/ui/window.vala:299
+#: src/ui/window.vala:311
 msgid "%d unread notification"
 msgid_plural "%d unread notifications"
 msgstr[0] "%d ungelesene Benachrichtigung"
 msgstr[1] "%d ungelesene Benachrichtigungen"
 
-#: src/ui/window.vala:397
+#: src/ui/window.vala:409
 msgid "_Add Site…"
 msgstr "Site _hinzufügen …"
 
-#: src/ui/window.vala:398
+#: src/ui/window.vala:410
 msgid "_Manage Sites…"
 msgstr "Sites _verwalten …"
 
-#: src/ui/window.vala:411
+#: src/ui/window.vala:423
 msgid "Personal API key"
 msgstr "Persönlicher API-Schlüssel"
 
-#: src/ui/window.vala:431
+#: src/ui/window.vala:443
 msgid "Sign in to edit and administer this site"
 msgstr "Melden Sie sich an, um diese Site zu bearbeiten und zu verwalten"
 
-#: src/ui/window.vala:438
+#: src/ui/window.vala:450
 msgid "Sign Out?"
 msgstr "Abmelden?"
 
-#: src/ui/window.vala:439
+#: src/ui/window.vala:451
 msgid "Your sign-in and the content saved with it for %s are removed from this device. Reading stays possible."
 msgstr "Ihre Anmeldung und die damit gespeicherten Inhalte für %s werden von diesem Gerät entfernt. Lesen bleibt möglich."
 
-#: src/ui/window.vala:441
+#: src/ui/window.vala:453
 msgid "_Sign Out"
 msgstr "_Abmelden"
 
-#: src/ui/window.vala:478
+#: src/ui/window.vala:494
 msgid "This screen is not available in this version of the app."
 msgstr "Diese Ansicht gibt es in dieser Version der App nicht."
 
-#: src/ui/window.vala:481
+#: src/ui/window.vala:497
 msgid "The link could not be opened."
 msgstr "Der Link konnte nicht geöffnet werden."
-
-#: data/app.desktop.in:3 data/app.metainfo.xml.in:7
-msgid "@APP_NAME@"
-msgstr "@APP_NAME@"
-
-#: data/app.desktop.in:4
-msgid "Content Manager"
-msgstr "Inhaltsverwaltung"
-
-#: data/app.desktop.in:5
-msgid "Read, edit and run the content of Exponential sites"
-msgstr "Inhalte von Exponential-Sites lesen, bearbeiten und verwalten"
-
-#: data/app.desktop.in:12
-msgid "Exponential;CMS;content;website;publish;editor;"
-msgstr "Exponential;CMS;Inhalt;Website;veröffentlichen;Redaktion;"
-
-#: data/app.metainfo.xml.in:8
-msgid "Read, edit and run your Exponential sites"
-msgstr "Ihre Exponential-Sites lesen, bearbeiten und verwalten"
-
-#: data/app.metainfo.xml.in:13
-msgid "The free app for every Exponential site. Browse a site’s content tree, read articles with their images and media, search, keep bookmarks and read offline — on as many sites as you like."
-msgstr "Die freie App für jede Exponential-Site. Durchsuchen Sie den Inhaltsbaum einer Site, lesen Sie Artikel mit Bildern und Medien, suchen Sie, setzen Sie Lesezeichen und lesen Sie offline – auf so vielen Sites, wie Sie möchten."
-
-#: data/app.metainfo.xml.in:17
-msgid "Sign in with your site account to do more:"
-msgstr "Melden Sie sich mit Ihrem Konto der Site an, um mehr zu tun:"
-
-#: data/app.metainfo.xml.in:19
-msgid "Create and edit content with a form for every field of its class, save drafts and publish"
-msgstr "Inhalte mit einem Formular für jedes Feld ihrer Klasse erstellen und bearbeiten, Entwürfe speichern und veröffentlichen"
-
-#: data/app.metainfo.xml.in:20
-msgid "Upload images with a description for people who cannot see them"
-msgstr "Bilder mit einer Beschreibung für Menschen hochladen, die sie nicht sehen können"
-
-#: data/app.metainfo.xml.in:21
-msgid "See the health of the system, your notifications and the cache, and purge it"
-msgstr "Den Zustand des Systems, Ihre Benachrichtigungen und den Cache sehen und ihn leeren"
-
-#: data/app.metainfo.xml.in:23
-msgid "The app shows only what your account on the site allows, and nothing the site does not offer. It collects no data: no analytics, no tracking."
-msgstr "Die App zeigt nur, was Ihr Konto auf der Site erlaubt, und nichts, was die Site nicht anbietet. Sie sammelt keine Daten: keine Analyse, kein Tracking."
-
-#: data/app.metainfo.xml.in:68
-msgid "A site’s home page with its content"
-msgstr "Die Startseite einer Site mit ihren Inhalten"
-
-#: data/app.metainfo.xml.in:72
-msgid "An article with rich text and images"
-msgstr "Ein Artikel mit formatiertem Text und Bildern"
-
-#: data/app.metainfo.xml.in:76
-msgid "Editing content with a form for every field"
-msgstr "Inhalte mit einem Formular für jedes Feld bearbeiten"
-
-#: data/app.metainfo.xml.in:80
-msgid "The system status of a site in dark style"
-msgstr "Der Systemstatus einer Site im dunklen Stil"

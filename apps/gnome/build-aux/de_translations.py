@@ -414,4 +414,9 @@ DE = {
 "Documentation": "Dokumentation",
 "Link, opens %s in the browser": "Link, öffnet %s im Browser",
 "License text": "Lizenztext",
+"CMS": "CMS",
+"content": "Inhalt",
+"website": "Website",
+"publish": "veröffentlichen",
+"The first version of the GNOME app: reader, editor and admin modes, sign-in with OAuth and PKCE, offline reading, English and German.": "Die erste Version der GNOME-App: Lesen, Bearbeiten und Verwalten, Anmeldung mit OAuth und PKCE, Offline-Lesen, Englisch und Deutsch.",
 }

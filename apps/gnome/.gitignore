@@ -10,3 +10,4 @@
 *.snap
 /build-*.log
 __pycache__/
+/po/*.pot
