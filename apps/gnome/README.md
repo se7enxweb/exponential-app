@@ -1,0 +1,112 @@
+# Exponential for GNOME
+
+The native GNOME app of the [Exponential App](../../docs/spec.md): GTK 4 and libadwaita, written in Vala. Reader,
+editor and admin modes for any Exponential 6.0.15+ site, built to the GNOME Human Interface Guidelines.
+
+- **Reader** — home (hero and cards), browse the tree with breadcrumb and sort, content with native rich text,
+  image viewer, media and files, relations, links and keywords; search as you type with class filters and recent
+  searches; bookmarks; save for offline; several sites.
+- **Editor** — sign in with OAuth 2 and PKCE in your browser (or a personal API key), create content (parent,
+  class, language), edit with a field editor per datatype, save drafts, preview, publish (with the conflict dialog),
+  discard; upload images with alternative text, progress and retry.
+- **Admin** — dashboard tiles, notifications (read, unread, dismiss, mark all), cache status and purge (site,
+  subtree, tags), system health, versions, schema hash and feature sets with a diagnostic summary to copy.
+
+Everything the site does not offer is hidden or explained with the setting that switches it on; nothing is faked.
+
+## Build and run
+
+Dependencies: Meson ≥ 1.1, Vala, GTK ≥ 4.14, libadwaita ≥ 1.5, libsoup 3, json-glib, SQLite 3, libsecret, gettext.
+The read models come from [exponentialcms-client-vala](https://github.com/se7enxweb/exponentialcms-client-vala)
+(a Meson subproject, fetched at setup).
+
+```bash
+cd apps/gnome
+meson setup build
+meson compile -C build
+meson test -C build --no-suite exponentialcms-client     # unit + integration (mock server) + data checks
+meson devenv -C build ./src/exponential-app
+```
+
+Without the dependencies on the host: `podman run --rm -v $PWD/../..:/src:Z -w /src/apps/gnome <image> build-aux/container-build.sh`
+with the Fedora packages listed in `.github/workflows/linux-gnome.yml`.
+
+Flatpak (GNOME 51 runtime): `flatpak-builder --user --install build-flatpak packaging/flatpak/earth.exponential.App.json`.
+Snap: from the repository root, `cp apps/gnome/packaging/snap/snapcraft.yaml . && snapcraft pack`.
+
+## White-label
+
+The build reads `config/app.config.json` of the repository (spec section 14) and embeds it; another configuration:
+
+```bash
+meson setup build -Dapp_config=/path/to/acme.config.json -Dapp_id=com.acme.News
+```
+
+The name, URL scheme (sign-in redirect and deep links, also written into the desktop file), primary color, font,
+sites (and whether users may add their own), modes, features and media defaults all come from it. The build
+**fails** when `brand.primary` is not a color or cannot be shifted to 4.5:1 contrast (`build-aux/brand_check.py`,
+the same OKLCH tone shift the app applies at run time). Icons: replace `data/icons/app.svg` and
+`app-symbolic.svg` (placeholders until `design/brand/` has the masters).
+
+## How it is put together
+
+| Part | Where |
+|---|---|
+| Configuration, PKCE, contrast, routes, errors, field values, rich text parser, offline cache (no GTK) | `src/*.vala` → `libexponential-core`, unit-tested |
+| Transport: REST with ETag cache, GraphQL, multipart uploads, feature sets, token refresh | `src/http.vala` |
+| Sign-in (scheme handler or loopback), tokens in the Secret Service | `src/auth.vala`, `src/secrets.vala` |
+| Capability discovery, modes, sites | `src/workspace.vala`, `src/store.vala` |
+| Screens | `src/ui/` (reader, editor, admin, dialogs) |
+| GraphQL documents | `contract/graphql/*.graphql`, built into the resources |
+
+**Sign-in.** The app is a public client with PKCE S256. The browser is opened through `Gtk.UriLauncher` (the
+OpenURI portal inside Flatpak). The redirect is `{urlScheme}:/oauth/callback`; the desktop file registers the app as
+the handler of that scheme and the running instance receives it (`GApplication` open). A site entry may name a
+loopback redirect (`sites.list[].oauth.redirectUri: "http://127.0.0.1:47913/oauth/callback"`) that the app answers
+itself. Tokens and API keys are stored only in the Secret Service (libsecret; in Flatpak through the secret portal).
+
+**Offline.** Every answer of the core API is kept in SQLite (`~/.cache/earth.exponential.App/cache.sqlite`) with its
+ETag; screens show the stored answer at once and refresh it (stale-while-revalidate, "Updated … ago" after five
+minutes, an offline banner). LRU eviction above the limit (default 200 MB), pinned content is never evicted, signing
+out deletes the site's private entries, offline search runs over cached names and text. Images have their own disk
+cache (150 MB). Saves made offline wait and are sent when the site answers again; publishing is never queued.
+
+**Accessibility.** Every control has an accessible name; headings are marked; errors are alerts; images use the
+content's alternative text, decorative ones are hidden. Text size 85–200 % in Preferences (on top of the system's),
+high contrast, light and dark. Keyboard: `Ctrl+F` and `/` search, `Ctrl+R`/`F5` refresh, `Esc` and `Alt+←` back,
+`Ctrl+S` save draft, `Ctrl+Enter` publish, `Ctrl+D` bookmark, `Ctrl+B`/`I`/`K` in rich text, `Ctrl+,`
+preferences, `Ctrl+?` shortcuts.
+
+**Languages.** English and German (formal “Sie”), gettext (`po/`); the app language can be chosen in Preferences.
+
+## Not in 1.0 (later, as the parity matrix says)
+
+E5 Locations, E6 Translations, E7 Versions and diff, edit locks, A2 Approvals, A4 Users, search suggestions and
+facets, server bookmark sync. Deep links to these routes say that the screen is not in this version.
+
+## Deviations from the spec
+
+None for the Linux column of the parity matrix. Notes where the spec and the kernel differ (the app follows the
+kernel's documentation, `doc/eng-us/headless/datatypes.md`):
+
+- `ezselection` is written as the option **names**, `|`-separated (the spec table says ids, `-`-separated).
+- `eztime` is written as `HH:MM` (the spec table says seconds since midnight).
+- E3 Preview renders the form locally; the core contract cannot read a draft (G1), so there is no server
+  rendering of the draft to show.
+- The mode switcher is the sidebar's three sections (Read, Edit, Administer) — the GNOME pattern — rather than a
+  segmented control; only modes the user has appear.
+
+## Client and API gaps found while building
+
+- **exponentialcms-client-vala 0.0.1**: `Client.call()` sends no `If-None-Match`, does not expose `ETag`, status or
+  `X-Request-Id`, has no hook for token refresh and throws a plain error for every non-2xx answer. The app uses
+  the generated **models** and its own transport (`src/http.vala`). Wanted in the client: conditional requests,
+  response metadata, an auth provider callback, RFC 9457 problems as typed errors.
+- **OAuth redirect URIs (extends G2)**: the kernel compares `redirect_uri` by exact string with the single
+  `endpoint_uri` of a client (`ezpRestClient::isEndPointValid`). A client therefore has exactly one redirect URI, and
+  the loopback redirect of RFC 8252 (any port) cannot work: a loopback client must use a fixed port. Needed: several
+  redirect URIs per client and loopback port matching per RFC 8252 section 7.3.
+- **Access answers**: `access.check` and `access.capabilities` answer shapes are not in the core contract; the app
+  reads them defensively. They should join the contract (G1).
+- **Draft editing discovery (G4)**: nothing tells a client whether `DraftEditing` is on; the app tries
+  `updateDraft` and falls back to `updateContent` when it is refused.

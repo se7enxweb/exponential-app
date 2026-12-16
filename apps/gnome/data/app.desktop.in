@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=@APP_NAME@
+GenericName=Content Manager
+Comment=Read, edit and run the content of Exponential sites
+Exec=exponential-app %U
+Icon=@APP_ID@
+Terminal=false
+Type=Application
+Categories=Network;Office;GTK;GNOME;
+# Translators: search terms, separated and ended by semicolons; do not translate "Exponential"
+Keywords=Exponential;CMS;content;website;publish;editor;
+StartupNotify=true
+DBusActivatable=false
+MimeType=x-scheme-handler/@URL_SCHEME@;
+X-GNOME-UsesNotifications=false

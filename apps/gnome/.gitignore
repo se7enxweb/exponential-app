@@ -1,0 +1,10 @@
+/build/
+/build-*/
+/_build/
+/.flatpak-builder/
+/repo/
+/subprojects/exponentialcms-client/
+/subprojects/packagecache/
+*.snap
+/build-host/
+/build-*.log
