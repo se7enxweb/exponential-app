@@ -29,7 +29,12 @@ String? encodeForEditor(String datatype, Object? v) {
       final d = DateTime.tryParse('$v');
       return d == null ? null : '${d.millisecondsSinceEpoch ~/ 1000}';
     case 'eztime':
-      return '$v';
+      if (v is num) {
+        final s = v.toInt();
+        return '${(s ~/ 3600).toString().padLeft(2, '0')}:${((s % 3600) ~/ 60).toString().padLeft(2, '0')}';
+      }
+      final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch('$v');
+      return m == null ? null : '${m[1]!.padLeft(2, '0')}:${m[2]}';
     case 'ezurl':
       if (v is Map) {
         final url = v['url'] ?? '';
@@ -55,10 +60,9 @@ String? encodeForEditor(String datatype, Object? v) {
       if (v is List) return v.join(', ');
       return '$v';
     case 'ezselection':
-      if (v is List) {
-        return v.map((e) => e is Map ? (e['id'] ?? e['identifier'] ?? e['value']) : e).join('-');
-      }
-      if (v is Map) return '${v['id'] ?? v['identifier'] ?? v['value']}';
+      // written as the option names, '|' separated (kernel datatypes.md, "Writing fields")
+      if (v is List) return v.map((e) => e is Map ? (e['name'] ?? e['identifier'] ?? e['value']) : e).join('|');
+      if (v is Map) return '${v['name'] ?? v['identifier'] ?? v['value']}';
       return '$v';
     case 'ezcountry':
       if (v is List) return v.map((e) => e is Map ? (e['alpha2'] ?? e['code']) : e).join(',');

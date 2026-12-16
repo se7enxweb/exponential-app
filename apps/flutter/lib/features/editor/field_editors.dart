@@ -172,8 +172,8 @@ class _FieldEditorState extends State<FieldEditor> {
           ]),
         );
       case 'eztime':
-        final secs = int.tryParse(s.text.text);
-        final tod = secs == null ? null : TimeOfDay(hour: secs ~/ 3600, minute: (secs % 3600) ~/ 60);
+        final hm = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(s.text.text);
+        final tod = hm == null ? null : TimeOfDay(hour: int.parse(hm[1]!), minute: int.parse(hm[2]!));
         editor = InputDecorator(
           decoration: deco(),
           child: Row(children: [
@@ -185,7 +185,7 @@ class _FieldEditorState extends State<FieldEditor> {
                 onPressed: () async {
                   final r = await showTimePicker(context: context, initialTime: tod ?? TimeOfDay.now());
                   if (r == null) return;
-                  s.text.text = '${r.hour * 3600 + r.minute * 60}';
+                  s.text.text = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
                   _changed();
                 },
               ),
@@ -205,7 +205,7 @@ class _FieldEditorState extends State<FieldEditor> {
         );
       case 'ezselection':
         final opts = s.def.options;
-        final selected = s.text.text.split('-').where((e) => e.isNotEmpty).toSet();
+        final selected = s.text.text.split('|').where((e) => e.isNotEmpty).toSet();
         final multi = s.def.settings['isMultiple'] == true || s.def.settings['multiple'] == true;
         editor = InputDecorator(
           decoration: deco(),
@@ -213,17 +213,17 @@ class _FieldEditorState extends State<FieldEditor> {
             for (final o in opts)
               FilterChip(
                 label: Text(o.name),
-                selected: selected.contains(o.id),
+                selected: selected.contains(o.name),
                 onSelected: widget.readOnly
                     ? null
                     : (on) {
                         final next = multi ? {...selected} : <String>{};
                         if (on) {
-                          next.add(o.id);
+                          next.add(o.name);
                         } else {
-                          next.remove(o.id);
+                          next.remove(o.name);
                         }
-                        s.text.text = next.join('-');
+                        s.text.text = next.join('|');
                         _changed();
                       },
               ),
@@ -409,6 +409,28 @@ class _FileEditor extends StatelessWidget {
             leading: const Icon(Icons.insert_drive_file_outlined),
             title: Text(state.filename ?? state.currentFileName!),
             subtitle: state.bytes != null ? Text(formatBytes(state.bytes!.length)) : null,
+          ),
+        if (_image && state.bytes != null)
+          TextFormField(
+            initialValue: state.alt,
+            enabled: !readOnly && !state.decorative,
+            decoration: InputDecoration(labelText: context.l10n.editorAltText),
+            onChanged: (v) {
+              state.alt = v;
+              onChanged();
+            },
+          ),
+        if (_image && state.bytes != null)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: state.decorative,
+            title: Text(context.l10n.editorDecorative),
+            onChanged: readOnly
+                ? null
+                : (v) {
+                    state.decorative = v ?? false;
+                    onChanged();
+                  },
           ),
         if (!readOnly)
           Wrap(spacing: Tokens.space8, children: [

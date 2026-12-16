@@ -433,22 +433,22 @@ anything else falls back to the **Generic** editor.
 | `ezboolean` | switch | `"1"` / `"0"` | Core |
 | `ezdate` | date picker | Unix timestamp | Core |
 | `ezdatetime` | date + time picker (device time zone, shown) | Unix timestamp | Core |
-| `eztime` | time picker | seconds since midnight | Core |
+| `eztime` | time picker | `"13:45"` or `"13:45:00"` | Core |
 | `ezemail` | email keyboard, validation | text | Core |
 | `ezurl` | URL + optional label | `"url|label"` | Core |
-| `ezimage` | image picker (camera/library/files), preview, alt text, remove | `upload` (+ alt via `uploadImage` or the image field's alt) | Core |
+| `ezimage` | image picker (camera/library/files), preview, alt text, remove | `upload`, with `value` = the alternative text | Core |
 | `ezbinaryfile` | file picker, name/size shown | `upload` | Core |
-| `ezselection` | single or multi choice from `options` | option ids, `-` separated | Core |
+| `ezselection` | single or multi choice from `options` | the option **names**, `\|` separated: `"Red\|Blue"` | Core |
 | `ezobjectrelation` | content picker (tree + search) | object id | Core |
 | `ezobjectrelationlist` | content picker, multiple, reorderable | `"57-58-59"` | Core |
 | `ezkeyword` | chip input | `"a, b, c"` | Core |
 | `ezmedia` | media file picker | `upload` | Extended |
-| `ezcountry` | searchable country list | ISO codes | Extended |
-| `ezauthor` | list of name + email rows | datatype string format | Extended |
-| `ezgmaplocation` | map pin + address | datatype string format | Extended |
+| `ezcountry` | searchable country list | codes, comma separated: `"NO,DE"` | Extended |
+| `ezauthor` | list of name + email rows | `"<name>\|<email>\|<id>"` per author, joined by `&` | Extended |
+| `ezgmaplocation` | map pin + address | `"1\|#<latitude>\|#<longitude>\|#<address>"` | Extended |
 | `eztags` | tag picker (GraphQL `tags`) | tag ids/keywords per datatype format | Extended |
-| `ezprice` / `ezmultiprice` | amount + currency | datatype string format | Extended |
-| `ezmatrix` | grid editor with column headers | datatype string format | Extended |
+| `ezprice` / `ezmultiprice` | amount + VAT | `"<price>\|<VAT type id>\|<1 incl., 0 excl.>"` | Extended |
+| `ezmatrix` | grid editor with column headers | rows joined by `&`, cells by `\|` | Extended |
 | `ezisbn` | ISBN with checksum validation | text | Extended |
 | anything else | **Generic**: read-only display of the stored string + "Edit on the website" link (opens the admin edit URL) | – | Generic |
 
@@ -726,7 +726,8 @@ No mutation removes a translation of an object.
 ### G6 — Class contract for editors
 `/classes/{identifier}` lacks per-field validation settings (max length, min/max, allowed file types, image
 size limits, selection multi/single, relation allowed classes/start node, rich text allowed tags). The app reads them
-from `editorial.drafts.form` (`settings`) when the set is on; the core class contract should carry them.
+from `editorial.drafts.form` (`settings`) when the set is on; the core class contract should carry them. The core
+`ContentClassField` also has no `category`, so E3 cannot group fields by category from the core contract alone.
 
 ### G7 — Push notifications
 No device registration (`POST /notifications/devices {platform, token}`) and no push sender (APNs/FCM/Web Push/WNS).
@@ -740,9 +741,10 @@ for 1.0; listed so it is a conscious choice.
 Sites publish no `/.well-known/assetlinks.json` and `apple-app-site-association`. Need a kernel setting that serves
 them for a configured app id, so shared links open the app.
 
-### G10 — Image alt text on upload into an existing field
-`FieldInput.upload` takes a file but no alt text for `ezimage`; alt can only be set through `uploadImage`
-(separate object). Need `FieldInput.alt` (or a structured image value).
+### G10 — Image alt text on upload into an existing field (partly covered)
+For `ezimage`, `FieldInput.value` carries the alternative text of the uploaded file (kernel `datatypes.md`,
+"Writing fields"). Changing the alt text alone, without a new file, is not possible. Need: a structured image value
+that sets the alt text of the stored image.
 
 ### G11 — Values the core contract does not convert
 Found on the demo site: an `eztags` field arrives in `/api/content/v1` as the datatype's raw serialized string
