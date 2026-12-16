@@ -16,11 +16,9 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
    the first upload.
 2. **Publisher name** shown in the stores. Proposal: "Exponential" or the company name. Apple and Google show the
    legal entity of the developer account.
-3. **Web demo hosting.** GitHub Pages (`https://se7enxweb.github.io/exponential-app/`) is live, but the browser
-   cannot read `https://demo.exponential.earth` from that origin until the demo site allows it (CORS,
-   `rest.ini [CORSSettings]` with the origin `https://se7enxweb.github.io`). The alternative is hosting the web
-   build on a 7x host under the demo's own origin, for example `https://demo.exponential.earth/app/`, where no CORS
-   is needed. Both are a change on our servers and need your approval.
+3. **Web demo hosting (decided 2026-12-16).** The web build stays on GitHub Pages
+   (`https://se7enxweb.github.io/exponential-app/`). The kernel gets an allowed-origins setting, and
+   demo.exponential.earth then allows the origin `https://se7enxweb.github.io` (spec G12).
 4. **OAuth clients on each site** that the app signs in to (spec G2). The kernel matches one redirect URI per
    client, so each site needs:
    - a public client `exponential-app` (no secret) with redirect `earth.exponential.app:/oauth/callback` (iOS,
@@ -31,7 +29,8 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
 
 ## B. Apple App Store (iOS and macOS)
 
-5. Enroll in the **Apple Developer Program** (organization: D-U-N-S number required; USD 99 a year).
+5. (Decided 2026-12-16: the Flutter app keeps `earth.exponential.app`. The SwiftUI app is a separate App Store
+   app with `earth.exponential.app.native`, so it needs its own app record.) Enroll in the **Apple Developer Program** (organization: D-U-N-S number required; USD 99 a year).
 6. In App Store Connect create the app record **Exponential** with bundle id `earth.exponential.app` (iOS and
    macOS can share one record as a universal purchase).
 7. Create an **App Store Connect API key** (Users and Access > Integrations, role App Manager). Store its JSON file as
