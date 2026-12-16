@@ -31,8 +31,8 @@ public sealed record AppConfig
     {
         /// <summary>The headless contract guide on the documentation site (S2 "Documentation").</summary>
         public string HeadlessGuideUrl { get; init; } = "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md";
-        /// <summary>The OAuth guide for apps; on GitHub until it is published on the documentation site.</summary>
-        public string OAuthGuideUrl { get; init; } = "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md";
+        /// <summary>The sign-in (OAuth for apps) guide on the documentation site.</summary>
+        public string OAuthGuideUrl { get; init; } = "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md";
         /// <summary>S2 "Try it online": the hosted demos.</summary>
         public string TryOnlineUrl { get; init; } = "https://se7enxweb.github.io/exponential-app/";
         public string TryWebUrl { get; init; } = "https://se7enxweb.github.io/exponential-app/web/";
@@ -106,7 +106,7 @@ public sealed record AppConfig
             S(sup, "docsUrl", "https://doc.exponential.earth"))
         {
             HeadlessGuideUrl = S(sup, "headlessGuideUrl", S(sup, "docsUrl", "https://doc.exponential.earth").TrimEnd('/') + "/exphelp/viewer/headless/headless-contract.md"),
-            OAuthGuideUrl = S(sup, "oauthGuideUrl", "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md"),
+            OAuthGuideUrl = S(sup, "oauthGuideUrl", "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md"),
             TryOnlineUrl = S(sup, "flutterWebUrl", S(sup, "tryOnlineUrl", "https://se7enxweb.github.io/exponential-app/")),
             TryWebUrl = S(sup, "webAppUrl", S(sup, "tryWebUrl", "https://se7enxweb.github.io/exponential-app/web/")),
             WebAppAboutUrl = S(sup, "webAppAboutUrl", "https://se7enxweb.github.io/exponential-app/web/about"),
