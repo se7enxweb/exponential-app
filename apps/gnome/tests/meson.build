@@ -19,5 +19,19 @@ if get_option('tests')
     env: ['LANGUAGE=C', 'LC_ALL=C.UTF-8', 'MOCK_SERVER=' + meson.current_source_dir() / 'mock_server.py'],
     timeout: 60)
 
+  # spec S2 required test: the About sections render the documentation and the online apps (needs a display:
+  # xvfb-run when there is none; skipped, exit 77, without either).
+  doclinks_test = executable('test-doclinks', 'test_doclinks.vala',
+    meson.project_source_root() / 'src' / 'ui' / 'doclinks.vala',
+    dependencies: [core_dep, gtk_dep, adw_dep],
+    c_args: ['-w'])
+  xvfb_run = find_program('xvfb-run', required: false)
+  if xvfb_run.found()
+    test('doclinks', xvfb_run, args: ['-a', doclinks_test], suite: 'ui',
+      env: ['LANGUAGE=C', 'LC_ALL=C.UTF-8', 'SRCDIR=' + repo_root, 'GSK_RENDERER=cairo'])
+  else
+    test('doclinks', doclinks_test, suite: 'ui', env: ['LANGUAGE=C', 'LC_ALL=C.UTF-8', 'SRCDIR=' + repo_root])
+  endif
+
   test('brand-check', python, args: [meson.project_source_root() / 'build-aux' / 'brand_check_test.py'], suite: 'unit')
 endif

@@ -102,7 +102,11 @@ namespace Exp {
             gv.update_property (Gtk.AccessibleProperty.DESCRIPTION, version_lines ().replace ("\n", "; "), -1);
             page.add (gv);
 
-            // 3. copyright, 4. license
+            // 3. documentation, 4. try it online (owner: directly under the version, doc.exponential.earth first)
+            page.add (DocLinks.documentation_group (cfg, (url) => win.open_uri (url)));
+            page.add (DocLinks.try_online_group (cfg, (url) => win.open_uri (url)));
+
+            // 5. copyright, 6. license
             var gc = new Adw.PreferencesGroup ();
             gc.title = _("Copyright and License");
             gc.add (row (_("Copyright"), _("Copyright (C) %d - %d %s and contributors").printf (cfg.copyright_start_year, info.build_year (), cfg.copyright_holder)));
@@ -115,7 +119,7 @@ namespace Exp {
             gc.add (lic);
             page.add (gc);
 
-            // 5. credits
+            // 7. credits
             var gr = new Adw.PreferencesGroup ();
             gr.title = _("Credits");
             gr.add (row ("7x", _("Development and maintenance")));
@@ -133,7 +137,7 @@ namespace Exp {
             gr.add (oss);
             page.add (gr);
 
-            // 6. support
+            // 8. support
             var gs = new Adw.PreferencesGroup ();
             gs.title = _("Support");
             gs.add (link (_("Forum"), cfg.forum_url));
@@ -142,7 +146,7 @@ namespace Exp {
             gs.add (link (_("Commercial Support by 7x"), cfg.commercial_url));
             page.add (gs);
 
-            // 7. extending, 8. build your own
+            // 9. extending, 10. build your own
             var ge = new Adw.PreferencesGroup ();
             ge.title = _("Extending");
             ge.add (row (_("White-Label Configuration"), "config/app.config.json"));
@@ -155,7 +159,7 @@ namespace Exp {
             gb.add (link (_("Source Code"), cfg.source_url));
             page.add (gb);
 
-            // 9. links
+            // 11. links
             var gl = new Adw.PreferencesGroup ();
             gl.title = _("Links");
             gl.add (link (_("Website"), cfg.website_url));

@@ -55,6 +55,8 @@ namespace Exp {
             add_action_entries ({
                 { "quit", () => quit () },
                 { "about", show_about },
+                // doc.exponential.earth: S2, Settings and this menu item (F1), spec "in three places"
+                { "documentation", () => { if (window != null) window.open_uri (config.docs_url); } },
                 { "preferences", () => { if (window != null) new PreferencesDialog (window).present (window); } },
                 { "add-site", () => { if (window != null) new AddSiteDialog (window).present (window); } },
                 { "manage-sites", () => {

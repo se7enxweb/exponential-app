@@ -38,6 +38,7 @@ app_sources = files(
   'ui/editor.vala',
   'ui/admin.vala',
   'ui/dialogs.vala',
+  'ui/doclinks.vala',
   'ui/about.vala',
   'config.vapi',
 )

@@ -21,6 +21,8 @@ void main (string[] args) {
             assert_cmpint (c.copyright_start_year, CompareOperator.EQ, 1998);
             assert_cmpstr (c.forum_url, CompareOperator.EQ, "https://share.exponential.earth");
             assert_cmpstr (c.docs_url, CompareOperator.EQ, "https://doc.exponential.earth");
+            assert_cmpstr (c.flutter_web_url, CompareOperator.EQ, "https://se7enxweb.github.io/exponential-app/");
+            assert_cmpstr (c.web_app_url, CompareOperator.EQ, "https://se7enxweb.github.io/exponential-app/web/");
         } catch (Error e) {
             error (e.message);
         }

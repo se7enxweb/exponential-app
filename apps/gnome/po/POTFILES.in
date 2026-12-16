@@ -18,3 +18,4 @@ src/ui/render.vala
 src/ui/richtexteditor.vala
 src/ui/util.vala
 src/ui/window.vala
+src/ui/doclinks.vala

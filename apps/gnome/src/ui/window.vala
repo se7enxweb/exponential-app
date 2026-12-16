@@ -117,6 +117,7 @@ namespace Exp {
             var sec = new GLib.Menu ();
             sec.append (_("_Preferences"), "app.preferences");
             sec.append (_("_Keyboard Shortcuts"), "win.show-help-overlay");
+            sec.append (_("_Documentation"), "app.documentation");
             sec.append (_("_About %s").printf (config.name), "app.about");
             menu.append_section (null, sec);
             var menu_button = new Gtk.MenuButton ();
@@ -213,6 +214,7 @@ namespace Exp {
             app.set_accels_for_action ("win.refresh", { "<Control>r", "F5" });
             app.set_accels_for_action ("win.show-help-overlay", { "<Control>question" });
             app.set_accels_for_action ("app.preferences", { "<Control>comma" });
+            app.set_accels_for_action ("app.documentation", { "F1" });
             app.set_accels_for_action ("app.quit", { "<Control>q" });
             app.set_accels_for_action ("page.save", { "<Control>s" });
             app.set_accels_for_action ("page.publish", { "<Control>Return" });
