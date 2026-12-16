@@ -631,6 +631,16 @@ scheme, loopback, web origin); (c) ideally a pre-registered well-known public cl
 administrator switches on with one setting. Also (d) a published list of OAuth scopes (app needs read, edit, publish,
 remove) and whether a token's scope can be limited.
 
+Found while building the desktop apps: the kernel compares `redirect_uri` as an exact string with the **one**
+endpoint stored per client (`kernel/private/oauth/classes/restclient.php`, `isEndPointValid()`). So (e) RFC 8252
+section 7.3 loopback redirects on any port are impossible: a desktop app can only use a fixed port, and the
+Linux apps use `http://127.0.0.1:47913/oauth/callback` as a per-site opt-in. And (f) one client cannot hold a custom
+scheme, a loopback and a web-origin redirect at once, so native, desktop-loopback and web each need their own
+`client_id`. Requested: several redirect URIs per client, and port-agnostic matching for `http://127.0.0.1` and
+`http://[::1]` per RFC 8252 7.3. Until then every app defaults to the custom scheme `{urlScheme}:/oauth/callback`
+(desktop: registered as a URL handler), so all native apps share one client registration. The web app needs a
+second client registered with `{webOrigin}/oauth/callback`.
+
 ### G3 — "My drafts" across objects
 No operation lists the drafts of the current user across all objects (`editorial.versions` is per object). Need
 `GET /me/drafts`.
