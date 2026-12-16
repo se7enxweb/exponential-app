@@ -418,7 +418,7 @@ Links: same-site → in app; other → system browser (in-app browser tab on mob
 Source of truth: [`design/tokens.json`](../design/tokens.json) (W3C design-tokens format). Every platform
 generates its theme from it; a white-label config overrides the brand group only.
 
-- **Color**: brand primary (default Exponential blue `#1F5FD6`), secondary (`#0E9F8F`), neutrals from a 13-step
+- **Color**: brand primary (default Exponential orange `#F15A28`, the color of the mark), secondary (`#1F5FD6`), neutrals from a 13-step
   gray ramp, semantic success/warning/danger/info, surfaces for light and dark, all pairs ≥ 4.5:1 contrast for text
   (≥ 3:1 for large text and UI glyphs). Brand colors are adjusted at runtime to meet contrast when a white-label
   color does not (tone shift in HCT/OKLCH, the same algorithm on all platforms: lighten/darken until 4.5:1).
@@ -483,8 +483,8 @@ rebranded by replacing a file. Schema: [`config/app.config.schema.json`](../conf
     "sourceUrl": "https://github.com/se7enxweb/exponential-app"
   },
   "brand": {
-    "primary": "#1F5FD6",
-    "secondary": "#0E9F8F",
+    "primary": "#F15A28",
+    "secondary": "#1F5FD6",
     "logo": "assets/brand/logo.svg",
     "logoDark": "assets/brand/logo-dark.svg",
     "appIcon": "assets/brand/app-icon.png",

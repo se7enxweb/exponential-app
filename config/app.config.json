@@ -11,8 +11,8 @@
     "sourceUrl": "https://github.com/se7enxweb/exponential-app"
   },
   "brand": {
-    "primary": "#1F5FD6",
-    "secondary": "#0E9F8F",
+    "primary": "#F15A28",
+    "secondary": "#1F5FD6",
     "logo": "assets/brand/logo.svg",
     "logoDark": "assets/brand/logo-dark.svg",
     "appIcon": "assets/brand/app-icon.png",
