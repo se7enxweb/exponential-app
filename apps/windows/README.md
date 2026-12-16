@@ -43,7 +43,7 @@ the UI smoke tests (x64), a zip of the unpackaged app and the `.msixupload` for 
 
 | Path | What |
 |---|---|
-| `src/Exponential.Core` | plain .NET 8, no WinUI, tested on its own: white-label configuration, build info, sites and the add-site check, OAuth 2 with PKCE, sessions and refresh, the error mapping of spec 15, the HTTP layer with the ETag offline cache, the core contract (`IContentApi`), the GraphQL client with the shared documents of `contract/graphql`, feature-set services (admin, editorial, bookmarks, access), field interpretation and the field write formats of spec 9, the rich text parser and markup, local stores (drafts, bookmarks, settings), routes, the ICU message catalogs, design tokens and contrast |
+| `src/Exponential.Core` | plain .NET 8, no WinUI, tested on its own: white-label configuration, build info, sites and the add-site check, OAuth 2 with PKCE, sessions and refresh, the error mapping of spec 15, the HTTP layer with the ETag offline cache, the core contract (`IContentApi` over ExponentialCMS.Client), the GraphQL client with the shared documents of `contract/graphql`, feature-set services (admin, editorial, bookmarks, access), field interpretation and the field write formats of spec 9, the rich text parser and markup, local stores (drafts, bookmarks, settings), routes, the ICU message catalogs, design tokens and contrast |
 | `src/Exponential.Windows` | the WinUI 3 app: shell (`Shell/`), screens (`Pages/`: Reader R1–R5, Editor E1–E7, Admin A1–A6, Settings S1, About S2), UI building blocks, the native rich text renderer and the field editors (`UI/`), Windows services (Credential Locker, loopback listener, sign-in, image cache, share, pickers) |
 | `tests/Exponential.Core.Tests` | xUnit: PKCE (RFC 7636 vector), OAuth, refresh and sign-out, error mapping, cache policy, every Core datatype's write format, rich text, routes, capabilities and modes, catalogs, token contrast, the fixture mode |
 | `tests/Exponential.Windows.UITests` | UI Automation smoke tests (names, headings, navigation, Home with recorded data, About, Settings) |
@@ -58,11 +58,12 @@ Shared sources are read from the repository root at build time, never copied: `c
 
 ## The .NET client
 
-The core contract is behind `IContentApi` (`src/Exponential.Core/Content/ContentApi.cs`), whose methods are the
-OpenAPI operation ids that the generated .NET client **ExponentialCMS.Client** (`se7enxweb/exponentialcms-client-dotnet`)
-exposes. Until that package is published, `RestContentApi` implements the same operations over the app's HTTP layer
-with the ETag cache. When the client is on NuGet, an adapter over it replaces `RestContentApi` in
-`Services/AppServices.cs`; no screen changes.
+Reads of the core contract go through **ExponentialCMS.Client** (NuGet, `se7enxweb/exponentialcms-client-dotnet`)
+behind `IContentApi` (`src/Exponential.Core/Content/ContentApi.cs`). The adapter `ClientContentApi` adds the app's
+offline model around the client (stored ETag as If-None-Match, 304 reuses the stored answer, stale answers when the
+site cannot be reached), refreshes the token once after a 401, maps the client's typed errors to spec section 15, and
+sends `X-Siteaccess` through `SiteaccessHandler` when a site names one. Writes and admin operations stay on GraphQL
+and the feature-set services (spec 5.1, gap G1).
 
 ## Sign-in (spec section 6, gap G2)
 

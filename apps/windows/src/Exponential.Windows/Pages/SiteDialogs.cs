@@ -114,7 +114,7 @@ public static class SiteDialogs
         {
             var site = new SiteDescriptor { Id = "probe-" + Guid.NewGuid().ToString("N"), Name = "", BaseUrl = baseUrl };
             var http = new Core.Net.SiteHttp(site, App.Services.Sessions, App.Services.HttpClient, null);
-            var root = await new Core.Content.RestContentApi(http).ResolvePathAsync("/");
+            var root = await new Core.Content.ClientContentApi(http, App.Services.HttpClient).ResolvePathAsync("/");
             return string.IsNullOrWhiteSpace(root.Value.Name) ? null : root.Value.Name;
         }
         catch (Exception)
