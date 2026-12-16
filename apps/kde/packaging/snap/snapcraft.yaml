@@ -54,6 +54,10 @@ parts:
       - -DCMAKE_INSTALL_PREFIX=/usr
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+    # The client's own install rule names no headers (HEADER_FILES is empty in v0.0.1): install them here.
+    override-build: |
+      craftctl default
+      install -Dm644 -t "$CRAFT_PART_INSTALL/usr/include/ExponentialClient" "$CRAFT_PART_SRC_WORK"/*.h
     prime: ['-usr/include', '-usr/lib/*/cmake', '-usr/lib/*.a', '-usr/lib/cmake']
 
   qtkeychain:
@@ -66,6 +70,8 @@ parts:
       - -DBUILD_WITH_QT6=ON
       - -DBUILD_TRANSLATIONS=OFF
       - -DBUILD_TEST_APPLICATION=OFF
+    build-packages: [libsecret-1-dev, pkg-config]
+    stage-packages: [libsecret-1-0]
     prime: ['-usr/include', '-usr/lib/*/cmake']
 
   exponential-app-kde:

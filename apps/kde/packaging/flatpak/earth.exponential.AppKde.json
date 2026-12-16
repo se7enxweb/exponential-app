@@ -71,6 +71,9 @@
                     "tag": "v0.0.1",
                     "commit": "b6c2f248e87b1e4221fa3a784ef0df7280757553"
                 }
+            ],
+            "post-install": [
+                "install -Dm644 -t /app/include/ExponentialClient *.h"
             ]
         },
         {
