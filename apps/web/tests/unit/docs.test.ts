@@ -1,5 +1,5 @@
 import { BUILT_IN_CONFIG, mergeConfig } from '../../src/config/config';
-import { docLinks, docsUrl, TRY_ONLINE } from '../../src/lib/docs';
+import { docLinks, docsUrl, tryOnline } from '../../src/lib/docs';
 import en from '../../src/i18n/en.json';
 import de from '../../src/i18n/de.json';
 
@@ -9,7 +9,7 @@ describe('documentation links (spec S2)', () => {
     expect(docLinks(BUILT_IN_CONFIG).map((l) => l.url)).toEqual([
       'https://doc.exponential.earth',
       'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md',
-      'https://doc.exponential.earth/exphelp/viewer/headless/authentication.md',
+      'https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md',
       'https://ezpedia.exponential.earth',
       'https://exponential.earth',
     ]);
@@ -18,11 +18,11 @@ describe('documentation links (spec S2)', () => {
     expect(docsUrl(mergeConfig({ app: { name: 'X' }, support: { docsUrl: null } }, () => undefined))).toBe('https://doc.exponential.earth');
   });
   it('links both online demos', () => {
-    expect(TRY_ONLINE).toEqual({
-      app: 'https://se7enxweb.github.io/exponential-app/',
-      web: 'https://se7enxweb.github.io/exponential-app/web/',
-      webAbout: 'https://se7enxweb.github.io/exponential-app/web/about',
-    });
+    expect(tryOnline(BUILT_IN_CONFIG).map((l) => l.url)).toEqual([
+      'https://se7enxweb.github.io/exponential-app/',
+      'https://se7enxweb.github.io/exponential-app/web/',
+      'https://se7enxweb.github.io/exponential-app/web/about',
+    ]);
   });
   it('has the labels in English and German', () => {
     for (const l of docLinks(BUILT_IN_CONFIG)) {

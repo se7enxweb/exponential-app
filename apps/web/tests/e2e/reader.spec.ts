@@ -147,11 +147,11 @@ test.describe('about (S2)', () => {
     await expect(page.getByRole('link', { name: /Forum/ })).toHaveAttribute('href', 'https://share.exponential.earth');
     await expect(page.getByRole('heading', { name: 'Documentation' })).toBeVisible();
     await expect(page.locator('main').getByRole('link', { name: /doc\.exponential\.earth — Documentation/ })).toHaveAttribute('href', 'https://doc.exponential.earth');
-    await expect(page.getByRole('link', { name: /Headless API guide/ })).toHaveAttribute('href', 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md');
-    await expect(page.getByRole('link', { name: 'eZpedia, the community wiki' })).toHaveAttribute('href', 'https://ezpedia.exponential.earth');
+    await expect(page.getByRole('link', { name: /Headless contract guide/ })).toHaveAttribute('href', 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md');
+    await expect(page.locator('#about-docs ~ ul').getByRole('link', { name: /eZpedia/ })).toHaveAttribute('href', 'https://ezpedia.exponential.earth');
     await expect(page.getByRole('heading', { name: 'Try it online' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Exponential for the web/ })).toHaveAttribute('href', 'https://se7enxweb.github.io/exponential-app/web/');
-    await expect(page.getByRole('link', { name: /Exponential App \(Flutter/ })).toHaveAttribute('href', 'https://se7enxweb.github.io/exponential-app/');
+    await expect(page.getByRole('link', { name: /^Web app/ })).toHaveAttribute('href', 'https://se7enxweb.github.io/exponential-app/web/');
+    await expect(page.getByRole('link', { name: /^Flutter web app/ })).toHaveAttribute('href', 'https://se7enxweb.github.io/exponential-app/');
     await expectAccessible(page, 'about');
   });
 });

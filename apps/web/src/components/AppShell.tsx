@@ -185,6 +185,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
           <span className="topbar-title t-headline">{site?.name ?? config.app.name}</span>
           <div className="topbar-actions">
             {modeList.length > 1 ? <div className="compact-modes">{modeSwitcher}</div> : null}
+            <a href={docsUrl(config)} className="icon-btn" target="_blank" rel="noopener noreferrer" aria-label={`${t('docs_title')} (${hostOf(docsUrl(config))})`} title={t('docs_title')}>
+              <Icon name="info" />
+            </a>
             <NavLink to="/search" className="icon-btn" aria-label={t('nav_search')}>
               <Icon name="search" />
             </NavLink>

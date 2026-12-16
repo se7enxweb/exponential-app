@@ -8,7 +8,7 @@ import { useToast } from '../components/Toast';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useI18n } from '../i18n/i18n';
 import { useApp } from '../state/AppContext';
-import { docLinks, docsUrl, hostOf, TRY_ONLINE } from '../lib/docs';
+import { docLinks, docsUrl, hostOf, tryOnline } from '../lib/docs';
 
 function useText(path: string) {
   const [text, setText] = useState<string | null>(null);
@@ -81,9 +81,9 @@ export function About() {
         <section aria-labelledby="about-try" className="stack">
           <h2 id="about-try" className="t-title3">{t('try_title')}</h2>
           <ul className="bullets">
-            <ExternalLink href={TRY_ONLINE.app}>{t('try_app')}</ExternalLink>
-            <ExternalLink href={TRY_ONLINE.web}>{t('try_web')}</ExternalLink>
-            <ExternalLink href={TRY_ONLINE.webAbout}>{t('try_web_about')}</ExternalLink>
+            {tryOnline(config).map((l) => (
+              <ExternalLink key={l.key} href={l.url}>{t(l.key)}</ExternalLink>
+            ))}
           </ul>
         </section>
 
