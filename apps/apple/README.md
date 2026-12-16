@@ -38,6 +38,12 @@ The UI tests start the app with `-ui-testing`: a debug build then reads the reco
 | `fastlane/` | tests, screenshots, TestFlight uploads; the listing of "Exponential Native" in `fastlane/metadata` (EN, DE) |
 | `docs/APP-STORE.md` | the owner's checklist for the App Store (account, certificates, App Store Connect, GPL) |
 
+## Releases
+
+Tags of the Apple app: `apple-v<version>` (`apple-v0.1.0`), equal to `MARKETING_VERSION` in `Config/Version.xcconfig`.
+`.github/workflows/apple-release.yml` runs only for them and publishes the unsigned macOS and iOS Simulator builds;
+`v*` tags belong to the Flutter app.
+
 ## Store identity
 
 The native app is its own App Store record next to the Flutter app: bundle id `earth.exponential.app.native`,

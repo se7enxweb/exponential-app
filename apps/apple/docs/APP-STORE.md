@@ -116,4 +116,7 @@ questions, and press **Submit for Review**. That button is the owner's.
 1. Raise `MARKETING_VERSION` (SemVer, the app's tag) and `CURRENT_PROJECT_VERSION` (build number, always up) in
    `Config/Version.xcconfig`.
 2. Release notes in `store/metadata/*/listing.json`, then `fastlane metadata` (the shared lane in `store/`).
-3. Tag only after CI is green; a pushed tag is permanent (spec section 20).
+3. Tag only after CI is green, with the Apple tag line: `apple-v<version>` (`apple-v0.1.0`); `v*` belongs to the
+   Flutter app. The tag must equal `MARKETING_VERSION`. The workflow "Apple release" then builds the unsigned macOS
+   and iOS Simulator apps with checksums and publishes them as the GitHub release of the tag. A pushed tag is
+   permanent (spec section 20).
