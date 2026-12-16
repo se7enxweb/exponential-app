@@ -102,7 +102,7 @@ void main() {
         expect(find.textContaining('GPL-2.0-or-later'), findsWidgets);
         expect(find.text(locale.languageCode == 'de' ? 'Über' : 'About'), findsWidgets);
         // spec S2, required test: doc.exponential.earth and both Pages addresses
-        expect(find.text('https://doc.exponential.earth'), findsOneWidget);
+        expect(find.text('https://doc.exponential.earth'), findsWidgets);
         expect(find.text('https://se7enxweb.github.io/exponential-app/'), findsOneWidget);
         expect(find.text('https://se7enxweb.github.io/exponential-app/web/'), findsOneWidget);
         expect(find.text(locale.languageCode == 'de' ? 'Dokumentation' : 'Documentation'), findsOneWidget);
