@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.1.2" />
+    <!-- the generated client of the core contract (se7enxweb/exponentialcms-client-dotnet) -->
+    <PackageReference Include="ExponentialCMS.Client" Version="0.0.1" />
   </ItemGroup>
   <ItemGroup>
     <!-- The shared sources of truth of the repository, embedded so every build and test reads the same files. -->

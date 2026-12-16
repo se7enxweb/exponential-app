@@ -38,7 +38,10 @@ public sealed class SiteContext
         ImageCache = new ResponseCache(Path.Combine(dir, "images"), Math.Min(150L * 1024 * 1024, app.Settings.Value.OfflineLimitBytes));
         Http = new SiteHttp(site, app.Sessions, app.HttpClient, Cache, () => Capabilities.User?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
         var aliases = string.Join(",", new[] { app.Config.Media.ThumbnailAlias, app.Config.Media.ImageAlias }.Distinct());
-        Api = new RestContentApi(Http, aliases, () => app.ContentLanguage(this));
+        var siteClient = string.IsNullOrEmpty(site.Siteaccess)
+            ? app.HttpClient
+            : new HttpClient(new SiteaccessHandler(site.Siteaccess!, app.Handler), disposeHandler: false) { Timeout = TimeSpan.FromSeconds(60) };
+        Api = new ClientContentApi(Http, siteClient, aliases, () => app.ContentLanguage(this));
         GraphQL = new GraphQLClient(Http, app.HttpClient);
         Writer = new ContentWriter(GraphQL);
         Admin = new AdminService(Http);
@@ -59,6 +62,8 @@ public sealed class AppServices
     public DesignTokens Tokens { get; }
     public JsonFileStore<AppSettings> Settings { get; }
     public HttpClient HttpClient { get; }
+    /// <summary>The one connection handler every site's client shares.</summary>
+    public HttpMessageHandler Handler { get; }
     public SessionManager Sessions { get; }
     public DraftStore Drafts { get; }
     public BookmarkStore Bookmarks { get; }
@@ -78,7 +83,8 @@ public sealed class AppServices
         HttpMessageHandler handler = !string.IsNullOrEmpty(fixtures) && Directory.Exists(fixtures)
             ? new FixtureHandler(fixtures)
             : new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All, PooledConnectionLifetime = TimeSpan.FromMinutes(5) };
-        HttpClient = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
+        Handler = handler;
+        HttpClient = new HttpClient(handler, disposeHandler: false) { Timeout = TimeSpan.FromSeconds(60) };
         HttpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ExponentialWindows", Build.Version));
         ISecretStore secrets = Environment.GetEnvironmentVariable("EXPONENTIAL_MEMORY_SECRETS") == "1"
             ? new MemorySecretStore()

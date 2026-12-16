@@ -116,6 +116,17 @@ public sealed class SiteHttp(SiteDescriptor site, SessionManager sessions, HttpC
         }
     }
 
+    /// <summary>The cache key of a GET below <c>/api/content/v1</c> (the same for every reader of the core contract).</summary>
+    public string CacheKey(string path, IEnumerable<KeyValuePair<string, string?>>? query, bool withToken)
+        => ResponseCache.Key(BuildUrl(site.ApiBase + "/" + path.TrimStart('/'), query), withToken ? UserKey : null);
+
+    /// <summary>Stores an answer read by another client in the site's cache (ETag, private when sent with a token).</summary>
+    public void Remember(string key, byte[] body, string? etag, bool withToken, string? title, string? reference, JsonNode? json)
+        => cache?.Store(key, body, etag, withToken, title ?? json.Str("name"),
+            reference ?? (json.Int("id") is { } cid && json.Get("fields") is not null ? $"content:{cid}" : null), SearchTextOf(json));
+
+    public Task<string?> BearerFor(bool forceRefresh = false) => sessions.BearerAsync(site, forceRefresh);
+
     internal void Decorate(HttpRequestMessage request, string? bearer)
     {
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));

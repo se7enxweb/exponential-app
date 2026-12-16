@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
+using ExponentialCMS.Client;
 using Exponential.Core.Net;
 
 namespace Exponential.Core.Content;
@@ -7,10 +12,8 @@ namespace Exponential.Core.Content;
 public sealed record Read<T>(T Value, bool FromCache, bool Stale, DateTimeOffset FetchedAt);
 
 /// <summary>
-/// The read-only core contract (<c>/api/content/v1</c>, spec 5.1). The method names are the OpenAPI operation ids
-/// (<c>getVersion</c>, <c>resolvePath</c>, <c>getLocation</c>, <c>listChildren</c>, <c>getContent</c>, <c>search</c>,
-/// <c>listClasses</c>, <c>getClass</c>), the same the generated .NET client ExponentialCMS.Client uses, so an adapter
-/// over that client can replace <see cref="RestContentApi"/> without touching a screen.
+/// The read-only core contract (<c>/api/content/v1</c>, spec 5.1), named after its OpenAPI operation ids. Screens read
+/// through it; <see cref="ClientContentApi"/> implements it over the generated .NET client ExponentialCMS.Client.
 /// </summary>
 public interface IContentApi
 {
@@ -30,84 +33,170 @@ public interface IContentApi
     Read<ContentPage>? CachedChildren(int locationId, int limit = 25, int offset = 0, string? sort = null, string? order = null);
 }
 
-/// <summary>
-/// The core contract over <see cref="SiteHttp"/> with the ETag cache. Used until ExponentialCMS.Client is published
-/// (it exposes the same operations); kept small and generated-client shaped on purpose.
-/// </summary>
-public sealed class RestContentApi(SiteHttp http, string imageAliases = "small,large", Func<string?>? language = null) : IContentApi
+/// <summary>Adds <c>X-Siteaccess</c> to every request of a site's client (spec 5.1: a site entry may name one).</summary>
+public sealed class SiteaccessHandler(string siteaccess, HttpMessageHandler inner) : DelegatingHandler(inner)
 {
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        request.Headers.TryAddWithoutValidation("X-Siteaccess", siteaccess);
+        return base.SendAsync(request, cancellationToken);
+    }
+}
+
+/// <summary>
+/// The core contract through ExponentialCMS.Client (NuGet), with the app's offline model around it (spec 8): the
+/// stored ETag goes out as If-None-Match, a 304 reuses the stored answer, an unreachable site answers from the
+/// cache marked stale, and a 401 with a token is refreshed and asked once more. Writes stay on GraphQL.
+/// </summary>
+public sealed class ClientContentApi : IContentApi
+{
+    readonly SiteHttp _site;
+    readonly ExponentialClient _client;
+    readonly string _imageAliases;
+    readonly Func<string?>? _language;
+
+    /// <param name="http">The HttpClient of the site (with <see cref="SiteaccessHandler"/> when it names a siteaccess).</param>
+    public ClientContentApi(SiteHttp site, HttpClient http, string imageAliases = "small,large", Func<string?>? language = null)
+    {
+        _site = site;
+        _imageAliases = imageAliases;
+        _language = language;
+        _client = new ExponentialClient(http, new ExponentialClientOptions
+        {
+            // the API lives at the origin, as SiteDescriptor.ApiBase says
+            BaseUrl = new Uri(site.Site.BaseUrl.GetLeftPart(UriPartial.Authority) + "/"),
+            TokenProvider = async _ => await site.BearerFor().ConfigureAwait(false),
+            UserAgent = "ExponentialWindows",
+        });
+    }
+
+    string? Lang => _language?.Invoke();
+
     IEnumerable<KeyValuePair<string, string?>> Q(params (string Key, string? Value)[] items)
     {
         foreach (var (k, v) in items) yield return new(k, v);
-        yield return new("imageAliases", imageAliases);
-        if (language?.Invoke() is { } lang) yield return new("lang", lang);
+        yield return new("imageAliases", _imageAliases);
+        if (Lang is { } lang) yield return new("lang", lang);
     }
 
-    static Read<T> R<T>(ApiResponse r, T value) => new(value, r.FromCache, r.Stale, r.FetchedAt);
-
-    static ContentItem Item(ApiResponse r) => ContentItem.From(r.Json) ?? throw new AppException(AppErrorKind.InvalidResponse);
-
-    public async Task<Read<ApiVersionInfo>> GetVersionAsync(CancellationToken ct = default)
+    /// <summary>One read: cache key, revalidation, the client call, the answer kept as JSON for the screens.</summary>
+    async Task<Read<T>> ReadAsync<TModel, T>(string path, IEnumerable<KeyValuePair<string, string?>>? query,
+        Func<string?, Task<ExponentialResponse<TModel>>> call, JsonTypeInfo<TModel> info, Func<JsonNode?, T> map,
+        bool useCache = true, string? reference = null, bool retried = false)
     {
-        var r = await http.GetAsync("version", null, useCache: true, ct: ct).ConfigureAwait(false);
-        return R(r, ApiVersionInfo.From(r.Json) ?? throw new AppException(AppErrorKind.InvalidResponse));
+        var withToken = await _site.BearerFor().ConfigureAwait(false) is not null;
+        var key = _site.CacheKey(path, query, withToken);
+        var cache = useCache ? _site.Cache : null;
+        var stored = cache?.Lookup(key);
+        ExponentialResponse<TModel> response;
+        try
+        {
+            response = await call(stored?.Entry.ETag).ConfigureAwait(false);
+        }
+        catch (ExponentialUnauthorizedException) when (withToken && !retried)
+        {
+            await _site.BearerFor(forceRefresh: true).ConfigureAwait(false);
+            return await ReadAsync(path, query, call, info, map, useCache, reference, retried: true).ConfigureAwait(false);
+        }
+        catch (ExponentialApiException e)
+        {
+            throw Map(e);
+        }
+        catch (Exception e) when (e is HttpRequestException or IOException or TaskCanceledException)
+        {
+            if (stored is not null) return new Read<T>(map(JsonExtensions_Parse(stored.Data)), true, true, stored.Entry.FetchedAt);
+            throw new AppException(AppErrorKind.Offline, inner: e);
+        }
+        if (response.NotModified && stored is not null)
+        {
+            cache!.Touch(key);
+            return new Read<T>(map(JsonExtensions_Parse(stored.Data)), true, false, DateTimeOffset.UtcNow);
+        }
+        if (response.Value is null) throw new AppException(AppErrorKind.InvalidResponse);
+        var body = JsonSerializer.SerializeToUtf8Bytes(response.Value, info);
+        var json = JsonExtensions_Parse(body);
+        if (cache is not null) _site.Remember(key, body, response.ETag, withToken, null, reference, json);
+        return new Read<T>(map(json), false, false, DateTimeOffset.UtcNow);
     }
 
-    public async Task<Read<ContentItem>> ResolvePathAsync(string path, CancellationToken ct = default)
+    static JsonNode? JsonExtensions_Parse(byte[] data) => Json.JsonExtensions.Parse(data);
+
+    /// <summary>The client's typed errors to the app's (spec section 15).</summary>
+    public static AppException Map(ExponentialApiException e) => e switch
     {
-        var r = await http.GetAsync("resolve", Q(("path", path)), ct: ct).ConfigureAwait(false);
-        var item = Item(r);
-        return R(r, item);
-    }
+        ExponentialDisabledException => new AppException(AppErrorKind.Disabled, e.Problem?.Detail, status: e.StatusCode),
+        ExponentialUnauthorizedException => new AppException(AppErrorKind.Unauthorized, e.Problem?.Detail, status: e.StatusCode),
+        ExponentialForbiddenException => new AppException(AppErrorKind.Forbidden, e.Problem?.Detail, status: e.StatusCode),
+        ExponentialNotFoundException => new AppException(AppErrorKind.NotFound, e.Problem?.Detail, status: e.StatusCode),
+        ExponentialRateLimitedException r => new AppException(AppErrorKind.RateLimited, e.Problem?.Detail,
+            retryAfterSeconds: r.RetryAfter is { } w ? (int)Math.Ceiling(w.TotalSeconds) : null, status: e.StatusCode),
+        ExponentialBadRequestException => new AppException(AppErrorKind.BadInput, e.Problem?.Detail ?? "", status: e.StatusCode),
+        ExponentialServerException => new AppException(AppErrorKind.Server, e.Problem?.Detail, requestId: e.RequestId, status: e.StatusCode),
+        _ when e.StatusCode is >= 200 and < 300 => new AppException(AppErrorKind.InvalidResponse, e.Message, inner: e),
+        _ => AppException.FromStatus(e.StatusCode, null),
+    };
 
-    public async Task<Read<ContentItem>> GetLocationAsync(int locationId, CancellationToken ct = default)
+    static ContentItem Item(JsonNode? n) => ContentItem.From(n) ?? throw new AppException(AppErrorKind.InvalidResponse);
+
+    static SortField? Sort(string? sort) => sort?.ToUpperInvariant() switch
     {
-        var r = await http.GetAsync($"locations/{locationId}", Q(), reference: $"location:{locationId}", ct: ct).ConfigureAwait(false);
-        var item = Item(r);
-        return R(r, item);
-    }
+        "PATH" => SortField.Path, "PUBLISHED" => SortField.Published, "MODIFIED" => SortField.Modified,
+        "SECTION" => SortField.Section, "DEPTH" => SortField.Depth, "CLASS_IDENTIFIER" => SortField.ClassIdentifier,
+        "CLASS_NAME" => SortField.ClassName, "PRIORITY" => SortField.Priority, "NAME" => SortField.Name, "NODE_ID" => SortField.NodeId,
+        _ => null,
+    };
 
-    public Read<ContentItem>? CachedLocation(int locationId)
-        => http.Cached($"locations/{locationId}", Q()) is { } r && ContentItem.From(r.Json) is { } item ? R(r, item) : null;
+    static SortOrder? Order(string? order) => order?.ToUpperInvariant() switch { "ASC" => SortOrder.Asc, "DESC" => SortOrder.Desc, _ => null };
 
-    public async Task<Read<ContentItem>> GetContentAsync(int contentId, CancellationToken ct = default)
-    {
-        var r = await http.GetAsync($"content/{contentId}", Q(), reference: $"content:{contentId}", ct: ct).ConfigureAwait(false);
-        return R(r, Item(r));
-    }
+    static string I(int i) => i.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     (string, string?)[] ChildrenQuery(int limit, int offset, string? sort, string? order)
-        => new (string, string?)[] { ("limit", limit.ToString()), ("offset", offset.ToString()), ("sort", sort), ("order", order) };
+        => new (string, string?)[] { ("limit", I(limit)), ("offset", I(offset)), ("sort", sort), ("order", order) };
 
-    public async Task<Read<ContentPage>> ListChildrenAsync(int locationId, int limit = 25, int offset = 0, string? sort = null, string? order = null,
+    public Task<Read<ApiVersionInfo>> GetVersionAsync(CancellationToken ct = default)
+        => ReadAsync("version", null, etag => _client.GetVersionWithResponseAsync(etag, ct), ExponentialJsonContext.Default.ContractVersion,
+            n => ApiVersionInfo.From(n) ?? throw new AppException(AppErrorKind.InvalidResponse));
+
+    public Task<Read<ContentItem>> ResolvePathAsync(string path, CancellationToken ct = default)
+        => ReadAsync("resolve", Q(("path", path)), etag => _client.ResolvePathWithResponseAsync(path, Lang, _imageAliases, etag, ct),
+            ExponentialJsonContext.Default.Content, Item);
+
+    public Task<Read<ContentItem>> GetLocationAsync(int locationId, CancellationToken ct = default)
+        => ReadAsync($"locations/{locationId}", Q(), etag => _client.GetLocationWithResponseAsync(locationId, Lang, _imageAliases, etag, ct),
+            ExponentialJsonContext.Default.Content, Item, reference: $"location:{locationId}");
+
+    public Read<ContentItem>? CachedLocation(int locationId)
+        => _site.Cached($"locations/{locationId}", Q()) is { } r && ContentItem.From(r.Json) is { } item ? new Read<ContentItem>(item, true, true, r.FetchedAt) : null;
+
+    public Task<Read<ContentItem>> GetContentAsync(int contentId, CancellationToken ct = default)
+        => ReadAsync($"content/{contentId}", Q(), etag => _client.GetContentWithResponseAsync(contentId, Lang, _imageAliases, etag, ct),
+            ExponentialJsonContext.Default.Content, Item, reference: $"content:{contentId}");
+
+    public Task<Read<ContentPage>> ListChildrenAsync(int locationId, int limit = 25, int offset = 0, string? sort = null, string? order = null,
         CancellationToken ct = default)
-    {
-        var r = await http.GetAsync($"locations/{locationId}/children", Q(ChildrenQuery(limit, offset, sort, order)), ct: ct).ConfigureAwait(false);
-        return R(r, ContentPage.From(r.Json));
-    }
+        => ReadAsync($"locations/{locationId}/children", Q(ChildrenQuery(limit, offset, sort, order)),
+            etag => _client.ListChildrenWithResponseAsync(locationId, Lang, _imageAliases, limit, offset, null, Sort(sort), Order(order), null, null, etag, ct),
+            ExponentialJsonContext.Default.ContentPage, ContentPage.From);
 
     public Read<ContentPage>? CachedChildren(int locationId, int limit = 25, int offset = 0, string? sort = null, string? order = null)
-        => http.Cached($"locations/{locationId}/children", Q(ChildrenQuery(limit, offset, sort, order))) is { } r ? R(r, ContentPage.From(r.Json)) : null;
+        => _site.Cached($"locations/{locationId}/children", Q(ChildrenQuery(limit, offset, sort, order))) is { } r
+            ? new Read<ContentPage>(ContentPage.From(r.Json), true, true, r.FetchedAt) : null;
 
-    public async Task<Read<ContentPage>> SearchAsync(string query, IReadOnlyList<string>? classes = null, int limit = 25, int offset = 0,
+    public Task<Read<ContentPage>> SearchAsync(string query, IReadOnlyList<string>? classes = null, int limit = 25, int offset = 0,
         CancellationToken ct = default)
     {
         var cls = classes is { Count: > 0 } ? string.Join(",", classes) : null;
-        var r = await http.GetAsync("search", Q(("q", query), ("class", cls), ("limit", limit.ToString()), ("offset", offset.ToString())),
-            useCache: false, ct: ct).ConfigureAwait(false);
-        return R(r, ContentPage.From(r.Json));
+        return ReadAsync("search", Q(("q", query), ("class", cls), ("limit", I(limit)), ("offset", I(offset))),
+            etag => _client.SearchWithResponseAsync(query, cls, null, Lang, _imageAliases, limit, offset, null, etag, ct),
+            ExponentialJsonContext.Default.ContentPage, ContentPage.From, useCache: false);
     }
 
-    public async Task<Read<IReadOnlyList<ContentClassInfo>>> ListClassesAsync(CancellationToken ct = default)
-    {
-        var r = await http.GetAsync("classes", null, ct: ct).ConfigureAwait(false);
-        IReadOnlyList<ContentClassInfo> list = Json.JsonExtensions.Items(r.Json).Select(ContentClassInfo.From).OfType<ContentClassInfo>().ToList();
-        return R(r, list);
-    }
+    public Task<Read<IReadOnlyList<ContentClassInfo>>> ListClassesAsync(CancellationToken ct = default)
+        => ReadAsync<ContentClassList, IReadOnlyList<ContentClassInfo>>("classes", null, etag => _client.ListClassesWithResponseAsync(etag, ct),
+            ExponentialJsonContext.Default.ContentClassList,
+            n => Json.JsonExtensions.Items(n).Select(ContentClassInfo.From).OfType<ContentClassInfo>().ToList());
 
-    public async Task<Read<ContentClassInfo>> GetClassAsync(string identifier, CancellationToken ct = default)
-    {
-        var r = await http.GetAsync($"classes/{Uri.EscapeDataString(identifier)}", null, ct: ct).ConfigureAwait(false);
-        return R(r, ContentClassInfo.From(r.Json) ?? throw new AppException(AppErrorKind.InvalidResponse));
-    }
+    public Task<Read<ContentClassInfo>> GetClassAsync(string identifier, CancellationToken ct = default)
+        => ReadAsync($"classes/{Uri.EscapeDataString(identifier)}", null, etag => _client.GetClassWithResponseAsync(identifier, etag, ct),
+            ExponentialJsonContext.Default.ContentClass, n => ContentClassInfo.From(n) ?? throw new AppException(AppErrorKind.InvalidResponse));
 }

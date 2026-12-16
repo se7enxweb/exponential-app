@@ -205,7 +205,7 @@ public class CacheTests
             if (req.Headers.IfNoneMatch.Count > 0) return new HttpResponseMessage(HttpStatusCode.NotModified);
             return FakeHandler.Json(Fixtures.Read("location-170.json"), etag: "\"v1\"");
         }, cache);
-        var api = new RestContentApi(http);
+        var api = new ClientContentApi(http, new HttpClient(handler));
         var first = await api.GetLocationAsync(170);
         Assert.False(first.FromCache);
         var second = await api.GetLocationAsync(170);
@@ -218,6 +218,24 @@ public class CacheTests
         Assert.Equal(first.Value.Name, third.Value.Name);
         Assert.Equal(3, calls);
         Assert.NotNull(api.CachedLocation(170));
+    }
+
+    [Fact]
+    public async Task ClientErrorsMapToTheSpec()
+    {
+        var (http, handler, _, _) = Fixtures.Http(_ => FakeHandler.Json("""{"type":"t","title":"Disabled","status":404,"code":"disabled"}""", HttpStatusCode.NotFound));
+        var api = new ClientContentApi(http, new HttpClient(handler));
+        Assert.Equal(AppErrorKind.Disabled, (await Assert.ThrowsAsync<AppException>(() => api.GetLocationAsync(2))).Kind);
+        Assert.Contains("/api/content/v1/locations/2", handler.Requests[0].Request.RequestUri!.AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task SiteaccessGoesWithEveryRead()
+    {
+        var (http, handler, _, _) = Fixtures.Http(_ => FakeHandler.Json(Fixtures.Read("version.json")));
+        var api = new ClientContentApi(http, new HttpClient(new SiteaccessHandler("eng", handler)));
+        Assert.Equal("6.0.15stable", (await api.GetVersionAsync()).Value.Kernel);
+        Assert.Equal("eng", handler.Requests[0].Request.Headers.GetValues("X-Siteaccess").Single());
     }
 
     [Fact]
@@ -711,7 +729,7 @@ public class FixtureModeTests
         Assert.Equal(97, caps.RootNodeId);
         Assert.False(caps.IsSignedIn);
         Assert.Empty(caps.FeatureSets);
-        var api = new RestContentApi(http);
+        var api = new ClientContentApi(http, client);
         var root = await api.ResolvePathAsync("/");
         Assert.Equal(97, root.Value.LocationId);
         var children = await api.ListChildrenAsync(97);
