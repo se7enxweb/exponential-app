@@ -105,10 +105,10 @@ def main():
             "        </activity>\n"
         )
         if "CallbackActivity" in s:
-            s = re.sub(r'<data android:scheme="[^"]*" />', f'<data android:scheme="{scheme}" />', s)
+            s = re.sub(r'(CallbackActivity.*?<data android:scheme=")[^"]*(" />)', rf'\g<1>{scheme}\g<2>', s, count=1, flags=re.S)
         else:
             s = s.replace("        <!-- Don't delete the meta-data below.", block + "        <!-- Don't delete the meta-data below.", 1)
-        if "android.intent.action.VIEW" not in s.split("<queries>")[1] if "<queries>" in s else False:
+        if "<queries>" in s and '<data android:scheme="https" />' not in s:
             s = s.replace(
                 "    <queries>",
                 "    <queries>\n"
