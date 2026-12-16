@@ -4,73 +4,235 @@
   "title": "Exponential App white-label configuration",
   "type": "object",
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "app": {
       "type": "object",
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 30 },
-        "shortName": { "type": "string", "minLength": 1, "maxLength": 12 },
-        "bundleId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$" },
-        "urlScheme": { "type": "string", "pattern": "^[a-z][a-z0-9+.-]*$" },
-        "webOrigin": { "type": ["string", "null"], "format": "uri" },
-        "supportUrl": { "type": ["string", "null"], "format": "uri" },
-        "privacyUrl": { "type": ["string", "null"], "format": "uri" },
-        "sourceUrl": { "type": ["string", "null"], "format": "uri" }
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "bundleId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+        },
+        "urlScheme": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9+.-]*$"
+        },
+        "webOrigin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "supportUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "privacyUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "sourceUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        }
       },
-      "required": ["name"]
+      "required": [
+        "name"
+      ]
     },
     "brand": {
       "type": "object",
       "properties": {
-        "primary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
-        "secondary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
-        "logo": { "type": ["string", "null"] },
-        "logoDark": { "type": ["string", "null"] },
-        "appIcon": { "type": ["string", "null"] },
-        "fontFamily": { "type": ["string", "null"] }
+        "primary": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "secondary": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "logo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logoDark": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "appIcon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fontFamily": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "sites": {
       "type": "object",
       "properties": {
-        "default": { "type": ["string", "null"] },
-        "allowUserSites": { "type": "boolean" },
+        "default": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allowUserSites": {
+          "type": "boolean"
+        },
         "list": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
-              "name": { "type": "string" },
-              "baseUrl": { "type": "string", "pattern": "^https://" },
-              "siteaccess": { "type": ["string", "null"] },
-              "oauth": { "type": ["object", "null"], "properties": { "clientId": { "type": "string" } } }
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "baseUrl": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "siteaccess": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "oauth": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "clientId": {
+                    "type": "string"
+                  }
+                }
+              }
             },
-            "required": ["id", "name", "baseUrl"]
+            "required": [
+              "id",
+              "name",
+              "baseUrl"
+            ]
           }
         }
       }
     },
     "modes": {
       "type": "object",
-      "properties": { "reader": { "type": "boolean" }, "editor": { "type": "boolean" }, "admin": { "type": "boolean" } }
+      "properties": {
+        "reader": {
+          "type": "boolean"
+        },
+        "editor": {
+          "type": "boolean"
+        },
+        "admin": {
+          "type": "boolean"
+        }
+      }
     },
     "features": {
       "type": "object",
       "properties": {
-        "offline": { "type": "boolean" }, "bookmarks": { "type": "boolean" },
-        "share": { "type": "boolean" }, "requireAltText": { "type": "boolean" }
+        "offline": {
+          "type": "boolean"
+        },
+        "bookmarks": {
+          "type": "boolean"
+        },
+        "share": {
+          "type": "boolean"
+        },
+        "requireAltText": {
+          "type": "boolean"
+        }
       }
     },
     "media": {
       "type": "object",
       "properties": {
-        "defaultParentLocationId": { "type": ["integer", "null"] },
-        "imageAlias": { "type": "string" }, "thumbnailAlias": { "type": "string" }
+        "defaultParentLocationId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "imageAlias": {
+          "type": "string"
+        },
+        "thumbnailAlias": {
+          "type": "string"
+        }
       }
     },
-    "locales": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-    "defaultLocale": { "type": "string" }
+    "locales": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "defaultLocale": {
+      "type": "string"
+    },
+    "apple": {
+      "type": "object",
+      "description": "The separate native Apple app (SwiftUI). Defaults: app.bundleId + '.native', app.urlScheme + '.native'.",
+      "properties": {
+        "nativeBundleId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+        },
+        "nativeUrlScheme": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9+.-]*$"
+        }
+      }
+    }
   },
-  "required": ["app"]
+  "required": [
+    "app"
+  ]
 }

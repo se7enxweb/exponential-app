@@ -126,7 +126,7 @@ class AppConfig {
   /// Unknown keys and values that were replaced by defaults.
   final List<String> warnings;
 
-  static const _known = {'\$schema', 'app', 'brand', 'sites', 'modes', 'features', 'media', 'locales', 'defaultLocale'};
+  static const _known = {'\$schema', 'app', 'brand', 'sites', 'modes', 'features', 'media', 'locales', 'defaultLocale', 'apple'};
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
     final warnings = <String>[];

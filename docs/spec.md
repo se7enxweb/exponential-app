@@ -506,6 +506,14 @@ rebranded by replacing a file. Schema: [`config/app.config.schema.json`](../conf
 }
 ```
 
+The optional object `apple` names the separate native Apple app (SwiftUI, its own App Store record):
+`{"nativeBundleId": null, "nativeUrlScheme": null}`. When it is absent or a value is null, the defaults are
+`app.bundleId + ".native"` and `app.urlScheme + ".native"`. The default native app is therefore
+`earth.exponential.app.native`, with store name "Exponential Native" and subtitle "Built for iPhone, iPad and Mac" /
+"Für iPhone, iPad und Mac". Its deep links use the native scheme, so the two apps never claim the same links. Sign-in
+still uses the shared redirect `{urlScheme}:/oauth/callback` and the same OAuth client. ASWebAuthenticationSession
+receives the redirect itself, so the native app does not register that scheme.
+
 Rules: unknown keys are ignored with a warning; missing keys take the defaults above; `modes.*: false` removes a
 mode completely (for a reader-only branded app); the build fails when `brand.primary` cannot be made accessible.
 
@@ -691,6 +699,22 @@ variable, so the request always sends `path=/resolve`. The Flutter app builds th
 in the generator settings (rename the parameter, as OpenAPI Generator does for reserved words) and in every
 generated client that shares the template.
 
+### G14 — Class contract closed to anonymous readers
+`GET /classes` and `/classes/{identifier}` answer 403 to anonymous requests ("readable for signed-in requests only",
+`rest.ini [ContentApiSettings] SchemaAccess`). So a signed-out Reader has no field names, datatypes or class order,
+and R3 cannot follow "fields in class order". Workaround: apps keep the key order of the JSON answer (the class
+order) and render each value by its shape. Need: either the content answer carries each field's name and datatype
+(an ordered list, or a `fieldInfo` map), or `/classes` is readable anonymously for the classes the anonymous user may
+read.
+
+### G15 — "No feature sets" cannot be told from "unknown route"
+`GET /api/content/v1/operations` answers the generic REST 404 (`{"error_message":"Not Found"}`) when the
+`operations` set is off. That cannot be told apart from an older kernel. Need: problem+json with code `disabled`, or
+200 with empty `sets`. Apps treat both as "no feature sets" (section 15).
+
+Note: GraphQL introspection is off for anonymous requests (`INTROSPECTION_DISABLED`). Apps must not rely on
+introspection and use the shared documents of `contract/graphql/`. The anonymous `Session` query works.
+
 ## 19. Quality bar, tests and CI
 
 - **Unit tests**: models, config parsing, PKCE (RFC 7636 test vector), token refresh, error mapping, field value
@@ -710,7 +734,7 @@ generated client that shares the template.
   (zip/dmg, unsigned until certificates exist), web zip; checksums `SHA256SUMS`.
 - Store metadata (names, descriptions, keywords, screenshots, privacy answers) per store in `store/` in EN and DE.
   Owner account steps: `store/OWNER-CHECKLIST.md`.
-- Store identifiers (default brand): bundle/application id `earth.exponential.app`, Flathub id
+- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; bundle/application id `earth.exponential.app`, Flathub id
   `earth.exponential.App`, Snap name `exponential-app`, Microsoft Store display name "Exponential".
 
 ## 21. Repository layout
