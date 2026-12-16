@@ -157,7 +157,7 @@ class AppConfig {
       for (final s in sites['list'] as List) {
         if (s is Map && s['id'] is String && s['baseUrl'] is String) {
           final base = s['baseUrl'] as String;
-          if (!base.startsWith('https://') && !kDebugMode) {
+          if (!base.startsWith('https://') && !(kDebugMode && base.startsWith('http://'))) {
             warnings.add('Site "${s['id']}" is not https and was left out.');
             continue;
           }

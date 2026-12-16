@@ -131,6 +131,23 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path ../../dist | Out-Null
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ../../dist/exponential-app-${{ needs.version.outputs.version }}-windows-x64.zip
+      - name: MSIX for the Microsoft Store (store/windows/README.md)
+        continue-on-error: true
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ secrets.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ secrets.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ secrets.MSIX_PUBLISHER_NAME }}
+        run: |
+          $id = if ($env:MSIX_IDENTITY_NAME) { $env:MSIX_IDENTITY_NAME } else { "earth.exponential.app" }
+          $pub = if ($env:MSIX_PUBLISHER) { $env:MSIX_PUBLISHER } else { "CN=Exponential test" }
+          $pubName = if ($env:MSIX_PUBLISHER_NAME) { $env:MSIX_PUBLISHER_NAME } else { "Exponential" }
+          flutter pub add --dev msix
+          dart run msix:create --build-windows false --store --display-name "Exponential" `
+            --publisher-display-name "$pubName" --identity-name "$id" --publisher "$pub" `
+            --version "${{ needs.version.outputs.version }}.0" --logo-path ../../design/brand/app-icon-512.png `
+            --capabilities "internetClient,picturesLibrary" --protocol-activation "earth.exponential.app" `
+            --languages "en-us,de-de" --output-path ../../dist --output-name "exponential-app-${{ needs.version.outputs.version }}-windows-store"
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: dist/* }
 
