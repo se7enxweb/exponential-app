@@ -112,6 +112,8 @@ public struct SettingsView: View {
                 }
             }
 
+            DocumentationSection(links: HelpLinks(config: model.config), titleKey: "settings_help_heading")
+
             Section(L10n.t("settings_about_heading")) {
                 NavigationLink {
                     AboutView(config: model.config)

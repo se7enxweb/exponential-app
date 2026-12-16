@@ -209,6 +209,16 @@
 "error_server_request_message" = "Die Site hatte ein Problem. Anfrage-ID: %@";
 "error_title" = "Etwas ist schiefgegangen";
 "error_unauthorized_message" = "Bitte melden Sie sich erneut an.";
+"help_docs_heading" = "Dokumentation";
+"help_docs_link" = "Dokumentation";
+"help_docs_menu_item" = "%@-Dokumentation";
+"help_docs_prominent" = "%@ – Dokumentation";
+"help_headless_guide_link" = "Leitfaden zur Headless-API";
+"help_menu_label" = "Hilfe";
+"help_oauth_guide_link" = "Anmeldung für Apps (OAuth)";
+"help_try_demo_link" = "Die Exponential App im Browser";
+"help_try_online_heading" = "Online ausprobieren";
+"help_try_webapp_link" = "Web-App";
 "home_empty_title" = "Hier ist noch nichts veröffentlicht.";
 "licenses_footer" = "Die Exponential App ist freie Software: Sie dürfen sie unter der GNU General Public License, Version 2 oder später, nutzen, untersuchen, weitergeben und ändern.";
 "media_alt_required" = "Jedes Bild braucht einen Alternativtext oder wird als dekorativ markiert.";
@@ -273,6 +283,7 @@
 "settings_appearance_label" = "Darstellung";
 "settings_appearance_light" = "Hell";
 "settings_appearance_system" = "System";
+"settings_help_heading" = "Hilfe und Dokumentation";
 "settings_licenses_link" = "Lizenzen";
 "settings_offline_clear_action" = "Gesicherte Daten löschen…";
 "settings_offline_clear_all" = "Alles löschen";

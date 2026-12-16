@@ -226,6 +226,7 @@ struct ShellView: View {
                 }
                 .toolbar {
                     if isCompact && section != .settings {
+                        ToolbarItem(placement: .primaryAction) { HelpMenu() }
                         ToolbarItem(placement: .navigation) { SiteSwitcherMenu() }
                         if model.availableModes.count > 1 {
                             ToolbarItem(placement: .principal) { ModePicker().frame(maxWidth: 260) }
@@ -368,6 +369,31 @@ struct SiteSwitcherMenu: View {
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.t("nav_site_switcher_label", model.currentSite?.name ?? ""))
         .accessibilityIdentifier("siteSwitcher")
+    }
+}
+
+/// The overflow menu of the phone layout: documentation and About (doc.exponential.earth in a third place).
+struct HelpMenu: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let links = HelpLinks(config: model.config)
+        Menu {
+            if let url = URL(string: links.documentation.url) {
+                Link(destination: url) { Label(L10n.t("help_docs_menu_item", model.config.app.name), systemImage: "book") }
+            }
+            ForEach(links.tryOnline) { item in
+                if let url = URL(string: item.url) { Link(destination: url) { Label(L10n.t(item.key), systemImage: "safari") } }
+            }
+            Button {
+                model.pendingRoute = .about
+            } label: {
+                Label(L10n.t("settings_about_link", model.config.app.name), systemImage: "info.circle")
+            }
+        } label: {
+            Label(L10n.t("help_menu_label"), systemImage: "questionmark.circle")
+        }
+        .accessibilityIdentifier("help.menu")
     }
 }
 

@@ -66,7 +66,8 @@ copied into the app bundle and read at start; nothing in the code changes.
 | Offline cache (ETag, stale answers when offline, LRU, pin) | done |
 | Multiple sites, add-site check (spec section 7), OAuth PKCE sign-in, API key sign-in | done |
 | Share link, open in browser, deep links of spec 3.3 (`earth.exponential.app.native:/browse/97`, `/signin`, `/add-site?url=`, `/edit/{id}/current`, `/edit/{id}/locations` ...) | done |
-| S2 About (build info, bundled GPL text, credits, components, support; macOS app menu) | done |
+| S2 About (build info, documentation at doc.exponential.earth directly under the version, try it online, bundled GPL text, credits, components, support; macOS app menu) | done |
+| Documentation in three places: About, Settings (Help & Documentation), the Help menu on macOS (⌘?) and the overflow menu on iPhone | done |
 | E1 drafts on the device with autosave, E2 create, E3 form with the Core field editors, save, publish, conflict, discard | done |
 | E4 image upload (several at once, alternative text required) | done |
 | E5 locations (all of them, hide, reveal, move, trash, add), E6, E7 as tabs of one object screen | done |

@@ -209,6 +209,16 @@
 "error_server_request_message" = "The site had a problem. Request id: %@";
 "error_title" = "Something Went Wrong";
 "error_unauthorized_message" = "Please sign in again.";
+"help_docs_heading" = "Documentation";
+"help_docs_link" = "Documentation";
+"help_docs_menu_item" = "%@ Documentation";
+"help_docs_prominent" = "%@ — Documentation";
+"help_headless_guide_link" = "Headless API guide";
+"help_menu_label" = "Help";
+"help_oauth_guide_link" = "Sign-in for apps (OAuth)";
+"help_try_demo_link" = "The Exponential App in the browser";
+"help_try_online_heading" = "Try it online";
+"help_try_webapp_link" = "Web app";
 "home_empty_title" = "Nothing published here yet.";
 "licenses_footer" = "The Exponential App is free software: you may use, study, share and change it under the GNU General Public License, version 2 or later.";
 "media_alt_required" = "Every image needs an alternative text, or is marked as decorative.";
@@ -273,6 +283,7 @@
 "settings_appearance_label" = "Appearance";
 "settings_appearance_light" = "Light";
 "settings_appearance_system" = "System";
+"settings_help_heading" = "Help & Documentation";
 "settings_licenses_link" = "Licenses";
 "settings_offline_clear_action" = "Clear Saved Data…";
 "settings_offline_clear_all" = "Clear Everything";

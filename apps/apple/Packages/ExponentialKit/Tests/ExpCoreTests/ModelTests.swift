@@ -288,3 +288,28 @@ final class BuildInfoTests: XCTestCase {
         XCTAssertNotNil(config.support.forumUrl)
     }
 }
+
+final class HelpLinksTests: XCTestCase {
+    func testDocumentationComesFirstAndEveryLinkIsThere() throws {
+        let data = try Data(contentsOf: Fixture.repositoryRoot.appendingPathComponent("config/app.config.json"))
+        let links = HelpLinks(config: try XCTUnwrap(AppConfig.decode(data)))
+        XCTAssertEqual(links.documentation.url, "https://doc.exponential.earth")
+        XCTAssertEqual(links.documentationHost, "doc.exponential.earth")
+        XCTAssertEqual(links.guides.map(\.url), [
+            "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md",
+            "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/authentication.md",
+            "https://ezpedia.exponential.earth",
+            "https://exponential.earth",
+        ])
+        XCTAssertEqual(links.tryOnline.map(\.url), ["https://se7enxweb.github.io/exponential-app/", "https://se7enxweb.github.io/exponential-app/web/"])
+        for link in [links.documentation] + links.guides + links.tryOnline {
+            XCTAssertNotNil(URL(string: link.url)?.host, link.url)
+        }
+    }
+
+    func testWhiteLabelDocsAddress() {
+        var config = AppConfig()
+        config.support.docsUrl = "https://help.acme.test"
+        XCTAssertEqual(HelpLinks(config: config).documentationHost, "help.acme.test")
+    }
+}

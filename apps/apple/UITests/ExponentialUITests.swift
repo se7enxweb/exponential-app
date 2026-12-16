@@ -71,6 +71,13 @@ final class ExponentialUITests: XCTestCase {
         launch()
         open("Settings")
         XCTAssertTrue(app.descendants(matching: .any)["settings.site.demo"].firstMatch.waitForExistence(timeout: 10), "the demo site in Settings")
+        let docs = app.descendants(matching: .any)["help.docs"].firstMatch
+        for _ in 0..<6 where !docs.exists {
+            #if os(iOS)
+            app.swipeUp()
+            #endif
+        }
+        XCTAssertTrue(docs.waitForExistence(timeout: 5), "doc.exponential.earth in Settings, Help & Documentation")
     }
 
     /// S2: About from Settings (iOS) or the application menu (macOS), with version, copyright and the license text.
@@ -86,6 +93,8 @@ final class ExponentialUITests: XCTestCase {
         about.tap()
         #endif
         XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 10), "version block")
+        XCTAssertTrue(app.descendants(matching: .any)["help.docs"].firstMatch.waitForExistence(timeout: 5), "doc.exponential.earth in About")
+        XCTAssertTrue(app.descendants(matching: .any)["help.help_headless_guide_link"].firstMatch.exists, "headless guide in About")
         let copyright = app.descendants(matching: .any)["about.copyright"].firstMatch
         XCTAssertTrue(copyright.waitForExistence(timeout: 5), "copyright")
         let copyrightText = copyright.label.isEmpty ? (copyright.value as? String ?? "") : copyright.label
@@ -108,14 +117,36 @@ final class ExponentialUITests: XCTestCase {
                       "GPL text shown")
     }
 
-    #if os(iOS)
-    /// Spec 3.3: a deep link of the app's own scheme opens its screen.
-    func testDeepLinksOpenTheirScreens() {
+    /// Spec 3.3: a deep link of the app's own scheme opens its screen (handed over at launch, as onOpenURL does).
+    func testDeepLinkOpensContent() {
+        app.launchArguments += ["-open-url", "earth.exponential.app.native:/location/105"]
         launch()
-        app.open(URL(string: "earth.exponential.app.native:/location/105")!)
         XCTAssertTrue(app.descendants(matching: .any)["content.title"].waitForExistence(timeout: 20), "R3 from /location/105")
-        app.open(URL(string: "earth.exponential.app.native:/about")!)
-        XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 10), "S2 from /about")
+    }
+
+    func testDeepLinkOpensAbout() {
+        app.launchArguments += ["-open-url", "earth.exponential.app.native:/about"]
+        launch()
+        XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 20), "S2 from /about")
+    }
+
+    #if os(macOS)
+    /// The Help menu offers the documentation (⌘?).
+    func testHelpMenuOffersTheDocumentation() {
+        launch()
+        app.menuBars.menuBarItems["Help"].click()
+        XCTAssertTrue(app.menuItems["Exponential Documentation"].waitForExistence(timeout: 5), "Help, Exponential Documentation")
+        app.typeKey(.escape, modifierFlags: [])
+    }
+    #else
+    /// The overflow menu of the phone offers the documentation.
+    func testOverflowMenuOffersTheDocumentation() {
+        launch()
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        let menu = app.descendants(matching: .any)["help.menu"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), "help menu")
+        menu.tap()
+        XCTAssertTrue(app.buttons["Exponential Documentation"].waitForExistence(timeout: 5), "Exponential Documentation in the menu")
     }
     #endif
 

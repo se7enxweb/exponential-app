@@ -77,6 +77,16 @@ public struct AboutView: View {
                 heading("about_version_heading")
             }
 
+            DocumentationSection(links: HelpLinks(config: config))
+
+            Section {
+                ForEach(HelpLinks(config: config).tryOnline) { item in
+                    link(item.key, item.url, "safari")
+                }
+            } header: {
+                heading("help_try_online_heading")
+            }
+
             Section {
                 Text(BuildInfo.copyrightLine(startYear: config.app.copyrightStartYear, buildYear: info.buildYear, holder: config.app.copyrightHolder))
                     .textSelection(.enabled)
@@ -192,6 +202,57 @@ public struct AboutView: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         #endif
+    }
+}
+
+/// The documentation, most prominent first: doc.exponential.earth, then the guides (About and Settings).
+struct DocumentationSection: View {
+    let links: HelpLinks
+    var titleKey = "help_docs_heading"
+    @Environment(\.brand) private var brand
+
+    var body: some View {
+        Section {
+            if let url = URL(string: links.documentation.url) {
+                Link(destination: url) {
+                    HStack(spacing: Tokens.Space.md) {
+                        Image(systemName: "book.fill")
+                            .font(.title2)
+                            .foregroundStyle(brand.onPrimary)
+                            .frame(width: 44, height: 44)
+                            .background(brand.primary, in: RoundedRectangle(cornerRadius: Tokens.Radius.sm, style: .continuous))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: Tokens.Space.xxs) {
+                            Text(L10n.t("help_docs_prominent", links.documentationHost))
+                                .font(.headline)
+                                .foregroundStyle(Tokens.textPrimary)
+                            Text(links.documentation.url).font(.caption).foregroundStyle(Tokens.textSecondary)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.up.right").foregroundStyle(Tokens.textSecondary).accessibilityHidden(true)
+                    }
+                    .padding(.vertical, Tokens.Space.xs)
+                }
+                .accessibilityAddTraits(.isLink)
+                .accessibilityHint(L10n.t("about_open_link_hint"))
+                .accessibilityIdentifier("help.docs")
+            }
+            ForEach(links.guides) { item in
+                if let url = URL(string: item.url) {
+                    Link(destination: url) {
+                        VStack(alignment: .leading, spacing: Tokens.Space.xxs) {
+                            Label(L10n.t(item.key), systemImage: "doc.text")
+                            Text(item.url).font(.caption).foregroundStyle(Tokens.textSecondary).lineLimit(1).truncationMode(.middle)
+                        }
+                    }
+                    .accessibilityAddTraits(.isLink)
+                    .accessibilityHint(L10n.t("about_open_link_hint"))
+                    .accessibilityIdentifier("help.\(item.key)")
+                }
+            }
+        } header: {
+            Text(L10n.t(titleKey)).accessibilityAddTraits(.isHeader)
+        }
     }
 }
 
