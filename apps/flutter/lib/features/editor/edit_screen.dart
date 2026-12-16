@@ -211,6 +211,11 @@ class _EditScreenState extends State<EditScreen> {
         f.error = l.editorFieldRequired(f.def.name);
         ok = false;
       }
+      if (f.datatype == 'ezimage' && f.bytes != null && context.app.config.requireAltText && !f.decorative &&
+          (f.alt ?? '').trim().isEmpty) {
+        f.error = l.editorAltRequired;
+        ok = false;
+      }
     }
     setState(() {});
     return ok;
@@ -223,7 +228,8 @@ class _EditScreenState extends State<EditScreen> {
       if (!all && !f.dirty) continue;
       if (f.isFile) {
         if (f.bytes != null) {
-          files.add(FieldInput(f.def.identifier, bytes: f.bytes, filename: f.filename, mimeType: f.mimeType));
+          final alt = f.datatype == 'ezimage' && !f.decorative && (f.alt ?? '').trim().isNotEmpty ? f.alt!.trim() : null;
+          files.add(FieldInput(f.def.identifier, value: alt, bytes: f.bytes, filename: f.filename, mimeType: f.mimeType));
         }
         continue;
       }

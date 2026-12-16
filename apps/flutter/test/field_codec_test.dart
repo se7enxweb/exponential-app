@@ -25,7 +25,9 @@ void main() {
       expect(encodeForEditor('ezobjectrelation', {'id': 57, 'name': 'A'}), '57');
       expect(encodeForEditor('ezobjectrelationlist', [{'id': 57}, {'id': 58}]), '57-58');
       expect(encodeForEditor('ezkeyword', ['a', 'b']), 'a, b');
-      expect(encodeForEditor('ezselection', [{'id': 1}, {'id': 3}]), '1-3');
+      expect(encodeForEditor('ezselection', [{'id': 1, 'name': 'Red'}, {'id': 3, 'name': 'Blue'}]), 'Red|Blue');
+      expect(encodeForEditor('eztime', '13:45:00'), '13:45');
+      expect(encodeForEditor('eztime', 49500), '13:45');
     });
     test('files are never values', () {
       expect(encodeForEditor('ezimage', {'url': 'x'}), isNull);

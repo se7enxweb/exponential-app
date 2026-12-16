@@ -50,7 +50,7 @@ platform folders. `python3 tool/rebrand.py` writes them, and the launcher icons,
   "keep me signed in" choice, which is planned.
 - **Desktop sign-in** (Windows, Linux) redirects to `http://localhost:47913/oauth/callback`, because the kernel
   matches exactly one redirect URI per client (spec G2).
-- **Alt text for images inside a field** cannot be sent (gap G10). Images uploaded through Media (E4) carry their
-  alt text.
+- **Alt text of an image already stored** cannot be changed without uploading a new file (gap G10). A new upload
+  carries its alt text (`FieldInput.value`).
 - **Push notifications** wait for gap G7. Notifications refresh while the app is open.
 - **Data saver** hides images everywhere, because the app does not read the connection type.

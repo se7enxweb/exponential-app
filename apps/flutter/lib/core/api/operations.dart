@@ -20,7 +20,7 @@ class FieldInput {
 
   Map<String, dynamic> toJson() => {
         'identifier': identifier,
-        if (!isFile) 'value': value,
+        if (!isFile || value != null) 'value': value,
         if (format != null) 'format': format,
       };
 }
