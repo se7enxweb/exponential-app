@@ -755,6 +755,68 @@ struct ContentSearchPicker: View {
     }
 }
 
+// MARK: - E6 Translations
+
+/// The languages of an object against the languages of the installation; translate opens E3 prefilled with the main
+/// language (spec E6). Removing a translation is gap G5.
+struct TranslationsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let services: SiteServices
+    let content: ContentItem
+    let open: (UUID) -> Void
+
+    private var translations: [(code: String, name: String)] { model.currentCapabilities?.translations ?? [] }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section(L10n.t("translations_existing_heading")) {
+                    ForEach(content.languages, id: \.self) { code in
+                        HStack {
+                            Text(name(code))
+                            Spacer()
+                            if code == content.mainLanguage {
+                                Text(L10n.t("translations_main_badge")).font(.caption).foregroundStyle(Tokens.textSecondary)
+                            }
+                        }
+                    }
+                }
+                let missing = translations.map(\.code).filter { !content.languages.contains($0) }
+                if !missing.isEmpty {
+                    Section(L10n.t("translations_add_heading")) {
+                        ForEach(missing, id: \.self) { code in
+                            Button {
+                                translate(into: code)
+                            } label: {
+                                Label(L10n.t("translations_translate_into", name(code)), systemImage: "character.bubble")
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(L10n.t("translations_title"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L10n.t("common_close_button")) { dismiss() } }
+            }
+        }
+    }
+
+    private func name(_ code: String) -> String {
+        translations.first { $0.code == code }?.name ?? code
+    }
+
+    private func translate(into code: String) {
+        var draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location.parentId,
+                               classIdentifier: content.classIdentifier, className: content.className, language: code,
+                               name: content.name)
+        draft.isTranslation = true
+        model.saveDraft(draft)
+        dismiss()
+        open(draft.id)
+    }
+}
+
 // MARK: - E4 Media
 
 public struct MediaUploadView: View {

@@ -208,6 +208,13 @@ public struct LocalDraft: Codable, Identifiable, Equatable, Sendable {
     public var hasUnsentChanges: Bool
     /// A save waiting for a connection (spec section 8).
     public var pendingSave: Bool
+    /// A new translation of an existing object into `language` (spec E6): the first write is translateContent.
+    public var isTranslation: Bool {
+        get { translation ?? false }
+        set { translation = newValue }
+    }
+    /// Optional so drafts saved by earlier versions still decode.
+    var translation: Bool?
 
     public init(siteID: String, contentID: Int? = nil, parentLocationID: Int?, classIdentifier: String, className: String,
                 language: String?, name: String = "", values: [String: EditorValue] = [:], baseVersion: Int? = nil) {
@@ -298,6 +305,13 @@ public struct ContentWriter: Sendable {
         var vars: [String: JSONValue] = ["id": .int(id), "publish": .bool(publish)]
         if let language = draft.language { vars["language"] = .string(language) }
         return try await run("UpdateContent", variables: vars, fields: Self.fieldInputs(draft, fieldOrder: fieldOrder), resultKey: "updateContent")
+    }
+
+    /// E6: a new translation, prefilled from the main language, as a draft or published.
+    public func translate(_ draft: LocalDraft, fieldOrder: [String], publish: Bool) async throws -> WriteResult {
+        guard let id = draft.contentID, let language = draft.language else { throw AppError.badInput(field: nil, message: "") }
+        let vars: [String: JSONValue] = ["id": .int(id), "language": .string(language), "publish": .bool(publish)]
+        return try await run("TranslateContent", variables: vars, fields: Self.fieldInputs(draft, fieldOrder: fieldOrder), resultKey: "translateContent")
     }
 
     public func updateDraft(_ draft: LocalDraft, fieldOrder: [String]) async throws -> WriteResult {

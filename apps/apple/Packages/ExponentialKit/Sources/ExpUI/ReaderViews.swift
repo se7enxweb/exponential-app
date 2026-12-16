@@ -263,6 +263,7 @@ public struct ContentDetailView: View {
     @State private var editingDraft: UUID?
     @State private var confirmTrash = false
     @State private var moving = false
+    @State private var showingTranslations = false
 
     public init(services: SiteServices, destination: ReaderDestination) {
         self.services = services
@@ -408,6 +409,9 @@ public struct ContentDetailView: View {
                             Label(L10n.t("content_hide_action"), systemImage: "eye.slash")
                         }
                     }
+                    Button { showingTranslations = true } label: {
+                        Label(L10n.t("translations_title"), systemImage: "character.bubble")
+                    }
                     Button { moving = true } label: {
                         Label(L10n.t("content_move_action"), systemImage: "folder")
                     }
@@ -422,6 +426,9 @@ public struct ContentDetailView: View {
                 Button(L10n.t("content_trash_action"), role: .destructive) {
                     Task { await locationAction { try await $0.trash(nodeID: content.location.id) } }
                 }
+            }
+            .sheet(isPresented: $showingTranslations) {
+                TranslationsView(services: services, content: content) { editingDraft = $0 }
             }
             .sheet(isPresented: $moving) {
                 LocationPicker(services: services, title: L10n.t("content_move_action")) { target in

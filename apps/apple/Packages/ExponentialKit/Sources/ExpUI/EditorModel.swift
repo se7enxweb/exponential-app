@@ -53,7 +53,7 @@ final class EditorModel {
                         draft.values[field.identifier] = EditorValue.from(stored.fields[field.identifier], datatype: field.datatype)
                     }
                     draft.name = stored.name
-                    draft.language = draft.language ?? stored.language
+                    if !draft.isTranslation { draft.language = draft.language ?? stored.language }
                 } else {
                     for field in fields { draft.values[field.identifier] = EditorValue.empty(datatype: field.datatype) }
                 }
@@ -131,6 +131,8 @@ final class EditorModel {
         do {
             if draft.contentID == nil {
                 apply(try await writer.create(draft, fieldOrder: fieldOrder, publish: false))
+            } else if draft.isTranslation && draft.serverVersion == nil {
+                apply(try await writer.translate(draft, fieldOrder: fieldOrder, publish: false))
             } else if draft.serverVersion == nil {
                 apply(try await writer.update(draft, fieldOrder: fieldOrder, publish: false))
             } else if !draftEditingOff {
@@ -161,6 +163,8 @@ final class EditorModel {
             let result: WriteResult
             if draft.contentID == nil {
                 result = try await writer.create(draft, fieldOrder: fieldOrder, publish: true)
+            } else if draft.isTranslation && draft.serverVersion == nil {
+                result = try await writer.translate(draft, fieldOrder: fieldOrder, publish: true)
             } else if let version = draft.serverVersion, let id = draft.contentID {
                 if draft.hasUnsentChanges && !draftEditingOff {
                     do {

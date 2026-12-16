@@ -293,6 +293,11 @@
 "signin_done_toast" = "Bei %@ angemeldet";
 "signin_failed_toast" = "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut.";
 "signin_noclient_toast" = "Diese Site bietet noch keine Anmeldung für die App an.";
+"translations_add_heading" = "Übersetzen";
+"translations_existing_heading" = "Sprachen dieses Inhalts";
+"translations_main_badge" = "Hauptsprache";
+"translations_title" = "Übersetzungen";
+"translations_translate_into" = "Übersetzen: %@";
 "welcome_add_site_button" = "Site hinzufügen";
 "welcome_message" = "Lesen, bearbeiten und betreuen Sie jede Exponential-Site.";
 "welcome_title" = "Willkommen bei %@";

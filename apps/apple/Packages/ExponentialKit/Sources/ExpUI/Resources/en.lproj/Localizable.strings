@@ -293,6 +293,11 @@
 "signin_done_toast" = "Signed in to %@";
 "signin_failed_toast" = "Sign-in did not work. Please try again.";
 "signin_noclient_toast" = "This site has no sign-in for the app yet.";
+"translations_add_heading" = "Translate";
+"translations_existing_heading" = "Languages of this content";
+"translations_main_badge" = "Main language";
+"translations_title" = "Translations";
+"translations_translate_into" = "Translate into %@";
 "welcome_add_site_button" = "Add a Site";
 "welcome_message" = "Read, edit and run any Exponential site.";
 "welcome_title" = "Welcome to %@";

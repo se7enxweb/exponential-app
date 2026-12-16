@@ -177,3 +177,23 @@ final class AdminServiceTests: XCTestCase {
         XCTAssertEqual(summary, "Site: demo.exponential.earth\nFeature sets: cache, health\nPHP: 8.5\nCheck database: ok")
     }
 }
+
+final class TranslationTests: XCTestCase {
+    func testTranslationDraftUsesTranslateContentAndOldDraftsDecode() async throws {
+        let transport = StubTransport(json: #"{"data":{"translateContent":{"status":"DRAFT","contentId":5,"nodeId":7,"version":2}}}"#)
+        let session = SessionManager(secrets: InMemorySecretStore(), config: .exponential, transport: transport)
+        let writer = ContentWriter(graphQL: GraphQLClient(site: demoSite, session: session, transport: transport))
+        var draft = LocalDraft(siteID: "demo", contentID: 5, parentLocationID: 2, classIdentifier: "folder", className: "Folder", language: "ger-DE")
+        draft.isTranslation = true
+        draft.values = ["name": .text("Neuigkeiten")]
+        let result = try await writer.translate(draft, fieldOrder: ["name"], publish: false)
+        XCTAssertEqual(result.version, 2)
+        let body = try JSONDecoder().decode(JSONValue.self, from: XCTUnwrap(transport.lastRequest?.httpBody))
+        XCTAssertEqual(body["variables"]?["language"], .string("ger-DE"))
+        // a draft written before the translation flag existed
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(LocalDraft(siteID: "s", parentLocationID: 2, classIdentifier: "c", className: "C", language: nil))) as! [String: Any]
+        json["translation"] = nil
+        let old = try JSONDecoder().decode(LocalDraft.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertFalse(old.isTranslation)
+    }
+}
