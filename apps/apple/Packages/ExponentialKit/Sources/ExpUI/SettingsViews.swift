@@ -112,6 +112,8 @@ public struct SettingsView: View {
                 }
             }
 
+            DocumentationSection(links: HelpLinks(config: model.config), titleKey: "settings_help_heading")
+
             Section(L10n.t("settings_about_heading")) {
                 NavigationLink {
                     AboutView(config: model.config)
@@ -236,8 +238,12 @@ public struct AddSiteView: View {
     @State private var result: SiteProbeResult?
     @State private var checkedURL: URL?
     @FocusState private var focused: Bool
+    private let initialAddress: String
 
-    public init() {}
+    /// `initialAddress`: from the add-site link of a site (route /add-site?url=); it is checked at once.
+    public init(initialAddress: String = "") {
+        self.initialAddress = initialAddress
+    }
 
     public var body: some View {
         NavigationStack {
@@ -292,7 +298,14 @@ public struct AddSiteView: View {
             }
             .overlay { if checking { ProgressView() } }
             .onChange(of: address) { result = nil }
-            .onAppear { focused = true }
+            .onAppear {
+                if !initialAddress.isEmpty && address.isEmpty {
+                    address = initialAddress
+                    Task { await check() }
+                } else {
+                    focused = true
+                }
+            }
         }
         #if os(macOS)
         .frame(minWidth: 460, minHeight: 300)

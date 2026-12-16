@@ -100,3 +100,44 @@ public struct BuildInfo: Codable, Equatable, Sendable {
         return "Copyright (C) \(years) \(holder) and contributors"
     }
 }
+
+/// The documentation and help addresses the app shows in About, Settings and the Help menu (owner order: the
+/// documentation at doc.exponential.earth is in three places). White-label values come from `support.*`.
+public struct HelpLinks: Equatable, Sendable {
+    public struct Link: Equatable, Sendable, Identifiable {
+        /// The string catalog key of the label.
+        public let key: String
+        public let url: String
+        public var id: String { key }
+    }
+
+    public let documentation: Link
+    public let guides: [Link]
+    public let tryOnline: [Link]
+
+    public static let headlessGuide = "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md"
+    /// On GitHub until it is published on doc.exponential.earth.
+    public static let oauthGuide = "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md"
+    public static let webDemo = "https://se7enxweb.github.io/exponential-app/"
+    public static let webApp = "https://se7enxweb.github.io/exponential-app/web/"
+
+    public init(config: AppConfig) {
+        documentation = Link(key: "help_docs_link", url: config.support.docsUrl ?? "https://doc.exponential.earth")
+        var guides = [
+            Link(key: "help_headless_guide_link", url: Self.headlessGuide),
+            Link(key: "help_oauth_guide_link", url: Self.oauthGuide),
+        ]
+        if let wiki = config.support.wikiUrl { guides.append(Link(key: "about_wiki_link", url: wiki)) }
+        if let site = config.support.websiteUrl { guides.append(Link(key: "about_website_link", url: site)) }
+        self.guides = guides
+        tryOnline = [
+            Link(key: "help_try_demo_link", url: Self.webDemo),
+            Link(key: "help_try_webapp_link", url: Self.webApp),
+        ]
+    }
+
+    /// "doc.exponential.earth", for the prominent documentation line.
+    public var documentationHost: String {
+        URL(string: documentation.url)?.host ?? documentation.url
+    }
+}

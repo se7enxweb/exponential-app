@@ -376,6 +376,25 @@ public final class AppModel {
         draftStore.save(drafts)
     }
 
+    /// A draft that edits the published version of an object (route /edit/{id}/current): the one on the device, or a
+    /// new one read from the site.
+    public func draftForEditing(contentID: Int, language: String?) async -> UUID? {
+        if let existing = currentDrafts.first(where: { $0.contentID == contentID && $0.serverVersion == nil && (language == nil || $0.language == language) }) {
+            return existing.id
+        }
+        guard let services = currentServices,
+              let content = try? await services.reader.content(contentID).value else {
+            toast = L10n.t("error_notfound_message")
+            return nil
+        }
+        var draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location.parentId,
+                               classIdentifier: content.classIdentifier, className: content.className,
+                               language: language ?? content.language, name: content.name)
+        draft.isTranslation = language.map { !content.languages.contains($0) } ?? false
+        saveDraft(draft)
+        return draft.id
+    }
+
     /// The editor of the current site may write (signed in, and Editor mode available).
     public var canEdit: Bool {
         availableModes.contains(.editor)

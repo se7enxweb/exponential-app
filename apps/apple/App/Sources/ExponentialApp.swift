@@ -10,7 +10,15 @@ struct ExponentialApp: App {
     private let authenticator = SystemWebAuthenticator()
 
     init() {
-        _model = State(initialValue: AppModel(environment: Self.makeEnvironment()))
+        let model = AppModel(environment: Self.makeEnvironment())
+        #if DEBUG
+        // UI tests hand a deep link over at launch (-open-url <url>), the way onOpenURL delivers one.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let i = arguments.firstIndex(of: "-open-url"), i + 1 < arguments.count, let url = URL(string: arguments[i + 1]) {
+            model.open(url)
+        }
+        #endif
+        _model = State(initialValue: model)
     }
 
     /// The live environment; a debug build started by a UI test (argument -ui-testing) gets a fresh state folder,
@@ -48,11 +56,7 @@ struct ExponentialApp: App {
             AboutCommand(appName: model.config.app.name)
             SidebarCommands()
             ToolbarCommands()
-            CommandGroup(replacing: .help) {
-                if let url = model.config.app.supportUrl.flatMap(URL.init(string:)) {
-                    Link(L10n.t("settings_support_link"), destination: url)
-                }
-            }
+            HelpCommands(config: model.config)
         }
         #endif
 
@@ -81,6 +85,30 @@ struct ExponentialApp: App {
 }
 
 #if os(macOS)
+/// The Help menu: "<app> Documentation" (⌘?) opens doc.exponential.earth, then the guides and support.
+struct HelpCommands: Commands {
+    let config: AppConfig
+    @Environment(\.openURL) private var openURL
+
+    var body: some Commands {
+        let links = HelpLinks(config: config)
+        CommandGroup(replacing: .help) {
+            Button(L10n.t("help_docs_menu_item", config.app.name)) {
+                if let url = URL(string: links.documentation.url) { openURL(url) }
+            }
+            .keyboardShortcut("?", modifiers: .command)
+            Divider()
+            ForEach(links.guides + links.tryOnline) { item in
+                Button(L10n.t(item.key)) { if let url = URL(string: item.url) { openURL(url) } }
+            }
+            if let url = config.app.supportUrl.flatMap(URL.init(string:)) {
+                Divider()
+                Button(L10n.t("settings_support_link")) { openURL(url) }
+            }
+        }
+    }
+}
+
 /// Replaces the standard "About <app>" item with one that opens the S2 About window.
 struct AboutCommand: Commands {
     let appName: String

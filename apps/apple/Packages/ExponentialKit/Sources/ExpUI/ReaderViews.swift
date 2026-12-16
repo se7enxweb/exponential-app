@@ -263,8 +263,7 @@ public struct ContentDetailView: View {
     @State private var editingDraft: UUID?
     @State private var confirmTrash = false
     @State private var moving = false
-    @State private var showingTranslations = false
-    @State private var showingVersions = false
+    @State private var objectTab: Route.ObjectTab?
 
     public init(services: SiteServices, destination: ReaderDestination) {
         self.services = services
@@ -293,6 +292,9 @@ public struct ContentDetailView: View {
         }
         .navigationDestination(item: $editingDraft) { id in
             ContentEditorView(services: services, draftID: id)
+        }
+        .navigationDestination(item: $objectTab) { tab in
+            if let id = item.value?.value.id { ObjectView(services: services, contentID: id, tab: tab) }
         }
         .environment(\.openURL, OpenURLAction { url in handle(url) })
     }
@@ -410,13 +412,14 @@ public struct ContentDetailView: View {
                             Label(L10n.t("content_hide_action"), systemImage: "eye.slash")
                         }
                     }
-                    if model.currentCapabilities?.featureSets.contains("editorial") == true {
-                        Button { showingVersions = true } label: {
-                            Label(L10n.t("versions_title"), systemImage: "clock.arrow.circlepath")
-                        }
+                    Button { objectTab = .locations } label: {
+                        Label(L10n.t("object_locations_tab"), systemImage: "point.3.connected.trianglepath.dotted")
                     }
-                    Button { showingTranslations = true } label: {
+                    Button { objectTab = .translations } label: {
                         Label(L10n.t("translations_title"), systemImage: "character.bubble")
+                    }
+                    Button { objectTab = .versions } label: {
+                        Label(L10n.t("versions_title"), systemImage: "clock.arrow.circlepath")
                     }
                     Button { moving = true } label: {
                         Label(L10n.t("content_move_action"), systemImage: "folder")
@@ -432,12 +435,6 @@ public struct ContentDetailView: View {
                 Button(L10n.t("content_trash_action"), role: .destructive) {
                     Task { await locationAction { try await $0.trash(nodeID: content.location.id) } }
                 }
-            }
-            .sheet(isPresented: $showingVersions) {
-                VersionsView(services: services, content: content)
-            }
-            .sheet(isPresented: $showingTranslations) {
-                TranslationsView(services: services, content: content) { editingDraft = $0 }
             }
             .sheet(isPresented: $moving) {
                 LocationPicker(services: services, title: L10n.t("content_move_action")) { target in

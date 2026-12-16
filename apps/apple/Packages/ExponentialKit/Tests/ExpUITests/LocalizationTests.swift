@@ -58,6 +58,8 @@ final class LocalizationTests: XCTestCase {
         for section in ["home", "browse", "search", "saved", "drafts", "create", "media", "dashboard", "approvals", "notifications", "users", "cache", "system", "settings"] { used.insert("nav_\(section)_tab") }
         for mode in ["reader", "editor", "admin"] { used.insert("mode_\(mode)_name") }
         for sort in ["location", "name", "published"] { used.insert("browse_sort_\(sort)_option") }
+        for key in ["help_docs_link", "help_headless_guide_link", "help_oauth_guide_link", "help_try_demo_link", "help_try_webapp_link",
+                    "help_docs_heading", "settings_help_heading"] { used.insert(key) }
         for tool in ["heading", "bold", "italic", "link", "bullets", "numbers", "quote"] { used.insert("editor_rt_\(tool)") }
         XCTAssertGreaterThan(used.count, 80)
         for key in used.sorted() {
