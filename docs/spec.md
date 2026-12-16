@@ -479,7 +479,7 @@ rebranded by replacing a file. Schema: [`config/app.config.schema.json`](../conf
     "urlScheme": "earth.exponential.app",
     "webOrigin": "https://app.exponential.earth",
     "supportUrl": "https://exponential.earth/support",
-    "privacyUrl": "https://exponential.earth/privacy",
+    "privacyUrl": "https://github.com/se7enxweb/exponential-app/blob/main/docs/privacy.md",
     "sourceUrl": "https://github.com/se7enxweb/exponential-app"
   },
   "brand": {

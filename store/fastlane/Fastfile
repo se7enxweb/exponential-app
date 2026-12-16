@@ -1,0 +1,44 @@
+# Exponential App: store uploads. These lanes upload builds and metadata as drafts / to internal testing only.
+# Nothing is submitted for review: that is the owner's decision in each store's console.
+#
+#   cd store && bundle exec fastlane android internal   aab=../dist/exponential-app-0.1.0-android.aab
+#   cd store && bundle exec fastlane ios testflight     ipa=../dist/Exponential.ipa
+#   cd store && bundle exec fastlane metadata           (writes the fastlane metadata folders from store/metadata)
+
+default_platform(:android)
+
+lane :metadata do
+  sh("python3", "../tool/store_metadata.py")
+end
+
+platform :android do
+  desc "Upload an AAB to the internal testing track as a draft, with the listing texts"
+  lane :internal do |options|
+    metadata
+    upload_to_play_store(
+      track: "internal",
+      release_status: "draft",
+      aab: options[:aab],
+      metadata_path: "./fastlane/metadata/android",
+      skip_upload_screenshots: false,
+      skip_upload_images: false,
+    )
+  end
+end
+
+platform :ios do
+  desc "Upload an IPA to TestFlight (no review submission) and the listing texts"
+  lane :testflight do |options|
+    metadata
+    api_key = app_store_connect_api_key(key_filepath: ENV["APP_STORE_CONNECT_API_KEY_PATH"]) if ENV["APP_STORE_CONNECT_API_KEY_PATH"]
+    upload_to_testflight(api_key: api_key, ipa: options[:ipa], skip_submission: true, skip_waiting_for_build_processing: true)
+    deliver(
+      api_key: api_key,
+      skip_binary_upload: true,
+      submit_for_review: false,
+      metadata_path: "./fastlane/metadata/ios",
+      screenshots_path: "./fastlane/screenshots/ios",
+      force: true,
+    )
+  end
+end

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>earth.exponential.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>Exponential</name>
+  <summary>Read, edit and run your Exponential sites</summary>
+  <summary xml:lang="de">Ihre Exponential-Websites lesen, bearbeiten und verwalten</summary>
+  <developer id="earth.exponential">
+    <name>The Exponential project</name>
+  </developer>
+  <description>
+    <p>Exponential brings any Exponential site to your desktop. It is one app with three modes.</p>
+    <ul>
+      <li>Reader: browse the content tree, search, bookmark, share links and read offline, across several sites</li>
+      <li>Editor: create and edit drafts with a field editor for every kind of field, upload images, publish, manage locations, translations and versions</li>
+      <li>Admin: approvals, notifications, user lookup, cache purge and system status</li>
+    </ul>
+    <p>Accessible, light and dark, English and German. Free software that collects no data.</p>
+  </description>
+  <launchable type="desktop-id">earth.exponential.app.desktop</launchable>
+  <url type="homepage">https://exponential.earth</url>
+  <url type="bugtracker">https://github.com/se7enxweb/exponential-app/issues</url>
+  <url type="vcs-browser">https://github.com/se7enxweb/exponential-app</url>
+  <url type="help">https://exponential.earth/support</url>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Reading a site</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/screenshots/desktop-reader.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.1.0" date="2026-12-16">
+      <description><p>First release: reader, editor and admin modes, offline reading, several sites, English and German.</p></description>
+    </release>
+  </releases>
+</component>

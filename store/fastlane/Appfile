@@ -1,0 +1,5 @@
+# Shared by the Android and iOS lanes. Credentials come from the environment, never from this file:
+#   SUPPLY_JSON_KEY            Google Play service account JSON (path)
+#   APP_STORE_CONNECT_API_KEY_PATH  App Store Connect API key JSON (path)
+package_name("earth.exponential.app")
+app_identifier("earth.exponential.app")

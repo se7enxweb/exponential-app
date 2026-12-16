@@ -1,0 +1,1 @@
+First release: reader, editor and admin modes, offline reading, bookmarks, several sites, English and German.

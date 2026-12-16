@@ -1,0 +1,33 @@
+Exponential brings any Exponential site to your phone, tablet, desktop and browser. It is one app with three modes.
+
+READ
+• Browse the whole content tree of a site, with breadcrumbs
+• Rich text, images with zoom, files, links, maps and related content, rendered natively
+• Fast search with filters and recent searches
+• Bookmarks and share links that work for everyone
+• Offline reading: everything you have read stays available, and you can pin articles to keep them
+• Several sites side by side
+
+EDIT (sign in with your site account)
+• Create content anywhere you are allowed to: choose a place, then a type
+• A form built from the content class, with a field editor for each kind of field: text, rich text, numbers, dates, links, choices, keywords, related content, images and files
+• Save drafts and publish them; when someone else published first, you choose what happens
+• Upload photos with alternative text
+• Locations, translations and version history with a field-by-field comparison
+
+RUN (for administrators)
+• Dashboard with system health, waiting approvals, unread notifications and publishing statistics
+• Approve or reject content, comment
+• Notifications, user lookup, cache purge, system status
+
+The app only offers what your site offers. It never shows a screen that cannot work, and it explains how an administrator can switch a feature on.
+
+BUILT FOR EVERYONE
+• Screen readers, text up to 200 %, high contrast, light and dark
+• English and German
+• Your password is entered only on your site's own sign-in page
+
+FREE SOFTWARE
+Exponential is free software under the GNU General Public License v2.0 or later. It collects no data and contains no tracking. Organizations can rebrand it with a single configuration file.
+
+Requires a site running Exponential 6.0.15 or later with its content API switched on.

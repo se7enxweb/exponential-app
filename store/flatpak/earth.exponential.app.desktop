@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Exponential
+GenericName=Content app
+GenericName[de]=Inhalts-App
+Comment=Read, edit and run your Exponential sites
+Comment[de]=Ihre Exponential-Websites lesen, bearbeiten und verwalten
+Exec=exponential_app %u
+Icon=earth.exponential.app
+Terminal=false
+Categories=Office;Network;
+Keywords=cms;content;publishing;editor;website;
+MimeType=x-scheme-handler/earth.exponential.app;
+StartupWMClass=earth.exponential.app

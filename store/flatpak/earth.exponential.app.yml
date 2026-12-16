@@ -1,0 +1,39 @@
+# Flathub manifest. Flathub builds from source or from the release bundle; this manifest uses the Linux bundle
+# attached to the GitHub release (the sha256 is filled in from SHA256SUMS of the release before submission).
+app-id: earth.exponential.app
+runtime: org.gnome.Platform
+runtime-version: '48'
+sdk: org.gnome.Sdk
+command: exponential_app
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --share=network
+  - --talk-name=org.freedesktop.secrets
+  - --filesystem=xdg-pictures:ro
+  - --filesystem=xdg-documents:ro
+modules:
+  - name: exponential-app
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/exponential-app /app/bin
+      - cp -r bundle/* /app/lib/exponential-app/
+      - ln -s /app/lib/exponential-app/exponential_app /app/bin/exponential_app
+      - install -Dm644 earth.exponential.app.desktop /app/share/applications/earth.exponential.app.desktop
+      - install -Dm644 earth.exponential.app.metainfo.xml /app/share/metainfo/earth.exponential.app.metainfo.xml
+      - install -Dm644 app-icon.png /app/share/icons/hicolor/512x512/apps/earth.exponential.app.png
+    sources:
+      - type: archive
+        url: https://github.com/se7enxweb/exponential-app/releases/download/v0.1.0/exponential-app-0.1.0-linux-x64.tar.gz
+        sha256: FILL_FROM_SHA256SUMS
+        dest: bundle
+        strip-components: 0
+      - type: file
+        path: earth.exponential.app.desktop
+      - type: file
+        path: earth.exponential.app.metainfo.xml
+      - type: file
+        path: ../../design/brand/app-icon-512.png
+        dest-filename: app-icon.png

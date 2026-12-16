@@ -1,0 +1,1 @@
+Erste Version: Lese-, Bearbeitungs- und Verwaltungsmodus, Offline-Lesen, Lesezeichen, mehrere Websites, Deutsch und Englisch.

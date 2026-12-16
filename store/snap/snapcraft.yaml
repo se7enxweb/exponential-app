@@ -1,0 +1,31 @@
+name: exponential-app
+title: Exponential
+version: '0.1.0'
+summary: Read, edit and run your Exponential sites
+description: |
+  Exponential brings any Exponential site to your desktop: a reader (browse, search, bookmarks, offline reading,
+  several sites), an editor (drafts, field editors, image upload, publish, locations, translations, versions) and
+  an admin mode (approvals, notifications, users, cache, system status). Accessible, light and dark, English and
+  German. Free software that collects no data.
+license: GPL-2.0-or-later
+website: https://exponential.earth
+source-code: https://github.com/se7enxweb/exponential-app
+icon: ../design/brand/app-icon-512.png
+grade: stable
+confinement: strict
+base: core24
+platforms:
+  amd64:
+
+apps:
+  exponential-app:
+    command: exponential_app
+    extensions: [gnome]
+    plugs: [network, home, password-manager-service, desktop]
+    desktop: ../store/flatpak/earth.exponential.app.desktop
+
+parts:
+  exponential-app:
+    plugin: dump
+    source: https://github.com/se7enxweb/exponential-app/releases/download/v0.1.0/exponential-app-0.1.0-linux-x64.tar.gz
+    stage-packages: [libsecret-1-0, libjsoncpp25]
