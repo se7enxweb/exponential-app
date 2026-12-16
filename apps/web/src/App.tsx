@@ -13,6 +13,7 @@ import { Saved } from './pages/reader/Saved';
 import { NotFound } from './pages/NotFound';
 import { OAuthCallback } from './pages/OAuthCallback';
 import { SignIn } from './pages/SignIn';
+import { AddSiteRoute } from './pages/AddSiteRoute';
 import { ModeGate } from './pages/Gate';
 
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
@@ -53,6 +54,7 @@ export function createRouter() {
           { path: 'settings', element: <Lazy><Settings /></Lazy> },
           { path: 'about', element: <Lazy><About /></Lazy> },
           { path: 'signin', element: <SignIn /> },
+          { path: 'add-site', element: <AddSiteRoute /> },
           { path: 'oauth/callback', element: <OAuthCallback /> },
           { path: 'edit/*', element: <ModeGate mode="editor"><Lazy><EditorRoutes /></Lazy></ModeGate> },
           { path: 'admin/*', element: <ModeGate mode="admin"><Lazy><AdminRoutes /></Lazy></ModeGate> },

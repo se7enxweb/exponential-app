@@ -18,6 +18,7 @@ npm run check                # typecheck + lint + unit tests
 npm run build                # dist/ (BASE_PATH=/sub/path/ to serve below a path)
 npm run test:e2e             # Playwright on recorded fixtures (no live server)
 npx playwright test --project=live          # the same tests read-only against https://demo.exponential.earth
+npx playwright test --project=pages         # the published GitHub Pages demo, across origins
 UPDATE_FIXTURES=1 npx playwright test --project=fixtures --workers=1   # re-record tests/fixtures/demo.har
 ```
 
@@ -79,7 +80,7 @@ high contrast) in light and dark. A different build-time configuration: `APP_CON
 | E2 Create, E3 Edit (Core field editors, autosave, save draft, publish with conflict dialog, Ctrl/Cmd+S, Ctrl/Cmd+Enter) | M | done; not yet run against a live installation |
 | Extended field editors | S | Generic editor (read-only + "Edit on the website") |
 | E4 Media (images from files, alt text required unless decorative) | M | done |
-| E5 Locations, E6 Translations, E7 Versions (list) | M | done; version diff and restore: next wave |
+| E5 Locations, E6 Translations, E7 Versions (tabs; diff and restore with the `editorial` set) | M | done |
 | Edit locks | S | next wave |
 | S2 About (build info, bundled license text, credits, support) | M | done |
 | A1 Dashboard, A2 Approvals, A3 Notifications, A4 Users, A5 Cache, A6 System | M | done, each shown only when its feature set answers |
@@ -87,23 +88,16 @@ high contrast) in light and dark. A different build-time configuration: `APP_CON
 
 ## Deviations from the spec
 
-None approved yet. Proposed additions, to go into `docs/spec.md` first:
-
-- Routes `/browse` (the root of R2), `/signin` (the sign-in screen before the site's login page),
-  `/edit/media` (E4) and `/edit/{contentId}/current` (E3 on the current version: the draft is created on the first
-  save). E5 and E6 share the E7 route `/edit/{contentId}/versions`.
-- Icons `close`, `back` and the appearance choices are not in `design/icons.json`; the app uses Lucide `x`,
-  `arrow-left`, `sun`, `moon`, `monitor`.
-- `design/brand/` does not exist yet; the app ships a provisional mark in `public/favicon.svg` and `public/icons/`.
+None. E5, E6 and E7 are tabs of one object screen, as section 3.3 allows. Icons and the app icons come from
+`design/icons.json` and `design/brand/` (copied by `npm run sync`).
 
 ## API gaps met by the web app
 
 All are in `docs/spec.md` section 18; nothing is faked.
 
-- **G12 CORS**: the live demo on GitHub Pages can read https://demo.exponential.earth only after the site allows the
-  origin `https://se7enxweb.github.io` (`rest.ini [CorsSettings]`; the spec writes `[CORSSettings]`, the kernel's
-  section is `[CorsSettings]`). Until then the hosted demo shows "Can't reach the site"; local dev and the tests use
-  the proxy.
+- **G12 CORS**: https://demo.exponential.earth allows the origin `https://se7enxweb.github.io` (since 2026-12-16), so
+  the hosted demo reads it directly. Any other site needs `rest.ini [CorsSettings]` for the app's origin; local dev
+  and the fixture tests use the proxy.
 - **G2 OAuth client**: sign-in needs a public client for the redirect `https://se7enxweb.github.io/exponential-app/web/oauth/callback`.
 - **G14 classes closed to anonymous readers**: field labels come from the field identifiers, class filter chips are
   hidden for anonymous readers.

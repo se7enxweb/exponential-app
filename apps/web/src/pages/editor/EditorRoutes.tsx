@@ -13,7 +13,9 @@ export default function EditorRoutes() {
       <Route path="drafts" element={<Drafts />} />
       <Route path="new" element={<NewOrCreate />} />
       <Route path="media" element={<Media />} />
-      <Route path=":contentId/versions" element={<ObjectTools />} />
+      <Route path=":contentId/locations" element={<ObjectTools tab="locations" />} />
+      <Route path=":contentId/translations" element={<ObjectTools tab="translations" />} />
+      <Route path=":contentId/versions" element={<ObjectTools tab="versions" />} />
       <Route path=":contentId/:version" element={<Edit />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

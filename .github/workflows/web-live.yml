@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Nightly: the end-to-end tests read-only against https://demo.exponential.earth (spec section 19, integration tests).
+# Nightly: the end-to-end tests read-only against https://demo.exponential.earth (spec section 19, integration tests),
+# and the published demo on GitHub Pages against the same site.
 name: Web (live demo)
 
 on:
@@ -29,6 +30,9 @@ jobs:
       - run: npm run sync
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=live
+      # the published demo on GitHub Pages, reading the site across origins (CORS)
+      - run: npx playwright test --project=pages
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
