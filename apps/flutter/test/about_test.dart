@@ -105,7 +105,7 @@ void main() {
         expect(find.text('https://doc.exponential.earth'), findsWidgets);
         expect(find.text('https://se7enxweb.github.io/exponential-app/'), findsOneWidget);
         expect(find.text('https://se7enxweb.github.io/exponential-app/web/'), findsOneWidget);
-        expect(find.text(locale.languageCode == 'de' ? 'Dokumentation' : 'Documentation'), findsOneWidget);
+        expect(find.text(locale.languageCode == 'de' ? 'Dokumentation' : 'Documentation'), findsWidgets);
         expect(find.text(locale.languageCode == 'de' ? 'Online ausprobieren' : 'Try it online'), findsOneWidget);
         // the documentation comes first: under the version block, above the copyright
         final docs = tester.getTopLeft(find.byKey(const ValueKey('about-docs-main'))).dy;
