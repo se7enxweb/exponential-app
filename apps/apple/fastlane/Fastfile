@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The native Apple app (SwiftUI): tests, store screenshots, signed builds and uploads as drafts.
+# Nothing here submits for review: that is the owner's decision in App Store Connect (see docs/APP-STORE.md).
+#
+#   cd apps/apple && bundle exec fastlane tests
+#   cd apps/apple && bundle exec fastlane screenshots          # iPhone 6.9", iPad 13", Mac; EN and DE
+#   cd apps/apple && bundle exec fastlane ios beta             # signed IPA to TestFlight, no review submission
+#   cd apps/apple && bundle exec fastlane mac beta             # signed pkg to TestFlight for Mac
+#   cd apps/apple && bundle exec fastlane ios metadata         # texts and screenshots, no binary, no submission
+#
+# Signing needs the owner's Apple Developer account: see docs/APP-STORE.md.
+
+METADATA = File.expand_path("../../../store/fastlane/metadata/ios", __dir__)
+SCREENSHOTS = File.expand_path("screenshots", __dir__)
+
+def api_key
+  path = ENV["APP_STORE_CONNECT_API_KEY_PATH"]
+  path ? app_store_connect_api_key(key_filepath: path) : nil
+end
+
+before_all do
+  sh("cd .. && xcodegen generate")
+end
+
+lane :tests do
+  scan(project: "Exponential.xcodeproj", scheme: "Exponential_iOS", device: "iPhone 16 Pro", code_coverage: true)
+  scan(project: "Exponential.xcodeproj", scheme: "Exponential_macOS", destination: "platform=macOS")
+end
+
+desc "Store screenshots from the UI test testScreenshots (recorded answers, no live server), EN and DE"
+lane :screenshots do
+  devices = {
+    "iPhone 16 Pro Max" => "APP_IPHONE_69",
+    "iPad Pro 13-inch (M4)" => "APP_IPAD_PRO_129",
+  }
+  %w[en-US de-DE].each do |locale|
+    lang = locale.split("-").first
+    devices.each do |device, display|
+      result = "build/screens-#{lang}-#{device.gsub(/\W+/, '-')}.xcresult"
+      sh("rm", "-rf", "../#{result}")
+      sh("cd .. && xcodebuild test -project Exponential.xcodeproj -scheme Exponential_iOS " \
+         "-destination 'platform=iOS Simulator,name=#{device}' " \
+         "-only-testing:ExponentialUITests_iOS/ExponentialUITests/testScreenshots " \
+         "-testLanguage #{lang} -testRegion #{locale.split('-').last} -resultBundlePath #{result} CODE_SIGNING_ALLOWED=NO")
+      out = File.join(SCREENSHOTS, locale)
+      sh("mkdir", "-p", out)
+      sh("cd .. && scripts/export-screenshots.sh #{result} '#{out}' '#{display}'")
+    end
+  end
+end
+
+platform :ios do
+  desc "Signed App Store build uploaded to TestFlight (internal testing only, no review submission)"
+  lane :beta do
+    build_app(project: "Exponential.xcodeproj", scheme: "Exponential_iOS", export_method: "app-store",
+              output_directory: "build", output_name: "Exponential.ipa")
+    upload_to_testflight(api_key: api_key, skip_submission: true, skip_waiting_for_build_processing: true)
+  end
+
+  desc "Listing texts and screenshots; no binary, no submission"
+  lane :metadata do
+    deliver(api_key: api_key, platform: "ios", metadata_path: METADATA, screenshots_path: SCREENSHOTS,
+            skip_binary_upload: true, submit_for_review: false, overwrite_screenshots: true, force: true,
+            precheck_include_in_app_purchases: false)
+  end
+end
+
+platform :mac do
+  desc "Signed Mac App Store build uploaded to TestFlight (no review submission)"
+  lane :beta do
+    build_mac_app(project: "Exponential.xcodeproj", scheme: "Exponential_macOS", export_method: "app-store",
+                  output_directory: "build", installer_cert_name: ENV["MAC_INSTALLER_CERT_NAME"])
+    upload_to_testflight(api_key: api_key, app_platform: "osx", pkg: Dir["../build/*.pkg"].first,
+                         skip_submission: true, skip_waiting_for_build_processing: true)
+  end
+
+  desc "Listing texts for the Mac App Store; no binary, no submission"
+  lane :metadata do
+    deliver(api_key: api_key, platform: "osx", metadata_path: METADATA, skip_screenshots: true,
+            skip_binary_upload: true, submit_for_review: false, force: true, precheck_include_in_app_purchases: false)
+  end
+end

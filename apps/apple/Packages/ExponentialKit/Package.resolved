@@ -1,0 +1,15 @@
+{
+  "originHash" : "8450347608822115d4c4944b4141acc43f333d9fa83a0df1eba008f9822f125d",
+  "pins" : [
+    {
+      "identity" : "exponentialcms-client-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/se7enxweb/exponentialcms-client-swift.git",
+      "state" : {
+        "revision" : "79e2dfb446da4e0b9610df75eb91a8d0277a52ec",
+        "version" : "0.0.2"
+      }
+    }
+  ],
+  "version" : 3
+}

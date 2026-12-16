@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// MARKETING_VERSION follows the app's SemVer tags (spec section 20); CURRENT_PROJECT_VERSION is the build number,
+// raised by the release workflow, monotonic per store.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

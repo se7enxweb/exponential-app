@@ -1,0 +1,40 @@
+# Read one version of an object (a draft for its author or a user with content/versionread).
+query ContentVersion($id: Int!, $version: Int, $language: String) {
+  content(id: $id, version: $version, language: $language) {
+    id remoteId name classIdentifier currentVersion language languages mainLanguage
+    url urlAlias
+    mainLocation { id parentId pathString hidden invisible }
+    locations { id parentId pathString hidden invisible urlAlias }
+    formFields(all: true) { identifier name datatype required value checked }
+  }
+}
+
+mutation CreateContent($parentId: Int!, $classIdentifier: String!, $fields: [FieldInput!]!, $language: String, $remoteId: String, $publish: Boolean) {
+  createContent(parentId: $parentId, classIdentifier: $classIdentifier, fields: $fields, language: $language, remoteId: $remoteId, publish: $publish) {
+    status contentId nodeId version
+  }
+}
+
+mutation UpdateContent($id: Int!, $fields: [FieldInput!]!, $language: String, $publish: Boolean) {
+  updateContent(id: $id, fields: $fields, language: $language, publish: $publish) { status contentId nodeId version }
+}
+
+mutation UpdateDraft($id: Int!, $version: Int!, $fields: [FieldInput!]!, $language: String) {
+  updateDraft(id: $id, version: $version, fields: $fields, language: $language) { status contentId nodeId version }
+}
+
+mutation TranslateContent($id: Int!, $language: String!, $fields: [FieldInput!], $publish: Boolean) {
+  translateContent(id: $id, language: $language, fields: $fields, publish: $publish) { status contentId nodeId version }
+}
+
+mutation PublishDraft($id: Int!, $version: Int!, $expectedVersion: Int) {
+  publishDraft(id: $id, version: $version, expectedVersion: $expectedVersion) { status contentId nodeId version }
+}
+
+mutation DiscardDraft($id: Int!, $version: Int!) {
+  discardDraft(id: $id, version: $version) { status }
+}
+
+mutation CreatePreviewToken($id: Int!, $version: Int, $language: String, $ttl: Int) {
+  createPreviewToken(id: $id, version: $version, language: $language, ttl: $ttl) { token expires contentId version language }
+}
