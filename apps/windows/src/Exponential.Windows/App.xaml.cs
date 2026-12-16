@@ -125,60 +125,38 @@ public partial class App : Application
     /// The design tokens as theme resources (light, dark; and the in-app high contrast option), the brand as the
     /// accent color, adjusted to meet 4.5:1 (spec 11). Called again when appearance settings change.
     /// </summary>
-    ResourceDictionary? _tokens;
-
+    /// <summary>
+    /// The design tokens as theme brushes (light, dark; and the in-app high contrast option), adjusted to meet 4.5:1
+    /// (spec 11). The brushes are declared in App.xaml; only their colors change, so screens already shown follow.
+    /// </summary>
     public void ApplyTheme()
     {
         var t = Services.Tokens;
         var highContrast = Services.Settings.Value.HighContrast;
         var light = highContrast ? HighContrast(false) : t.Light;
         var dark = highContrast ? HighContrast(true) : t.Dark;
-
-        // one merged dictionary holds the tokens; a change replaces it as a whole
-        var tokens = new ResourceDictionary();
-        tokens.ThemeDictionaries["Light"] = Dictionary(light);
-        tokens.ThemeDictionaries["Default"] = Dictionary(light);
-        tokens.ThemeDictionaries["Dark"] = Dictionary(dark);
-
-        // the brand as accent: dark shades for the light theme (white text on them), light shades for the dark theme
-        var brand = Rgb.Parse(Services.Config.Brand.Primary);
-        var white = new Rgb(255, 255, 255);
-        var darkBg = Rgb.Parse(t.Dark.GetValueOrDefault("background", "#0E1116"));
-        var d1 = Accessible.Adjust(brand, white, 4.5);
-        var d2 = Accessible.Adjust(d1, white, 6.0);
-        var d3 = Accessible.Adjust(d2, white, 8.0);
-        var l1 = Accessible.Adjust(Rgb.Parse(t.Dark.GetValueOrDefault("primary", "#F7A489")), darkBg, 4.5);
-        var l2 = Accessible.Adjust(l1, darkBg, 6.0);
-        var l3 = Accessible.Adjust(l2, darkBg, 8.0);
-        tokens["SystemAccentColor"] = C(brand);
-        tokens["SystemAccentColorDark1"] = C(d1);
-        tokens["SystemAccentColorDark2"] = C(d2);
-        tokens["SystemAccentColorDark3"] = C(d3);
-        tokens["SystemAccentColorLight1"] = C(l1);
-        tokens["SystemAccentColorLight2"] = C(l2);
-        tokens["SystemAccentColorLight3"] = C(l3);
-        tokens["ControlContentThemeFontSize"] = 14 * Ui.TextScale;
-        tokens["ContentControlFontSize"] = 14 * Ui.TextScale;
-
-        if (_tokens is not null) Resources.MergedDictionaries.Remove(_tokens);
-        Resources.MergedDictionaries.Add(tokens);
-        _tokens = tokens;
+        Paint("Default", light);
+        Paint("Light", light);
+        Paint("Dark", dark);
     }
 
-    static ResourceDictionary Dictionary(IReadOnlyDictionary<string, string> colors)
+    void Paint(string theme, IReadOnlyDictionary<string, string> colors)
     {
-        var d = new ResourceDictionary();
-        foreach (var (name, value) in colors)
+        if (!Resources.ThemeDictionaries.TryGetValue(theme, out var value) || value is not ResourceDictionary d) return;
+        void Set(string key, Rgb rgb)
+        {
+            if (d.TryGetValue(key, out var b) && b is SolidColorBrush brush) brush.Color = C(rgb);
+        }
+        foreach (var (name, hex) in colors)
         {
             Rgb rgb;
-            try { rgb = Rgb.Parse(value); }
+            try { rgb = Rgb.Parse(hex); }
             catch (FormatException) { continue; }
-            d["Exp" + char.ToUpperInvariant(name[0]) + name[1..] + "Brush"] = new SolidColorBrush(C(rgb));
+            Set("Exp" + char.ToUpperInvariant(name[0]) + name[1..] + "Brush", rgb);
         }
         var primary = colors.TryGetValue("primary", out var p) ? Rgb.Parse(p) : new Rgb(0xF1, 0x5A, 0x28);
-        d["ExpOnPrimaryBrush"] = new SolidColorBrush(C(Accessible.OnColor(primary)));
-        if (!colors.ContainsKey("primaryText")) d["ExpPrimaryTextBrush"] = new SolidColorBrush(C(primary));
-        return d;
+        Set("ExpOnPrimaryBrush", Accessible.OnColor(primary));
+        if (!colors.ContainsKey("primaryText")) Set("ExpPrimaryTextBrush", primary);
     }
 
     /// <summary>The in-app high contrast palette (S1): at least 7:1 for text, yellow focus and links on dark.</summary>

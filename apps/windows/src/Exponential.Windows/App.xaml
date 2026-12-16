@@ -8,7 +8,72 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- The design tokens (design/tokens.json) are added in code at start (App.ApplyTheme). -->
+            <!-- The design tokens of design/tokens.json (default brand). App.ApplyTheme sets each brush's color from the
+                 tokens and the white-label brand at start and when appearance changes; brushes are never replaced. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="ExpBackgroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpSurfaceBrush" Color="#F7F8FA" />
+                    <SolidColorBrush x:Key="ExpSurfaceRaisedBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpSurfaceSunkenBrush" Color="#EEF0F4" />
+                    <SolidColorBrush x:Key="ExpBorderBrush" Color="#D5D9E0" />
+                    <SolidColorBrush x:Key="ExpTextPrimaryBrush" Color="#14171C" />
+                    <SolidColorBrush x:Key="ExpTextSecondaryBrush" Color="#4A5361" />
+                    <SolidColorBrush x:Key="ExpTextOnPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpPrimaryBrush" Color="#F15A28" />
+                    <SolidColorBrush x:Key="ExpPrimaryTextBrush" Color="#C2410C" />
+                    <SolidColorBrush x:Key="ExpOnPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpSuccessBrush" Color="#16794A" />
+                    <SolidColorBrush x:Key="ExpWarningBrush" Color="#9A5B00" />
+                    <SolidColorBrush x:Key="ExpDangerBrush" Color="#C0262D" />
+                    <SolidColorBrush x:Key="ExpInfoBrush" Color="#1F5FD6" />
+                    <SolidColorBrush x:Key="ExpFocusBrush" Color="#1F5FD6" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="ExpBackgroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpSurfaceBrush" Color="#F7F8FA" />
+                    <SolidColorBrush x:Key="ExpSurfaceRaisedBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpSurfaceSunkenBrush" Color="#EEF0F4" />
+                    <SolidColorBrush x:Key="ExpBorderBrush" Color="#D5D9E0" />
+                    <SolidColorBrush x:Key="ExpTextPrimaryBrush" Color="#14171C" />
+                    <SolidColorBrush x:Key="ExpTextSecondaryBrush" Color="#4A5361" />
+                    <SolidColorBrush x:Key="ExpTextOnPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpPrimaryBrush" Color="#F15A28" />
+                    <SolidColorBrush x:Key="ExpPrimaryTextBrush" Color="#C2410C" />
+                    <SolidColorBrush x:Key="ExpOnPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ExpSuccessBrush" Color="#16794A" />
+                    <SolidColorBrush x:Key="ExpWarningBrush" Color="#9A5B00" />
+                    <SolidColorBrush x:Key="ExpDangerBrush" Color="#C0262D" />
+                    <SolidColorBrush x:Key="ExpInfoBrush" Color="#1F5FD6" />
+                    <SolidColorBrush x:Key="ExpFocusBrush" Color="#1F5FD6" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="ExpBackgroundBrush" Color="#0E1116" />
+                    <SolidColorBrush x:Key="ExpSurfaceBrush" Color="#161A21" />
+                    <SolidColorBrush x:Key="ExpSurfaceRaisedBrush" Color="#1E232C" />
+                    <SolidColorBrush x:Key="ExpSurfaceSunkenBrush" Color="#0A0C10" />
+                    <SolidColorBrush x:Key="ExpBorderBrush" Color="#323946" />
+                    <SolidColorBrush x:Key="ExpTextPrimaryBrush" Color="#EEF1F6" />
+                    <SolidColorBrush x:Key="ExpTextSecondaryBrush" Color="#A9B2C1" />
+                    <SolidColorBrush x:Key="ExpTextOnPrimaryBrush" Color="#0E1116" />
+                    <SolidColorBrush x:Key="ExpPrimaryBrush" Color="#F7A489" />
+                    <SolidColorBrush x:Key="ExpPrimaryTextBrush" Color="#F7A489" />
+                    <SolidColorBrush x:Key="ExpOnPrimaryBrush" Color="#14171C" />
+                    <SolidColorBrush x:Key="ExpSuccessBrush" Color="#5BD39A" />
+                    <SolidColorBrush x:Key="ExpWarningBrush" Color="#F2B84B" />
+                    <SolidColorBrush x:Key="ExpDangerBrush" Color="#FF8A8F" />
+                    <SolidColorBrush x:Key="ExpInfoBrush" Color="#7EA8FF" />
+                    <SolidColorBrush x:Key="ExpFocusBrush" Color="#F7A489" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <!-- The brand as accent (#F15A28): dark shades meet 4.5:1 with white text, light shades on the dark surface. -->
+            <Color x:Key="SystemAccentColor">#F15A28</Color>
+            <Color x:Key="SystemAccentColorDark1">#C2410C</Color>
+            <Color x:Key="SystemAccentColorDark2">#A3360A</Color>
+            <Color x:Key="SystemAccentColorDark3">#862C08</Color>
+            <Color x:Key="SystemAccentColorLight1">#F7A489</Color>
+            <Color x:Key="SystemAccentColorLight2">#F9BBA6</Color>
+            <Color x:Key="SystemAccentColorLight3">#FBD2C4</Color>
             <FontFamily x:Key="LucideFont">ms-appx:///Assets/Fonts/lucide.ttf#lucide</FontFamily>
         </ResourceDictionary>
     </Application.Resources>
