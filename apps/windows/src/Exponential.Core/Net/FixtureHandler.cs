@@ -33,11 +33,25 @@ public sealed partial class FixtureHandler(string directory) : HttpMessageHandle
             var id = m.Groups[1].Value;
             var children = m.Groups[2].Success;
             var name = children ? $"children-{id}.json" : id == "97" ? "resolve-root.json" : $"location-{id}.json";
-            return Task.FromResult(System.IO.File.Exists(System.IO.Path.Combine(directory, name)) ? File(name) : Problem(HttpStatusCode.NotFound, "not_found"));
+            if (System.IO.File.Exists(System.IO.Path.Combine(directory, name))) return Task.FromResult(File(name));
+            if (!children && ChildOfARecordedList(id) is { } child) return Task.FromResult(Json(child));
+            return Task.FromResult(Problem(HttpStatusCode.NotFound, "not_found"));
         }
         if (path.Contains("/api/", StringComparison.Ordinal))
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("""{"error_message":"Not Found"}""", Encoding.UTF8, "application/json") });
         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+    }
+
+    /// <summary>A content item of a recorded children list, by its location id (the lists carry whole items).</summary>
+    string? ChildOfARecordedList(string locationId)
+    {
+        foreach (var file in System.IO.Directory.GetFiles(directory, "children-*.json"))
+        {
+            var list = System.Text.Json.Nodes.JsonNode.Parse(System.IO.File.ReadAllText(file));
+            foreach (var item in list?["items"]?.AsArray() ?? new System.Text.Json.Nodes.JsonArray())
+                if (item?["location"]?["id"]?.ToString() == locationId) return item.ToJsonString();
+        }
+        return null;
     }
 
     HttpResponseMessage File(string name) => Json(System.IO.File.ReadAllText(System.IO.Path.Combine(directory, name)));

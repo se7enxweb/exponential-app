@@ -710,6 +710,7 @@ public class FixtureModeTests
         var children = await api.ListChildrenAsync(97);
         Assert.Equal(6, children.Value.Items.Count);
         Assert.Equal("Power-up Smoothie", (await api.GetLocationAsync(170)).Value.Name);
+        Assert.Equal("Fitness", (await api.GetLocationAsync(100)).Value.Name);
         await Assert.ThrowsAsync<AppException>(() => api.ListClassesAsync());
     }
 }

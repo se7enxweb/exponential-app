@@ -257,11 +257,10 @@ public sealed class AboutPage : ExpPage
             (S["aboutReleaseVersion"], release),
             (b.IsRelease ? S["aboutReleaseDate"] : S["aboutBuildDate"], b.Released),
         };
-        var block = Ui.Column(4, lines.Select(l => (UIElement)Ui.Pair(l.Item1, l.Item2)).ToArray());
+        // one text element, so a screen reader reads the version block as one sentence (spec S2)
+        var block = Ui.Text(string.Join("\n", lines.Select(l => $"{l.Item1}: {l.Item2}")), "body", selectable: true);
         var sentence = string.Join(". ", lines.Select(l => $"{l.Item1}: {l.Item2}")) + ".";
         AutomationProperties.SetName(block, sentence);
-        AutomationProperties.SetAccessibilityView(block, AccessibilityView.Content);
-        foreach (var child in block.Children) AutomationProperties.SetAccessibilityView(child, AccessibilityView.Raw);
         AutomationProperties.SetAutomationId(block, "VersionBlock");
         Body.Children.Add(block);
         Body.Children.Add(Ui.Button(S["aboutCopyVersion"], "copy", () =>

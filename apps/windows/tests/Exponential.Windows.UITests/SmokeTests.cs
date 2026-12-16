@@ -93,7 +93,9 @@ public sealed class SmokeTests(AppFixture app)
     {
         app.ById("NavHome")!.Click();
         app.ById("Card98", 30)!.AsButton().Invoke();
-        Assert.NotNull(app.ById("ContentMeta", 30));
+        var meta = app.ById("ContentMeta", 30);
+        Assert.True(meta is not null, "No ContentMeta" + (app.App.HasExited ? " (the app has exited)" : ""));
+        Assert.Contains("Landing page", meta!.Name);
         app.ById("NavHome")!.Click();
     }
 
@@ -102,7 +104,7 @@ public sealed class SmokeTests(AppFixture app)
     {
         app.ById("NavAbout")!.Click();
         var block = app.ById("VersionBlock");
-        Assert.NotNull(block);
+        Assert.True(block is not null, "No VersionBlock" + (app.App.HasExited ? " (the app has exited)" : ""));
         Assert.Matches(@"\d+\.\d+\.\d+", block!.Name);
         Assert.NotNull(app.ById("CopyVersion"));
     }
@@ -111,8 +113,8 @@ public sealed class SmokeTests(AppFixture app)
     public void SettingsOffersAppearanceLanguageAndTextSize()
     {
         app.ById("NavSettings")!.Click();
-        foreach (var id in new[] { "Theme", "HighContrast", "Language", "TextSize", "ClearOffline" })
-            Assert.NotNull(app.ById(id));
+        var missing = new[] { "Theme", "HighContrast", "Language", "TextSize", "ClearOffline" }.Where(id => app.ById(id, 10) is null).ToList();
+        Assert.True(missing.Count == 0, "Not found: " + string.Join(", ", missing) + (app.App.HasExited ? " (the app has exited)" : ""));
     }
 
     [Fact]
@@ -121,7 +123,7 @@ public sealed class SmokeTests(AppFixture app)
         app.ById("NavHome")!.Click();
         app.ById("Card98", 30);
         var unnamed = app.Window.FindAllDescendants(cf => cf.ByControlType(ControlType.Button))
-            .Where(b => b.IsOffscreen == false && string.IsNullOrWhiteSpace(b.Name))
+            .Where(b => !b.Properties.IsOffscreen.ValueOrDefault && string.IsNullOrWhiteSpace(b.Name))
             .Select(b => b.AutomationId)
             .ToList();
         Assert.True(unnamed.Count == 0, "Buttons without a name: " + string.Join(", ", unnamed));
