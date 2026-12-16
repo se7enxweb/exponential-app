@@ -19,7 +19,7 @@ String redirectUriFor(AppConfig config) {
   switch (defaultTargetPlatform) {
     case TargetPlatform.windows:
     case TargetPlatform.linux:
-      return 'http://localhost:$desktopLoopbackPort/oauth/callback';
+      return 'http://127.0.0.1:$desktopLoopbackPort/oauth/callback';
     default:
       return '${config.urlScheme}:/oauth/callback';
   }
@@ -30,7 +30,7 @@ String _callbackScheme(AppConfig config) {
   switch (defaultTargetPlatform) {
     case TargetPlatform.windows:
     case TargetPlatform.linux:
-      return 'http://localhost:$desktopLoopbackPort';
+      return 'http://127.0.0.1:$desktopLoopbackPort';
     default:
       return config.urlScheme;
   }

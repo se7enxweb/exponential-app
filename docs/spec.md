@@ -798,7 +798,7 @@ introspection and use the shared documents of `contract/graphql/`. The anonymous
   (zip/dmg, unsigned until certificates exist), web zip; checksums `SHA256SUMS`.
 - Store metadata (names, descriptions, keywords, screenshots, privacy answers) per store in `store/` in EN and DE.
   Owner account steps: `store/OWNER-CHECKLIST.md`.
-- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; bundle/application id `earth.exponential.app`, Flathub id
+- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; bundle/application id `earth.exponential.app`, Flathub id
   `earth.exponential.App`, Snap name `exponential-app`, Microsoft Store display name "Exponential".
 
 ## 21. Repository layout

@@ -23,7 +23,7 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
    client, so each site needs:
    - a public client `exponential-app` (no secret) with redirect `earth.exponential.app:/oauth/callback` (iOS,
      Android, macOS);
-   - a second public client for desktop with `http://localhost:47913/oauth/callback` (Windows, Linux);
+   - a second public client for desktop with `http://127.0.0.1:47913/oauth/callback` (exactly this string: the kernel compares redirect URIs character by character) (Windows, Linux);
    - a third for the web demo with `https://<web origin>/auth.html`.
    The admin UI only creates confidential clients, so this needs a console step or a kernel change (spec G2).
 
@@ -70,6 +70,11 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
 
 ## E. Flathub
 
+Three Linux apps share the Flathub verification of `exponential.earth`: the Flutter app `earth.exponential.app`,
+and the native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK). Each needs its
+own `flathub/<id>` repository and pull request.
+
+
 22. A GitHub account that will maintain `flathub/earth.exponential.app`. Domain verification: Flathub checks that
     `exponential.earth` belongs to the publisher. Put the token they give at
     `https://exponential.earth/.well-known/org.flathub.VerifiedApps.txt` (a change on our server: your approval).
@@ -77,6 +82,10 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
     request to `flathub/flathub` (new-pr branch) and answer the review.
 
 ## F. Snap Store
+
+Register three names: `exponential-app` (Flutter), `exponential-app-kde` and `exponential-app-gnome` (native
+desktop apps).
+
 
 24. Create an **Ubuntu One** account and register the name: `snapcraft register exponential-app`.
 25. Build with `snapcraft` from `store/snap`, then `snapcraft upload --release=edge`. Promote to stable when ready.

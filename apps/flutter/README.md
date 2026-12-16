@@ -48,7 +48,7 @@ platform folders. `python3 tool/rebrand.py` writes them, and the launcher icons,
   works offline and shows exactly what will be sent.
 - **Web sign-in** keeps tokens in memory only, so a reload signs out. The spec allows `sessionStorage` behind a
   "keep me signed in" choice, which is planned.
-- **Desktop sign-in** (Windows, Linux) redirects to `http://localhost:47913/oauth/callback`, because the kernel
+- **Desktop sign-in** (Windows, Linux) redirects to `http://127.0.0.1:47913/oauth/callback`, because the kernel
   matches exactly one redirect URI per client (spec G2).
 - **Alt text of an image already stored** cannot be changed without uploading a new file (gap G10). A new upload
   carries its alt text (`FieldInput.value`).
