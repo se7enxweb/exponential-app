@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 7x and the Exponential contributors -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>@EXP_APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>@EXP_APP_NAME@</name>
+  <summary>Read, edit and run Exponential sites</summary>
+  <summary xml:lang="de">Exponential-Websites lesen, bearbeiten und verwalten</summary>
+  <developer id="com.se7enx">
+    <name>7x</name>
+  </developer>
+  <description>
+    <p>
+      The free app for every Exponential site, made for KDE Plasma. Browse the content tree of any site, read rich
+      articles with their images, search, keep bookmarks and save pages for offline reading. Several sites live side
+      by side, each with its own sign-in and offline storage.
+    </p>
+    <p xml:lang="de">
+      Die freie App für jede Exponential-Website, gemacht für KDE Plasma. Durchsuchen Sie den Inhaltsbaum jeder
+      Website, lesen Sie Artikel mit ihren Bildern, suchen Sie, legen Sie Lesezeichen an und speichern Sie Seiten zum
+      Offline-Lesen. Mehrere Websites stehen nebeneinander, jede mit eigener Anmeldung und eigenem Offline-Speicher.
+    </p>
+    <p>Signed in with your site account, you can also:</p>
+    <p xml:lang="de">Angemeldet mit Ihrem Konto der Website können Sie außerdem:</p>
+    <ul>
+      <li>Create and edit drafts with a field editor for every common datatype</li>
+      <li xml:lang="de">Entwürfe mit einem Feldeditor für jeden gängigen Datentyp anlegen und bearbeiten</li>
+      <li>Preview and publish, upload images with alternative text</li>
+      <li xml:lang="de">Vorschau ansehen und veröffentlichen, Bilder mit Alternativtext hochladen</li>
+      <li>See the health of the site, notifications and the cache, and purge it</li>
+      <li xml:lang="de">Den Zustand der Website, Benachrichtigungen und den Cache sehen und ihn leeren</li>
+    </ul>
+    <p>
+      Sign-in happens in your web browser on the site itself (OAuth with PKCE); the app keeps the sign-in in the
+      system wallet. No tracking, no analytics. Needs Exponential 6.0.15 or later with the content API switched on.
+    </p>
+    <p xml:lang="de">
+      Die Anmeldung geschieht in Ihrem Webbrowser auf der Website selbst (OAuth mit PKCE); die App bewahrt sie in der
+      Brieftasche des Systems auf. Kein Tracking, keine Analyse. Benötigt Exponential 6.0.15 oder neuer mit
+      eingeschalteter Inhalts-API.
+    </p>
+  </description>
+  <launchable type="desktop-id">@EXP_APP_ID@.desktop</launchable>
+  <provides>
+    <binary>@EXP_APP_BINARY@</binary>
+  </provides>
+  <url type="homepage">https://exponential.earth</url>
+  <url type="bugtracker">https://github.com/se7enxweb/exponential-app/issues</url>
+  <url type="vcs-browser">https://github.com/se7enxweb/exponential-app</url>
+  <url type="help">https://exponential.earth/support</url>
+  <url type="contribute">https://github.com/se7enxweb/exponential-app</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#FBC9B6</color>
+    <color type="primary" scheme_preference="dark">#7A2A10</color>
+  </branding>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Browse the content of a site</caption>
+      <caption xml:lang="de">Die Inhalte einer Website durchsuchen</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/kde-browse.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Read an article</caption>
+      <caption xml:lang="de">Einen Artikel lesen</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/kde-content.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Edit a draft</caption>
+      <caption xml:lang="de">Einen Entwurf bearbeiten</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/kde-edit.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The site at a glance</caption>
+      <caption xml:lang="de">Die Website auf einen Blick</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/kde-dashboard.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">360</display_length>
+    <internet>first-run</internet>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <categories>
+    <category>Network</category>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>CMS</keyword>
+    <keyword>content</keyword>
+    <keyword>publishing</keyword>
+    <keyword>website</keyword>
+    <keyword xml:lang="de">Inhalte</keyword>
+    <keyword xml:lang="de">Redaktion</keyword>
+  </keywords>
+  <translation type="gettext">exponential-app-kde</translation>
+  <releases>
+    <release version="@PROJECT_VERSION@" date="2026-12-16" type="development">
+      <description>
+        <p>First version for KDE Plasma: Reader, Editor and Admin modes, offline reading, several sites.</p>
+        <p xml:lang="de">Erste Version für KDE Plasma: Lesen, Bearbeiten und Verwalten, Offline-Lesen, mehrere Websites.</p>
+      </description>
+    </release>
+  </releases>
+</component>

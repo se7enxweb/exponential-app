@@ -1,0 +1,2211 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR 7x and the Exponential contributors
+# This file is distributed under the same license as the exponential-app-kde package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: exponential-app-kde\n"
+"Report-Msgid-Bugs-To: https://github.com/se7enxweb/exponential-app/issues\n"
+"POT-Creation-Date: 2026-12-16 16:32+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#, kde-format
+msgctxt "@info about"
+msgid "Version %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info about"
+msgid "Branch version %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info about"
+msgid "Release: development build"
+msgstr ""
+
+#, kde-format
+msgctxt "@info about"
+msgid "Release %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info about"
+msgid "Release date %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@item color scheme"
+msgid "%1 Dark"
+msgstr ""
+
+#, kde-format
+msgctxt "@item color scheme"
+msgid "%1 High Contrast"
+msgstr ""
+
+#, kde-format
+msgctxt "@item color scheme"
+msgid "%1 Light"
+msgstr ""
+
+#, kde-format
+msgctxt "@title error"
+msgid "No connection"
+msgstr ""
+
+#, kde-format
+msgctxt "@title error"
+msgid "No permission"
+msgstr ""
+
+#, kde-format
+msgctxt "@title error"
+msgid "Not found"
+msgstr ""
+
+#, kde-format
+msgctxt "@title error"
+msgid "Switched off on this site"
+msgstr ""
+
+#, kde-format
+msgctxt "@title error"
+msgid "The site had a problem"
+msgstr ""
+
+#, kde-format
+msgctxt "@title error"
+msgid "Signed out"
+msgstr ""
+
+#, kde-format
+msgctxt "@title error"
+msgid "Something went wrong"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The site cannot be reached. Check your connection and try again."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Your sign-in has expired. Please sign in again."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "You don't have permission to do this."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Not found, or not visible to you."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Too many requests. Please wait %1 second."
+msgid_plural "Too many requests. Please wait %1 seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Too many requests. Please wait a moment."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The site did not accept the values."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the server's message"
+msgid "The site did not accept the values: %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Someone published a newer version."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This feature is switched off on this site. The site administrator can switch "
+"it on."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The site had a problem. Please try again later."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a request id"
+msgid "The site had a problem. Request ID: %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Something went wrong."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The site did not allow the sign-in. Your account may need the permission to "
+"authorize apps."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The sign-in answer did not match the request and was ignored. Please try "
+"again."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The web browser could not be opened."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The sign-in could not be stored in the system wallet. You stay signed in "
+"until the app closes."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a port number"
+msgid ""
+"Port %1 is in use by another program, so the sign-in cannot return to the "
+"app."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The sign-in failed."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the server's reason"
+msgid "The sign-in failed: %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Enter the address of the site, starting with https://."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The site cannot be reached."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "This does not look like an Exponential site."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The content API is switched off on this site."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This site runs an Exponential version that is too old. Version 6.0.15 or "
+"later is needed."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "This site is already in your list."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The site could not be checked."
+msgstr ""
+
+#, kde-format
+msgctxt "@info field validation"
+msgid "This field is required."
+msgstr ""
+
+#, kde-format
+msgctxt "@info field validation"
+msgid "Enter a number."
+msgstr ""
+
+#, kde-format
+msgctxt "@info field validation"
+msgid "Enter a valid email address."
+msgstr ""
+
+#, kde-format
+msgctxt "@info field validation"
+msgid "Enter a full address, such as https://example.com."
+msgstr ""
+
+#, kde-format
+msgctxt "@info field validation"
+msgid "The site did not accept this value."
+msgstr ""
+
+#, kde-format
+msgctxt "@title browser page after sign-in"
+msgid "Signed in"
+msgstr ""
+
+#, kde-format
+msgctxt "@title browser page"
+msgid "Not found"
+msgstr ""
+
+#, kde-format
+msgctxt "@info browser page after sign-in"
+msgid "You can close this browser tab and return to the app."
+msgstr ""
+
+#, kde-format
+msgctxt "@info about"
+msgid "Read, edit and run the content of any Exponential site."
+msgstr ""
+
+#, kde-format
+msgctxt "@info about"
+msgid "© 2026 7x and the Exponential contributors"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Development"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Client of the Exponential content API"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Secure storage of the sign-in"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Icon names of the design system"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:shell"
+msgid "A link to open: %1:/browse/2, or the sign-in answer."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window %1 site name, %2 app name"
+msgid "%1 – %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Sign in with an account that may edit to change content."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "This screen is not in the desktop app yet. Open it on the website."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Signed in to %1."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Signed out. You can keep reading."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Uploaded “%1”."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Offline – showing saved content"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Try again"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Add Site"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Check"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Add Site"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Address:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Checking the site"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Version:"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button %1 site"
+msgid "Site: %1. Switch site"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Signed in as %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Signed in"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Add Site…"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Manage Sites…"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio mode"
+msgid "Read"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio mode"
+msgid "Edit"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio mode"
+msgid "Admin"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio"
+msgid "Reader mode"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio"
+msgid "Editor mode"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio"
+msgid "Admin mode"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Home"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Browse"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Search"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Saved"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "My Drafts"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Create"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Media"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Dashboard"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Notifications"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "Cache"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button sidebar"
+msgid "System"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Sign In"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "About %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Settings"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "hidden"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "has content below"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Hidden"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose Content"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Open %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Not switched on for this site"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a setting line"
+msgid ""
+"The site administrator can switch this on with the setting %1 in rest.ini, "
+"[ApiOperationSettings]."
+msgstr ""
+
+#, kde-format
+msgctxt "@label field name, required"
+msgid "%1 (required)"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "required"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Yes"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "No"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "date"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "time"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Clear date"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "address"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Label (optional)"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "label"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Allow several"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button %1 keyword"
+msgid "Remove %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Add a keyword and press Enter"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox %1 field"
+msgid "Add to %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Move up"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Remove"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose Content…"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "A file is stored. Choose one to replace it."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "No file"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose…"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Alternative text (what the image shows)"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Alternative text"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Images (*.jpg *.jpeg *.png *.gif *.webp)"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "(empty)"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Edit on the Website"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button %1 alt text"
+msgid "Image: %1. Show larger"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Show image larger"
+msgstr ""
+
+#, kde-format
+msgctxt "@info boolean field"
+msgid "Yes"
+msgstr ""
+
+#, kde-format
+msgctxt "@info boolean field"
+msgid "No"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button %1 tag"
+msgid "Search for %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Open"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Open in Maps"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 average, %2 count"
+msgid "%2 (%1 rating)"
+msgid_plural "%2 (%1 ratings)"
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@info %1 of %2"
+msgid "%1 of %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Previous image"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Next image"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Close"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Up"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose This Place"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "No sections below"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Formatting"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Paragraph"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Heading 2"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Heading 3"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Heading 4"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Text style"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Bold"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Italic"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Link"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Bulleted list"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Numbered list"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Quote"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Link"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Address of the link"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Sign In to %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Open Browser Again"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Continue in Browser"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Use Key"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Sign in on the page that opened in your browser. The app continues as soon "
+"as the site sends you back."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"You sign in on %1 itself, in your web browser. The app never sees your "
+"password."
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Waiting for the sign-in"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "This site sends the sign-in back to %1 on this computer."
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Use a personal API key instead"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Personal API key"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make a key on the site under My account > API access. It is kept in the "
+"system wallet."
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Loading…"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Try Again"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status %1 relative time"
+msgid "Saved %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status %1 relative time"
+msgid "Updated %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Saved copy"
+msgstr ""
+
+#, kde-format
+msgctxt "@title %1 app name"
+msgid "About %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info about"
+msgid "Built on the Exponential App"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Version"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Copy"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Copied."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Copyright and License"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "GNU General Public License v2.0 or later (GPL-2.0-or-later)"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Credits"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Development"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Contributors"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The Exponential community"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Open-source components"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Support"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Forum"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Report an Issue"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Commercial Support by 7x"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Extending and Building Your Own"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "White-label configuration"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Name, colors, sites and features come from config/app.config.json; build "
+"with -DEXP_APP_CONFIG=<file> and -DEXP_APP_ID=<id>."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Field editors"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"A datatype gets its editor in apps/kde/src/core/fieldcodec.cpp (editorFor) "
+"and apps/kde/src/qml/components/FieldEditor.qml."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Client libraries"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Source Code and Build Instructions"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Links"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "License text"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Browse"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Sort"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio sort"
+msgid "As on the Site"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio sort"
+msgid "Name"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio sort"
+msgid "Newest First"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Create Here"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Location"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Nothing published here yet."
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Cache"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The cache was purged."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Purge the Cache?"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Every cached page and answer of the site is purged. The site is slower until "
+"the cache is warm again."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 name"
+msgid "Everything cached for “%1” and below it is purged."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 list of tags"
+msgid "The entries of these cache tags are purged: %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Purge"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Section"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Status"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Page cache:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "On"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Off"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Hits and misses:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 hits, %2 misses, %3 stored"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "API answers:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 count %2 size"
+msgid "%1 entries, %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Purge"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "What:"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio"
+msgid "One section and everything below it"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "No section chosen"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio"
+msgid "Cache tags"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Cache tags"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio"
+msgid "The whole site"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Purge…"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Loading…"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Edit"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Remove Bookmark"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Bookmark"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Share"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Copy Link"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Link copied."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Send by Email…"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Open in Browser"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Remove Offline Copy"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Save Offline"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Removed from offline reading."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Saved for offline reading."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Refresh"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 date"
+msgid "Published %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 language"
+msgid_plural "%1 languages"
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Preview"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Available offline"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "In this section"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button %1 number"
+msgid "Show All %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Create"
+msgstr ""
+
+#, kde-format
+msgctxt "@title step 1"
+msgid "1. Where"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Change"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Language:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Language"
+msgstr ""
+
+#, kde-format
+msgctxt "@title step 2"
+msgid "2. What"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "You may not create content here. Choose another place."
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Dashboard"
+msgstr ""
+
+#, kde-format
+msgctxt "@title tile"
+msgid "System Health"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "All good"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Needs attention"
+msgstr ""
+
+#, kde-format
+msgctxt "@title tile"
+msgid "Unread Notifications"
+msgstr ""
+
+#, kde-format
+msgctxt "@title tile"
+msgid "Waiting for You"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Approvals open on the website."
+msgstr ""
+
+#, kde-format
+msgctxt "@title tile"
+msgid "Published This Week"
+msgstr ""
+
+#, kde-format
+msgctxt "@title tile"
+msgid "Cache"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 hits %2 misses"
+msgid "%1 hits, %2 misses"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "No admin features are switched on for this site"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The site administrator can switch on the feature sets health, notifications, "
+"cache, editorial and analytics (rest.ini, [ApiOperationSettings] "
+"EnabledSetList[])."
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "My Drafts"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Create"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 save waits for a connection and is sent automatically."
+msgid_plural "%1 saves wait for a connection and are sent automatically."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Discard Draft?"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"“%1” and the changes you made in the app will be removed from this computer."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Discard"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Keep"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "waiting for a connection"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "only on this computer"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Untitled"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "waiting for a connection"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "not saved on the site yet"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Discard draft"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "No drafts"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Drafts you create or edit in the app appear here."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Create Content"
+msgstr ""
+
+#, kde-format
+msgctxt "@title %1 class name"
+msgid "New %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Edit"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Offline: the draft is saved on this computer and sent when you are online."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Draft saved."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Published."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Sent for approval."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "A workflow of the site cancelled the publication."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Saved as a draft."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Save Draft"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Save the draft (Ctrl+S)"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Publish"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Publish (Ctrl+Enter)"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Preview"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Your unsaved changes from earlier are back."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 field needs your attention."
+msgid_plural "%1 fields need your attention."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Saving"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Newer Version Published"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Someone published a newer version while you were editing."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Reload"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Publish Anyway"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Discard Changes?"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The draft is removed from this computer and from the site."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Your changes on this computer are removed. Drafts already saved on the site "
+"stay there."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Keep Editing"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Preview"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Search"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Show All"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Media"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Add Images…"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Upload"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Upload To"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Upload to:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Choose a folder"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Alternative text: what the image shows"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Decorative (no alternative text)"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Uploads"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible %1 file"
+msgid "Uploading %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Uploaded"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Failed"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Trying again soon"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Waiting"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Retry"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Upload images to the site"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Choose images on this computer, describe them, and upload them into a folder."
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Notifications"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Mark All Read"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Unread Only"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Unread"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Mark unread"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Mark read"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Dismiss"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "No unread notifications"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "No notifications"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Saved"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Refresh All"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "Bookmarks"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "Offline"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 relative time"
+msgid "updated %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Remove bookmark"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Remove offline copy"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 size, %2 size"
+msgid "%1 stored on this computer for this site (limit %2)"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "No bookmarks yet"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Nothing saved for offline reading"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Bookmark content to find it here again."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Use “Save Offline” on a page to read it without a connection."
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Search"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search %1…"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Filter by type"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Offline: these results come from the content saved on this computer."
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "Search results"
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Recent Searches"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Clear"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder %1 search text"
+msgid "No results for “%1”."
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search the site"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Type at least two characters."
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "Settings"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Sites"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "current site"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "opens first"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Open this site first"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Sign-in options"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Remove site"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Add Site…"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group %1 site"
+msgid "Account on %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Signed in"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Not signed in"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "With a personal API key"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "You can read without signing in. Sign in to edit and administer."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Sign In…"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Sign Out"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Removes the sign-in and the private offline copies of this site from this "
+"computer."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Appearance"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Colors"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Like the system"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Light"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Dark"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "High contrast"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Text size like the system"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:slider"
+msgid "Text size"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Takes effect when the app starts again."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Offline Reading"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Stored for this site"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Storage limit"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Clear Stored Content"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Pages saved for offline reading stay."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Clear Everything, Saved Pages Too"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "About"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button %1 app name"
+msgid "About %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Version %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Privacy"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "No tracking, no analytics. Sign-ins stay in the system wallet."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Sign-In Options"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Client id:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Return address:"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Use http://127.0.0.1:47913/oauth/callback"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The site must have registered exactly this address for the client id. By "
+"default the app uses %1."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Remove Site?"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"“%1”, its sign-in, bookmarks, drafts and offline copies are removed from "
+"this computer."
+msgstr ""
+
+#, kde-format
+msgctxt "@title"
+msgid "System"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Copy Diagnostic Summary"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Health"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "OK"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "Failing"
+msgstr ""
+
+#, kde-format
+msgctxt "@info milliseconds"
+msgid "%1 ms"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Checks:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Not switched on for this site (EnabledSetList[]=health)"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Job queue:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 worker"
+msgid_plural "%1 workers"
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Search engine:"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Versions"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Exponential:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Content API:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Schema hash:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "PHP:"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "This Site"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Siteaccess:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Languages:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "GraphQL:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label"
+msgid "Feature sets:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "None"
+msgstr ""

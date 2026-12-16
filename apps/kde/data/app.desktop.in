@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=@EXP_APP_NAME@
+Name[de]=@EXP_APP_NAME@
+GenericName=Content Management
+GenericName[de]=Inhaltsverwaltung
+Comment=Read, edit and run the content of Exponential sites
+Comment[de]=Inhalte von Exponential-Websites lesen, bearbeiten und verwalten
+Exec=@EXP_APP_BINARY@ %u
+Icon=@EXP_APP_ID@
+Terminal=false
+Categories=Qt;KDE;Network;Office;
+Keywords=CMS;content;editor;publishing;website;Exponential;
+Keywords[de]=CMS;Inhalt;Redaktion;Veröffentlichen;Website;Exponential;
+MimeType=x-scheme-handler/@EXP_URL_SCHEME@;
+StartupNotify=true
+StartupWMClass=@EXP_APP_BINARY@
+X-KDE-FormFactor=desktop;tablet;
+DBusActivatable=false
