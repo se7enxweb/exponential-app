@@ -117,8 +117,6 @@ jobs:
           (cd build/web && zip -qr ../../../../dist/exponential-app-${{ needs.version.outputs.version }}-web.zip .)
       - uses: actions/upload-artifact@v4
         with: { name: web, path: dist/* }
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: apps/flutter/build/web }
 
   linux:
     needs: [check, version]
@@ -206,21 +204,6 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: flutter build ios --release --no-codesign --build-name=${{ needs.version.outputs.version }} --build-number=${{ needs.version.outputs.build }} --dart-define=APP_VERSION=${{ needs.version.outputs.version }}
-
-  pages:
-    name: Deploy web demo
-    if: github.ref == 'refs/heads/main'
-    needs: web
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
 
   release:
     name: Release

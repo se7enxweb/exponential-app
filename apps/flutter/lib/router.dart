@@ -240,6 +240,13 @@ GoRouter buildRouter(AppState app) {
     routes: [
       GoRoute(path: '/welcome', builder: (_, __) => const NoSiteScreen()),
       GoRoute(path: '/about', builder: (_, __) => const AboutScreen()),
+      GoRoute(
+        path: '/signin',
+        builder: (context, _) => Scaffold(
+          appBar: AppBar(title: Text(context.l10n.actionSignIn)),
+          body: SafeArea(child: SingleChildScrollView(child: SignInPanel(onDone: () => context.go('/')))),
+        ),
+      ),
       GoRoute(path: '/add-site', builder: (_, s) => AddSiteScreen(url: s.uri.queryParameters['url'] ?? '')),
       GoRoute(path: '/oauth/callback', redirect: (_, __) => '/'),
       GoRoute(path: '/content/:id', builder: (_, s) => ContentScreen(contentId: _int(s.pathParameters['id']))),
