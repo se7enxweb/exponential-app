@@ -267,26 +267,55 @@ white-label configuration, never typed by hand. Sections, in this order:
 2. **Version**: version number (SemVer, `0.1.0`); branch version (the release line `0.1`, the git branch and the
    short commit, `0.1 · main · a1b2c3d`); release version (the tag `v0.1.0`, or "Development build" when untagged);
    release date (the tag's date, or the build date for an untagged build). A "Copy" action copies these lines.
-3. **Copyright**: `Copyright (C) <startYear> - <buildYear> <holder> and contributors`. The defaults match the
+3. **Documentation**, directly under the version block and above everything else (owner, 2026-12-16: required). In
+   this order, each a visible link (label and address):
+   1. **"doc.exponential.earth — Documentation"** → `support.docsUrl` (default https://doc.exponential.earth). It
+      is the most prominent link of the screen: first, and styled as the primary action of the section.
+   2. "Headless contract guide" → `support.headlessGuideUrl` (default
+      https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md).
+   3. "OAuth for apps guide" → `support.oauthGuideUrl`. The default is the kernel guide
+      `doc/eng-us/headless/oauth-for-apps.md`. Until doc.exponential.earth publishes it, the link is the GitHub path
+      https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md. After that it becomes
+      https://doc.exponential.earth/exphelp/viewer/headless/oauth-for-apps.md.
+   4. "eZpedia" → `support.wikiUrl` (default https://ezpedia.exponential.earth).
+   5. "exponential.earth" → `support.websiteUrl` (default https://exponential.earth).
+4. **Try it online** ("Online ausprobieren"): "Flutter web app" → `support.flutterWebUrl` (default
+   https://se7enxweb.github.io/exponential-app/), "Web app" → `support.webAppUrl` (default
+   https://se7enxweb.github.io/exponential-app/web/), and "About the web app" → `support.webAppAboutUrl` (default
+   https://se7enxweb.github.io/exponential-app/web/about).
+5. **Copyright**: `Copyright (C) <startYear> - <buildYear> <holder> and contributors`. The defaults match the
    kernel's line, `Copyright (C) 1998 - 2026 Exponential Foundation and 7x and contributors`. The holder and the
    start year come from `app.copyrightHolder` and `app.copyrightStartYear`.
-4. **License**: "GNU General Public License v2.0 or later (GPL-2.0-or-later)". The full text is bundled and shown
+6. **License**: "GNU General Public License v2.0 or later (GPL-2.0-or-later)". The full text is bundled and shown
    in the app, never only as a link.
-5. **Credits**: 7x; the contributors (generated from the repository history at build time); the Exponential
+7. **Credits**: 7x; the contributors (generated from the repository history at build time); the Exponential
    community; "Open-source components", the generated third-party license list of the platform (Flutter:
    `LicenseRegistry`; Apple: the acknowledgements generated from the package resolution).
-6. **Support**: where to get help. The forum at https://share.exponential.earth, eZpedia at
+8. **Support**: where to get help. The forum at https://share.exponential.earth, eZpedia at
    https://ezpedia.exponential.earth, issues at https://github.com/se7enxweb/exponential-app/issues, and commercial
    support by 7x at https://se7enx.com. The links come from `support.*` of the configuration.
-7. **Extending**: the white-label configuration (`config/app.config.json`), adding a field editor (spec 9, the
+9. **Extending**: the white-label configuration (`config/app.config.json`), adding a field editor (spec 9, the
    datatype → editor table of the platform), and the client libraries (`exponentialcms_client` for Dart, the Swift,
    Kotlin and TypeScript clients).
-8. **Build your own**: clone the repository, edit the configuration, run `python3 apps/flutter/tool/rebrand.py`,
+10. **Build your own**: clone the repository, edit the configuration, run `python3 apps/flutter/tool/rebrand.py`,
    then the build commands of the platform README, and the store checklist `store/OWNER-CHECKLIST.md`.
-9. **Links**: https://exponential.earth and https://doc.exponential.earth (`support.websiteUrl`, `support.docsUrl`).
+11. **Links**: https://exponential.earth and https://doc.exponential.earth (`support.websiteUrl`, `support.docsUrl`).
 
 Accessibility: every section has a heading, and links are announced as links. The version block reads as one
-sentence. EN and DE.
+sentence. EN and DE: the headings "Documentation" / "Dokumentation" and "Try it online" / "Online ausprobieren".
+
+**doc.exponential.earth in three places** (required on every platform). The documentation (`support.docsUrl`) is
+reachable from:
+1. the Documentation section of S2 (above);
+2. Settings (S1) → "Help & documentation" ("Hilfe & Dokumentation"), a row that opens it;
+3. the app's Help or overflow menu: on macOS the Help menu item "Exponential Documentation" (with the white-label
+   name), on Windows and Linux the desktop menu or app-bar overflow, and on phones and the web the overflow menu of
+   the main app bar.
+
+**Required test** (every platform, parity matrix M): an automated test renders S2 with the default configuration
+and asserts that it shows a link to `https://doc.exponential.earth`, to `https://se7enxweb.github.io/exponential-app/`
+and to `https://se7enxweb.github.io/exponential-app/web/`. A white-label configuration may override every
+`support.*` address. The defaults stay as listed, and the "Built on the Exponential App" credit stays.
 
 **Build-info file** (`build_info.json`, generated by `tool/build_info.py` in CI before every build, and committed
 only as the output of a development run):
@@ -559,7 +588,12 @@ rebranded by replacing a file. Schema: [`config/app.config.schema.json`](../conf
     "issuesUrl": "https://github.com/se7enxweb/exponential-app/issues",
     "commercialUrl": "https://se7enx.com",
     "websiteUrl": "https://exponential.earth",
-    "docsUrl": "https://doc.exponential.earth"
+    "docsUrl": "https://doc.exponential.earth",
+    "headlessGuideUrl": "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md",
+    "oauthGuideUrl": "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md",
+    "flutterWebUrl": "https://se7enxweb.github.io/exponential-app/",
+    "webAppUrl": "https://se7enxweb.github.io/exponential-app/web/",
+    "webAppAboutUrl": "https://se7enxweb.github.io/exponential-app/web/about"
   },
   "brand": {
     "primary": "#F15A28",
@@ -671,6 +705,7 @@ own status in its README (`apps/<platform>/README.md`).
 | Universal/App links (G9) | L | L | L | – | – | L |
 | Widgets / home screen | L | S | L | – | – | L |
 | S2 About (build info, license text, credits, support) | M | M | M | M | M | M |
+| S2 Documentation and Try it online sections, doc.exponential.earth in three places, the test of S2 | M | M | M | M | M | M |
 
 ## 18. API gaps
 

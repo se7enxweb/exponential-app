@@ -282,6 +282,41 @@
             "null"
           ],
           "format": "uri"
+        },
+        "headlessGuideUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "oauthGuideUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "flutterWebUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "webAppUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "webAppAboutUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
         }
       }
     },
