@@ -32,7 +32,16 @@ public partial class App : Application
         Services = new AppServices();
         Program.Trace("services");
         Ui.TextScale = Math.Clamp(Services.Settings.Value.TextScale, 0.85, 2.0);
-        ApplyTheme();
+        try
+        {
+            ApplyTheme();
+        }
+        catch (Exception e)
+        {
+            // a theme that cannot be applied leaves the system theme; the app still starts
+            Program.Trace("theme failed: " + e);
+            Program.WriteCrash(e);
+        }
         Program.Trace("theme");
         UnhandledException += (sender_, e) =>
         {
@@ -45,6 +54,20 @@ public partial class App : Application
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        try
+        {
+            Launch();
+        }
+        catch (Exception e)
+        {
+            Program.Trace("launch failed: " + e);
+            Program.WriteCrash(e);
+            throw;
+        }
+    }
+
+    void Launch()
     {
         Program.Trace("launched");
         Window = new MainWindow(Services);
