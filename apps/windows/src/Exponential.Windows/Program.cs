@@ -40,12 +40,28 @@ public static class Program
         catch (Exception) { }
     }
 
+    /// <summary>Start stages, written only when EXPONENTIAL_TRACE_START is set (CI diagnoses a failed start with it).</summary>
+    internal static void Trace(string stage)
+    {
+        if (Environment.GetEnvironmentVariable("EXPONENTIAL_TRACE_START") != "1") return;
+        try
+        {
+            var dir = Environment.GetEnvironmentVariable("EXPONENTIAL_DATA_DIR") ?? Path.GetTempPath();
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, "start-trace.txt"), DateTimeOffset.UtcNow.ToString("HH:mm:ss.fff") + " " + stage + Environment.NewLine);
+        }
+        catch (Exception) { }
+    }
+
     static int Run()
     {
+        Trace("main");
         WinRT.ComWrappersSupport.InitializeComWrappers();
         if (RedirectToRunningInstance()) return 0;
+        Trace("redirect checked");
         Application.Start(p =>
         {
+            Trace("application start");
             var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
             SynchronizationContext.SetSynchronizationContext(context);
             _ = new App();

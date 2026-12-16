@@ -29,6 +29,7 @@ public sealed class AppFixture : IDisposable
         var start = new ProcessStartInfo(exe) { UseShellExecute = false };
         start.Environment["EXPONENTIAL_DATA_DIR"] = _data;
         start.Environment["EXPONENTIAL_MEMORY_SECRETS"] = "1";
+        start.Environment["EXPONENTIAL_TRACE_START"] = "1";
         Console.WriteLine("data folder: " + _data);
         Environment.SetEnvironmentVariable("EXPONENTIAL_LAST_DATA_DIR", _data);
         start.Environment["EXPONENTIAL_FIXTURES_DIR"] = Environment.GetEnvironmentVariable("EXPONENTIAL_FIXTURES_DIR") ?? "";
@@ -37,8 +38,10 @@ public sealed class AppFixture : IDisposable
         if (App.HasExited)
         {
             var crash = Path.Combine(_data, "crash.txt");
+            var trace = Path.Combine(_data, "start-trace.txt");
             throw new InvalidOperationException($"The app exited at start with code {App.ExitCode}. "
-                + (File.Exists(crash) ? File.ReadAllText(crash) : "No crash.txt."));
+                + (File.Exists(crash) ? File.ReadAllText(crash) : "No crash.txt. ")
+                + (File.Exists(trace) ? "Start trace: " + File.ReadAllText(trace).Replace(Environment.NewLine, " | ") : "No start trace."));
         }
         Window = Retry.WhileNull(() => App.GetMainWindow(Automation, TimeSpan.FromSeconds(5)), TimeSpan.FromSeconds(60)).Result
             ?? throw new InvalidOperationException("The main window did not appear");

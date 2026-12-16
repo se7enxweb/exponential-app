@@ -24,14 +24,21 @@ public partial class App : Application
     public App()
     {
         Current = this;
+        Program.Trace("app constructor");
         InitializeComponent();
+        Program.Trace("app xaml loaded");
+        DebugSettings.XamlResourceReferenceFailed += (_, e) => Program.Trace("xaml resource: " + e.Message);
+        DebugSettings.BindingFailed += (_, e) => Program.Trace("binding: " + e.Message);
         Services = new AppServices();
+        Program.Trace("services");
         Ui.TextScale = Math.Clamp(Services.Settings.Value.TextScale, 0.85, 2.0);
         ApplyTheme();
+        Program.Trace("theme");
         UnhandledException += (sender_, e) =>
         {
             // never lose the window over one failed screen; the screen shows its own error
             e.Handled = true;
+            Program.Trace("unhandled: " + e.Exception);
             Program.WriteCrash(e.Exception);
             Window?.Toast(Ui.Message(e.Exception), Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error);
         };
@@ -39,8 +46,11 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        Program.Trace("launched");
         Window = new MainWindow(Services);
+        Program.Trace("window built");
         Window.Activate();
+        Program.Trace("window activated");
         var activation = AppInstance.GetCurrent().GetActivatedEventArgs();
         if (!HandleActivation(activation))
         {
@@ -48,6 +58,7 @@ public partial class App : Application
             if (start is not null && Uri.TryCreate(start, UriKind.Absolute, out var uri)) HandleUri(uri);
             else Window.Start();
         }
+        Program.Trace("started");
     }
 
     /// <summary>A second start, handed over by <see cref="Program"/> (deep link or sign-in redirect).</summary>
