@@ -32,17 +32,6 @@ public partial class App : Application
         Services = new AppServices();
         Program.Trace("services");
         Ui.TextScale = Math.Clamp(Services.Settings.Value.TextScale, 0.85, 2.0);
-        try
-        {
-            ApplyTheme();
-        }
-        catch (Exception e)
-        {
-            // a theme that cannot be applied leaves the system theme; the app still starts
-            Program.Trace("theme failed: " + e);
-            Program.WriteCrash(e);
-        }
-        Program.Trace("theme");
         UnhandledException += (sender_, e) =>
         {
             // never lose the window over one failed screen; the screen shows its own error
@@ -69,6 +58,19 @@ public partial class App : Application
 
     void Launch()
     {
+        // the application's resources can be changed from OnLaunched on, not in the constructor
+        try
+        {
+            ApplyTheme();
+        }
+        catch (Exception e)
+        {
+            // a theme that cannot be applied leaves the system theme; the app still starts
+            Program.Trace("theme failed: " + e);
+            Program.WriteCrash(e);
+        }
+        Program.Trace("theme");
+
         Program.Trace("launched");
         Window = new MainWindow(Services);
         Program.Trace("window built");
