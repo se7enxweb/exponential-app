@@ -1,0 +1,14 @@
+.DS_Store
+*.iml
+.idea/
+.vscode/
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+*.keystore
+*.jks
+key.properties
+*.p12
+*.mobileprovision

@@ -1,0 +1,34 @@
+{
+  "$schema": "./app.config.schema.json",
+  "app": {
+    "name": "Exponential",
+    "shortName": "Exponential",
+    "bundleId": "earth.exponential.app",
+    "urlScheme": "earth.exponential.app",
+    "webOrigin": "https://app.exponential.earth",
+    "supportUrl": "https://exponential.earth/support",
+    "privacyUrl": "https://exponential.earth/privacy",
+    "sourceUrl": "https://github.com/se7enxweb/exponential-app"
+  },
+  "brand": {
+    "primary": "#1F5FD6",
+    "secondary": "#0E9F8F",
+    "logo": "assets/brand/logo.svg",
+    "logoDark": "assets/brand/logo-dark.svg",
+    "appIcon": "assets/brand/app-icon.png",
+    "fontFamily": null
+  },
+  "sites": {
+    "default": "demo",
+    "allowUserSites": true,
+    "list": [
+      { "id": "demo", "name": "Exponential Demo", "baseUrl": "https://demo.exponential.earth",
+        "siteaccess": null, "oauth": { "clientId": "exponential-app" } }
+    ]
+  },
+  "modes": { "reader": true, "editor": true, "admin": true },
+  "features": { "offline": true, "bookmarks": true, "share": true, "requireAltText": true },
+  "media": { "defaultParentLocationId": null, "imageAlias": "large", "thumbnailAlias": "small" },
+  "locales": ["en", "de"],
+  "defaultLocale": "en"
+}

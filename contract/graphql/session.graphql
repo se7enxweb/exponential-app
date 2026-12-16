@@ -1,0 +1,6 @@
+# Who is signed in, and the siteaccess the app talks to.
+query Session {
+  currentUser { id login name anonymous signedInBy }
+  siteaccess { name languages rootNodeId schemaHash }
+  translations { code name }
+}

@@ -1,0 +1,6 @@
+# Sent as a GraphQL multipart request: operations + map {"0":["variables.file"]} + the file in part "0".
+mutation UploadImage($file: Upload!, $parentId: Int!, $name: String, $alt: String, $language: String, $publish: Boolean) {
+  uploadImage(file: $file, parentId: $parentId, name: $name, alt: $alt, language: $language, publish: $publish) {
+    status contentId nodeId version
+  }
+}
