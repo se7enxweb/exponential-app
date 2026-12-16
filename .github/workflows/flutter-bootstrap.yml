@@ -1,0 +1,50 @@
+name: Flutter bootstrap (one-off)
+
+# Generates the platform folders and resolves the dependency versions of apps/flutter with the current
+# stable Flutter, then pushes the result to the branch flutter-bootstrap for review and merge.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create platform folders
+        working-directory: apps/flutter
+        run: |
+          flutter --version
+          mkdir -p /tmp/gen && cd /tmp/gen
+          flutter create --org earth.exponential --project-name exponential_app \
+            --platforms=android,ios,macos,windows,linux,web --description "The Exponential App" app
+          cd app
+          for d in android ios macos windows linux web; do
+            [ -d "$GITHUB_WORKSPACE/apps/flutter/$d" ] || cp -r "$d" "$GITHUB_WORKSPACE/apps/flutter/"
+          done
+          [ -f "$GITHUB_WORKSPACE/apps/flutter/.metadata" ] || cp .metadata "$GITHUB_WORKSPACE/apps/flutter/"
+      - name: Resolve dependencies
+        working-directory: apps/flutter
+        run: |
+          [ -f pubspec.yaml ] || { echo "pubspec.yaml missing"; exit 1; }
+          flutter pub add exponentialcms_client http go_router flutter_secure_storage shared_preferences \
+            path_provider crypto url_launcher share_plus flutter_widget_from_html_core image_picker file_picker \
+            flutter_web_auth_2 intl collection
+          flutter pub add 'flutter_localizations:{"sdk":"flutter"}'
+          flutter pub add --dev flutter_lints mocktail
+          flutter pub get
+          cat pubspec.yaml
+      - name: Push branch
+        run: |
+          git config user.name "7x"
+          git config user.email "info@se7enx.com"
+          git checkout -b flutter-bootstrap
+          git add apps/flutter
+          git commit -m "Added: Flutter platform folders and resolved dependency versions"
+          git push -f origin flutter-bootstrap

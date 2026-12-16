@@ -1,0 +1,23 @@
+name: exponential_app
+description: "The Exponential App: read, edit and administer any Exponential site."
+publish_to: 'none'
+version: 0.1.0+1
+homepage: https://github.com/se7enxweb/exponential-app
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/config/
+    - assets/brand/
