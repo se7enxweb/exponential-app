@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The native Apple app (apps/apple): SwiftUI for iOS, iPadOS and macOS. Builds and tests without signing on
+# GitHub-hosted macOS runners; nothing is uploaded to any store from here.
+name: Apple
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/apple/**', 'config/**', 'design/**', 'contract/**', '.github/workflows/apple.yml']
+  pull_request:
+    paths: ['apps/apple/**', 'config/**', 'design/**', 'contract/**', '.github/workflows/apple.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/apple
+
+jobs:
+  core-linux:
+    name: ExpCore on Linux (swift test)
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shared contract and white-label configuration are in sync
+        run: |
+          scripts/sync-contract.sh --check
+          apt-get update -qq && apt-get install -y -qq python3 >/dev/null
+          python3 scripts/apply-config.py --check
+      - name: Test
+        working-directory: apps/apple/Packages/ExponentialKit
+        run: swift test --parallel
+
+  package-macos:
+    name: ExponentialKit on macOS and iOS Simulator
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: swift test (macOS)
+        working-directory: apps/apple/Packages/ExponentialKit
+        run: swift test --parallel
+      - name: Tests on the iOS Simulator
+        working-directory: apps/apple/Packages/ExponentialKit
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme ExponentialKit-Package -destination "$(../../scripts/simulator.sh)" \
+            CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
+
+  app:
+    name: App (${{ matrix.platform }})
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [iOS, macOS]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: Generate the Xcode project
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+      - name: Build and UI-test
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.platform }}" = "iOS" ]; then
+            DEST="$(scripts/simulator.sh)"
+            SIGNING="CODE_SIGNING_ALLOWED=NO"
+          else
+            # macOS UI tests need a signed runner: ad-hoc signing, no certificate, no team
+            DEST="platform=macOS"
+            SIGNING="CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="
+          fi
+          xcodebuild test -project Exponential.xcodeproj -scheme "Exponential_${{ matrix.platform }}" \
+            -destination "$DEST" -resultBundlePath "build/Exponential-${{ matrix.platform }}.xcresult" \
+            $SIGNING | xcbeautify --renderer github-actions
+      - name: Release build (unsigned)
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.platform }}" = "iOS" ]; then DEST="generic/platform=iOS"; else DEST="generic/platform=macOS"; fi
+          xcodebuild build -project Exponential.xcodeproj -scheme "Exponential_${{ matrix.platform }}" -configuration Release \
+            -destination "$DEST" CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" | xcbeautify --renderer github-actions
+      - name: Keep the test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Exponential-${{ matrix.platform }}-xcresult
+          path: apps/apple/build/*.xcresult
+          retention-days: 14

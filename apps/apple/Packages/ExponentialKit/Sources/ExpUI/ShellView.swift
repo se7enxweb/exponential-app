@@ -1,0 +1,320 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#if canImport(SwiftUI)
+import SwiftUI
+import ExpCore
+
+/// The destinations of the shell (spec 3.1) for the modes this build implements.
+public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
+    case home, browse, search, saved, settings
+
+    public var id: String { rawValue }
+
+    var title: String { L10n.t("nav_\(rawValue)_tab") }
+
+    /// SF Symbols of design/icons.json.
+    var systemImage: String {
+        switch self {
+        case .home: return "house"
+        case .browse: return "folder"
+        case .search: return "magnifyingglass"
+        case .saved: return "bookmark"
+        case .settings: return "gearshape"
+        }
+    }
+
+    static func sections(for mode: AppMode, config: AppConfig) -> [ShellSection] {
+        switch mode {
+        case .reader:
+            return config.features.bookmarks || config.features.offline ? [.home, .browse, .search, .saved] : [.home, .browse, .search]
+        case .editor, .admin:
+            return []
+        }
+    }
+}
+
+/// The root of the app: the welcome screen until there is a site, then the shell.
+public struct RootView: View {
+    @Environment(AppModel.self) private var model
+    let authenticator: WebAuthenticating
+
+    public init(authenticator: WebAuthenticating) {
+        self.authenticator = authenticator
+    }
+
+    public var body: some View {
+        Group {
+            if model.state.sites.isEmpty {
+                WelcomeView()
+            } else {
+                ShellView(authenticator: authenticator)
+            }
+        }
+        .environment(\.brand, model.brand)
+        .tint(model.brand.accent)
+        .preferredColorScheme(model.colorScheme)
+        .overlay(alignment: .bottom) { ToastView() }
+        .onOpenURL { model.open($0) }
+        .task { await model.refreshCapabilities() }
+    }
+}
+
+struct ShellView: View {
+    @Environment(AppModel.self) private var model
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+    let authenticator: WebAuthenticating
+    @State private var section: ShellSection? = .home
+    @State private var paths: [ShellSection: NavigationPath] = [:]
+
+    private var isCompact: Bool {
+        #if os(iOS)
+        return sizeClass == .compact
+        #else
+        return false
+        #endif
+    }
+
+    var body: some View {
+        Group {
+            if let services = model.currentServices {
+                if isCompact {
+                    tabs(services)
+                } else {
+                    split(services)
+                }
+            } else {
+                ProgressView()
+            }
+        }
+        .onChange(of: model.pendingRoute) { _, route in
+            guard let route else { return }
+            show(route)
+            model.pendingRoute = nil
+        }
+        .onChange(of: model.state.currentSiteID) {
+            paths = [:]
+            section = .home
+        }
+    }
+
+    // MARK: Phone: tabs
+
+    private func tabs(_ services: SiteServices) -> some View {
+        TabView(selection: Binding(get: { section ?? .home }, set: { section = $0 })) {
+            ForEach(ShellSection.sections(for: model.mode, config: model.config) + [.settings]) { item in
+                stack(for: item, services: services)
+                    .tabItem { Label(item.title, systemImage: item.systemImage) }
+                    .tag(item)
+                    .accessibilityIdentifier("tab.\(item.rawValue)")
+            }
+        }
+    }
+
+    // MARK: iPad and Mac: sidebar and detail
+
+    private func split(_ services: SiteServices) -> some View {
+        NavigationSplitView {
+            List(selection: $section) {
+                Section {
+                    ForEach(ShellSection.sections(for: model.mode, config: model.config)) { item in
+                        Label(item.title, systemImage: item.systemImage)
+                            .tag(Optional(item))
+                            .accessibilityIdentifier("sidebar.\(item.rawValue)")
+                    }
+                } header: {
+                    SidebarHeader()
+                }
+                Section {
+                    Label(ShellSection.settings.title, systemImage: ShellSection.settings.systemImage)
+                        .tag(Optional(ShellSection.settings))
+                        .accessibilityIdentifier("sidebar.settings")
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 220, ideal: 260)
+            #if os(macOS)
+            .listStyle(.sidebar)
+            #endif
+        } detail: {
+            stack(for: section ?? .home, services: services)
+                .id((section ?? .home).rawValue + services.site.id)
+        }
+    }
+
+    private func binding(for section: ShellSection) -> Binding<NavigationPath> {
+        Binding(get: { paths[section] ?? NavigationPath() }, set: { paths[section] = $0 })
+    }
+
+    private func stack(for section: ShellSection, services: SiteServices) -> some View {
+        NavigationStack(path: binding(for: section)) {
+            root(for: section, services: services)
+                .navigationDestination(for: ReaderDestination.self) { ContentDetailView(services: services, destination: $0) }
+                .navigationDestination(for: SearchRequest.self) { SearchView(services: services, initialQuery: $0.query) }
+                .toolbar {
+                    if isCompact && section != .settings {
+                        ToolbarItem(placement: .navigation) { SiteSwitcherMenu() }
+                    }
+                }
+        }
+    }
+
+    @ViewBuilder
+    private func root(for section: ShellSection, services: SiteServices) -> some View {
+        switch section {
+        case .home: HomeView(services: services)
+        case .browse: BrowseView(services: services, locationID: services.site.rootLocationID)
+        case .search: SearchView(services: services)
+        case .saved: SavedView(services: services)
+        case .settings: SettingsView(authenticator: authenticator)
+        }
+    }
+
+    private func show(_ route: Route) {
+        switch route {
+        case .home: section = .home
+        case .browse(let id):
+            section = .browse
+            if id != model.currentSite?.rootLocationID { append(ReaderDestination.location(id), to: .browse) }
+        case .content(let id): section = .home; append(ReaderDestination.content(id), to: .home)
+        case .location(let id): section = .home; append(ReaderDestination.location(id), to: .home)
+        case .path(let p): section = .home; append(ReaderDestination.path(p), to: .home)
+        case .search(let q, _): section = .search; append(SearchRequest(query: q), to: .search)
+        case .saved: section = .saved
+        case .settings: section = .settings
+        default: break
+        }
+    }
+
+    private func append<T: Hashable>(_ value: T, to section: ShellSection) {
+        var path = paths[section] ?? NavigationPath()
+        path.append(value)
+        paths[section] = path
+    }
+}
+
+/// Site switcher and mode switcher at the top of the sidebar (spec 3.1).
+struct SidebarHeader: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Space.md) {
+            SiteSwitcherMenu(showsName: true)
+            if model.availableModes.count > 1 {
+                ModePicker()
+            }
+        }
+        .textCase(nil)
+        .padding(.bottom, Tokens.Space.sm)
+    }
+}
+
+struct ModePicker: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Picker(L10n.t("nav_mode_label"), selection: Binding(get: { model.mode }, set: { model.setMode($0) })) {
+            ForEach(model.availableModes) { mode in
+                Text(L10n.t("mode_\(mode.rawValue)_name")).tag(mode)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+}
+
+struct SiteSwitcherMenu: View {
+    @Environment(AppModel.self) private var model
+    var showsName = false
+
+    var body: some View {
+        Menu {
+            ForEach(model.state.sites) { site in
+                Button {
+                    model.selectSite(site.id)
+                } label: {
+                    if site.id == model.state.currentSiteID {
+                        Label(site.name, systemImage: "checkmark")
+                    } else {
+                        Text(site.name)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: Tokens.Space.sm) {
+                SiteBadge(name: model.currentSite?.name ?? "")
+                if showsName {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(model.currentSite?.name ?? "").font(.headline).foregroundStyle(Tokens.textPrimary)
+                        Text(model.currentSite?.baseURL.host ?? "").font(.caption).foregroundStyle(Tokens.textSecondary)
+                    }
+                    Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(Tokens.textSecondary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.t("nav_site_switcher_label", model.currentSite?.name ?? ""))
+        .accessibilityIdentifier("siteSwitcher")
+    }
+}
+
+/// The toast area: a short message that is also announced to VoiceOver (spec section 12, live regions).
+struct ToastView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let toast = model.toast {
+            Text(toast)
+                .font(.callout.weight(.medium))
+                .foregroundStyle(Tokens.textPrimary)
+                .padding(.horizontal, Tokens.Space.lg)
+                .padding(.vertical, Tokens.Space.md)
+                .background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(Tokens.border.opacity(0.6), lineWidth: 0.5))
+                .padding(.bottom, Tokens.Space.xxxl + Tokens.Space.xl)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .task(id: toast) {
+                    AccessibilityNotification.Announcement(toast).post()
+                    try? await Task.sleep(for: .seconds(3))
+                    withAnimation(.easeOut(duration: Tokens.Motion.screen)) { model.toast = nil }
+                }
+                .accessibilityIdentifier("toast")
+        }
+    }
+}
+
+/// First start without a configured site: what the app is, and the way to add a site.
+struct WelcomeView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.brand) private var brand
+    @State private var adding = false
+
+    var body: some View {
+        VStack(spacing: Tokens.Space.xl) {
+            Spacer()
+            Image(systemName: "square.stack.3d.up.fill")
+                .font(.system(size: 64))
+                .foregroundStyle(brand.primary)
+                .accessibilityHidden(true)
+            Text(L10n.t("welcome_title", model.config.app.name))
+                .font(.largeTitle.weight(.bold))
+                .multilineTextAlignment(.center)
+            Text(L10n.t("welcome_message"))
+                .font(.title3)
+                .foregroundStyle(Tokens.textSecondary)
+                .multilineTextAlignment(.center)
+            Button {
+                adding = true
+            } label: {
+                Text(L10n.t("welcome_add_site_button")).frame(minWidth: 200, minHeight: Tokens.Size.touchTarget)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("welcome.addSite")
+            Spacer()
+        }
+        .padding(Tokens.Space.xxxl)
+        .frame(maxWidth: 560)
+        .sheet(isPresented: $adding) { AddSiteView() }
+    }
+}
+#endif
