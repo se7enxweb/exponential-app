@@ -36,7 +36,12 @@ public enum Route: Hashable, Sendable {
 
     /// Parses a deep link of the configured scheme; nil for anything else.
     public static func parse(_ url: URL, scheme: String) -> Route? {
-        guard url.scheme?.lowercased() == scheme.lowercased() else { return nil }
+        parse(url, schemes: [scheme])
+    }
+
+    /// Parses a deep link of any of the schemes (the native app's own, and the shared one of the sign-in redirect).
+    public static func parse(_ url: URL, schemes: [String]) -> Route? {
+        guard let s = url.scheme?.lowercased(), schemes.contains(where: { $0.lowercased() == s }) else { return nil }
         var segments: [String] = []
         if let host = url.host, !host.isEmpty { segments.append(host) }
         segments += url.path.split(separator: "/").map { String($0).removingPercentEncoding ?? String($0) }

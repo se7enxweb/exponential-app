@@ -4,11 +4,26 @@ What has to happen in Apple's systems before the SwiftUI app (apps/apple) can be
 Store. The repository is ready for each step; none of them can be done from CI or by a contributor, because they
 need the owner's Apple account. **Nothing in this repository submits anything for review.**
 
-## 1. Decide which app owns the App Store record
+## 1. Two App Store records
 
-The Flutter app and this native app both default to the bundle id `earth.exponential.app`
-(`config/app.config.json`). One App Store record belongs to one bundle id. Decide which app ships to the App Store
-under it; the other one changes `app.bundleId` (or builds only for outside the store).
+The owner decided (2026-12-16) that both apps go to the App Store, each under its own record:
+
+| App | Bundle id | Store name | Listing texts |
+|---|---|---|---|
+| Flutter app (`apps/flutter`) | `earth.exponential.app` | Exponential | `store/fastlane/metadata/ios` |
+| Native SwiftUI app (`apps/apple`) | `earth.exponential.app.native` | Exponential Native | `apps/apple/fastlane/metadata` |
+
+Both show "Exponential" under the icon on the device; store names must be unique, hence "Exponential Native",
+subtitle "Built for iPhone, iPad and Mac" / "Für iPhone, iPad und Mac". The native app's id and deep-link scheme come
+from `apple.nativeBundleId` / `apple.nativeUrlScheme` of `config/app.config.json` (default: the Flutter values plus
+`.native`), so the two apps never claim the same links. Sign-in uses the same OAuth client and redirect URI
+(`earth.exponential.app:/oauth/callback`) in both: ASWebAuthenticationSession receives the redirect itself.
+
+Everything below is done **once per record** where it says App ID or App Store Connect app; the account,
+certificates and API key are shared.
+
+Before the first submission, check that the description lists only what that build offers (Editor and Admin
+arrive in later versions of the native app).
 
 ## 2. Apple Developer Program
 
@@ -21,7 +36,8 @@ under it; the other one changes `app.bundleId` (or builds only for outside the s
 
 In Certificates, Identifiers & Profiles:
 
-1. App ID `earth.exponential.app`, platforms iOS and macOS, no extra capabilities for 1.0. (Associated Domains
+1. App IDs `earth.exponential.app` (Flutter) and `earth.exponential.app.native` (SwiftUI), platforms iOS and macOS,
+   no extra capabilities for 1.0. (Associated Domains
    comes later, with universal links: spec gap G9.)
 2. The UI test runner needs no App ID for store builds.
 
@@ -38,8 +54,10 @@ Keep the private keys in the owner's keychain and in the CI secret store only. N
 
 ## 5. App Store Connect
 
-1. New App: platforms iOS and macOS, name "Exponential" (must be free on the store; otherwise "Exponential CMS"),
-   primary language English (U.S.), bundle id from step 3, SKU `exponential-app`.
+1. Two new apps, platforms iOS and macOS, primary language English (U.S.):
+   "Exponential" with `earth.exponential.app`, SKU `exponential-app`, and "Exponential Native" with
+   `earth.exponential.app.native`, SKU `exponential-app-native`. (If a name is taken on the store, choose
+   "Exponential CMS" / "Exponential CMS Native".)
 2. An API key (Users and Access, Integrations, App Store Connect API, role App Manager). Save the `.p8` and write
    the JSON key file that fastlane reads to a private path; set `APP_STORE_CONNECT_API_KEY_PATH` to it.
 3. **App Privacy:** "Data Not Collected" (spec section 16; `docs/privacy.md`). Privacy policy URL:
@@ -52,7 +70,7 @@ Keep the private keys in the owner's keychain and in the CI secret store only. N
 6. **App Review information:** a sign-in for the reviewer on a demo site (a read-only editor account of
    `demo.exponential.earth`) and a note: "The app reads any Exponential site; the demo site is preset. Editing needs
    an account of that site; use the account given." Without it, review rejects apps whose features need a login.
-7. **Categories:** Productivity (primary), Business (secondary) — the texts are in `store/fastlane/metadata/ios`.
+7. **Categories:** Productivity (primary), News (secondary), as the listing files say.
 
 ## 6. GPL-2.0-or-later and the App Store
 

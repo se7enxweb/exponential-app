@@ -28,6 +28,9 @@ final class RouteTests: XCTestCase {
         XCTAssertEqual(route("earth.exponential.app:/settings"), .settings)
         XCTAssertEqual(route("earth.exponential.app:/oauth/callback?code=x&state=y"), .oauthCallback)
         XCTAssertNil(route("https://demo.exponential.earth/browse/97"), "another scheme")
+        let both = ["earth.exponential.app.native", "earth.exponential.app"]
+        XCTAssertEqual(Route.parse(URL(string: "earth.exponential.app.native:/saved")!, schemes: both), .saved)
+        XCTAssertEqual(Route.parse(URL(string: "earth.exponential.app:/saved")!, schemes: both), .saved)
         XCTAssertNil(route("earth.exponential.app:/browse/abc"))
         XCTAssertNil(route("earth.exponential.app:/admin/unknown"))
     }

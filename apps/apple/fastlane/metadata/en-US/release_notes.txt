@@ -1,0 +1,1 @@
+First release of the native app: reading with offline copies, bookmarks, search, several sites, sign-in with your site account, English and German.

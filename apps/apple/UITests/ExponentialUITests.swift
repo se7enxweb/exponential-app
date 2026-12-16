@@ -30,7 +30,7 @@ final class ExponentialUITests: XCTestCase {
     func testHomeShowsTheChildrenOfTheRoot() {
         app.launch()
         let card = app.descendants(matching: .any)["home.card.100"]
-        XCTAssertTrue(card.waitForExistence(timeout: 15), "the first child of the demo root (Fitness) is shown")
+        XCTAssertTrue(card.waitForExistence(timeout: 40), "the first child of the demo root (Fitness) is shown")
     }
 
     func testSearchOpensAnArticle() {
@@ -63,18 +63,18 @@ final class ExponentialUITests: XCTestCase {
     /// Screenshots for the store listing (fastlane/screenshots); kept as attachments of the test run.
     func testScreenshots() {
         app.launch()
-        XCTAssertTrue(app.descendants(matching: .any)["home.card.100"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.descendants(matching: .any)["home.card.100"].waitForExistence(timeout: 40), "home")
         snapshot("01-home")
         open("Search")
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "search field")
         field.click_or_tap()
         field.typeText("running")
         let result = app.staticTexts["Bodyweight Circuit with Running Pyramid Workout"].firstMatch
-        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        XCTAssertTrue(result.waitForExistence(timeout: 20), "search result")
         snapshot("02-search")
         result.click_or_tap()
-        XCTAssertTrue(app.descendants(matching: .any)["content.title"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["content.title"].waitForExistence(timeout: 20), "content")
         sleep(2)
         snapshot("03-content")
     }

@@ -76,7 +76,17 @@ public struct AppConfig: Codable, Hashable, Sendable {
         public init() {}
     }
 
+    /// The native Apple app's own store identity (spec section 14, `apple`): the SwiftUI app is a second App Store
+    /// record next to the Flutter app, so it needs its own bundle id; its deep links use their own scheme so the two
+    /// apps never claim the same links. Sign-in keeps `app.urlScheme`: the redirect URI registered on the sites.
+    public struct Apple: Codable, Hashable, Sendable {
+        public var nativeBundleId: String?
+        public var nativeUrlScheme: String?
+        public init() {}
+    }
+
     public var app = App()
+    public var apple = Apple()
     public var brand = Brand()
     public var sites = Sites()
     public var modes = Modes()
@@ -91,6 +101,12 @@ public struct AppConfig: Codable, Hashable, Sendable {
 
     /// Spec section 6: native apps redirect to `{scheme}:/oauth/callback`.
     public var redirectURI: String { "\(app.urlScheme):/oauth/callback" }
+
+    /// The bundle id of the native Apple app: `apple.nativeBundleId`, else `app.bundleId` + ".native".
+    public var nativeBundleId: String { apple.nativeBundleId ?? app.bundleId + ".native" }
+
+    /// The deep-link scheme of the native Apple app: `apple.nativeUrlScheme`, else `app.urlScheme` + ".native".
+    public var nativeUrlScheme: String { apple.nativeUrlScheme ?? app.urlScheme + ".native" }
 
     /// The scopes the app asks for at sign-in (spec gap G2 d).
     public var oauthScopes: String { "read edit publish remove" }
@@ -117,12 +133,13 @@ public struct AppConfig: Codable, Hashable, Sendable {
 
 // Lenient decoding: every key optional, defaults from the property initialisers.
 extension AppConfig {
-    private enum CodingKeys: String, CodingKey { case app, brand, sites, modes, features, media, locales, defaultLocale }
+    private enum CodingKeys: String, CodingKey { case app, apple, brand, sites, modes, features, media, locales, defaultLocale }
 
     public init(from decoder: Decoder) throws {
         self.init()
         let c = try decoder.container(keyedBy: CodingKeys.self)
         app = (try? c.decodeIfPresent(App.self, forKey: .app)) ?? app
+        apple = (try? c.decodeIfPresent(Apple.self, forKey: .apple)) ?? apple
         brand = (try? c.decodeIfPresent(Brand.self, forKey: .brand)) ?? brand
         sites = (try? c.decodeIfPresent(Sites.self, forKey: .sites)) ?? sites
         modes = (try? c.decodeIfPresent(Modes.self, forKey: .modes)) ?? modes

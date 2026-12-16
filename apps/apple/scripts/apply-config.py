@@ -13,9 +13,11 @@ root = here.parent.parent
 config = json.loads((root / "config" / "app.config.json").read_text(encoding="utf-8"))
 app = config.get("app", {})
 
-bundle_id = app.get("bundleId", "earth.exponential.app")
+apple = config.get("apple") or {}
+# The native Apple app is its own App Store record next to the Flutter app (spec section 14, apple.*).
+bundle_id = apple.get("nativeBundleId") or app.get("bundleId", "earth.exponential.app") + ".native"
 name = app.get("name", "Exponential")
-scheme = app.get("urlScheme", bundle_id)
+scheme = apple.get("nativeUrlScheme") or app.get("urlScheme", app.get("bundleId", "earth.exponential.app")) + ".native"
 if not re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z0-9_]+)+", bundle_id):
     sys.exit(f"FAIL: app.bundleId {bundle_id!r} is not a valid bundle identifier")
 if not re.fullmatch(r"[a-z][a-z0-9+.-]*", scheme):

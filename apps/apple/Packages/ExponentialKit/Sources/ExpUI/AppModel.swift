@@ -37,11 +37,11 @@ public struct AppEnvironment: Sendable {
     public static func live(config: AppConfig = .load()) -> AppEnvironment {
         let fm = FileManager.default
         let support = (try? fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))?
-            .appendingPathComponent(config.app.bundleId, isDirectory: true)
+            .appendingPathComponent(config.nativeBundleId, isDirectory: true)
         let caches = (try? fm.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true))?
-            .appendingPathComponent(config.app.bundleId, isDirectory: true)
+            .appendingPathComponent(config.nativeBundleId, isDirectory: true)
         #if canImport(Security)
-        let secrets: SecretStore = KeychainSecretStore(service: config.app.bundleId + ".credentials")
+        let secrets: SecretStore = KeychainSecretStore(service: config.nativeBundleId + ".credentials")
         #else
         let secrets: SecretStore = InMemorySecretStore()
         #endif
@@ -346,7 +346,7 @@ public final class AppModel {
     // MARK: Deep links
 
     public func open(_ url: URL) {
-        guard let route = Route.parse(url, scheme: config.app.urlScheme) else { return }
+        guard let route = Route.parse(url, schemes: [config.nativeUrlScheme, config.app.urlScheme]) else { return }
         switch route {
         case .site(let id):
             selectSite(id)

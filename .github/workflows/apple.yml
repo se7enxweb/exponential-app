@@ -84,7 +84,19 @@ jobs:
           fi
           xcodebuild test -project Exponential.xcodeproj -scheme "Exponential_${{ matrix.platform }}" \
             -destination "$DEST" -resultBundlePath "build/Exponential-${{ matrix.platform }}.xcresult" \
-            $SIGNING | xcbeautify --renderer github-actions
+            -derivedDataPath build/dd $SIGNING | xcbeautify --renderer github-actions
+      - name: Diagnose the macOS app start
+        if: failure() && matrix.platform == 'macOS'
+        run: |
+          APP="$(find build/dd/Build/Products/Debug -maxdepth 1 -name 'Exponential.app' | head -1)"
+          echo "app: $APP"
+          "$APP/Contents/MacOS/Exponential" -ui-testing > build/app-stdout.txt 2>&1 &
+          PID=$!
+          sleep 12
+          screencapture -x build/app-start.png || true
+          kill $PID || true
+          echo "--- stdout/stderr"; cat build/app-stdout.txt | head -100
+          echo "--- log"; log show --last 2m --style compact --predicate 'process == "Exponential"' | grep -v "^Timestamp" | tail -80 || true
       - name: Release build (unsigned)
         run: |
           set -o pipefail
@@ -96,5 +108,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Exponential-${{ matrix.platform }}-xcresult
-          path: apps/apple/build/*.xcresult
+          path: |
+            apps/apple/build/*.xcresult
+            apps/apple/build/app-start.png
+            apps/apple/build/app-stdout.txt
           retention-days: 14

@@ -33,10 +33,16 @@ The UI tests start the app with `-ui-testing`: a debug build then reads the reco
 | `Packages/ExponentialKit/Sources/ExpCore` | Foundation only, builds and tests on Linux: white-label configuration, sites, OAuth 2 with PKCE, Keychain, the content service over [exponentialcms-client-swift](https://github.com/se7enxweb/exponentialcms-client-swift) with its ETag offline cache, field interpretation, the rich text parser, the GraphQL client with the shared documents of `contract/graphql`, capabilities and modes, routes |
 | `Packages/ExponentialKit/Sources/ExpUI` | SwiftUI: design tokens, components, the screens, the string catalogs (en, de) |
 | `UITests/` | XCUITest, including the store screenshots |
-| `Config/` | `WhiteLabel.xcconfig` (generated from `config/app.config.json`), `Version.xcconfig` |
+| `Config/` | `WhiteLabel.xcconfig` (generated from `config/app.config.json`: native bundle id, name, scheme), `Version.xcconfig` |
 | `scripts/` | `apply-config.py` (white-label), `sync-contract.sh` (GraphQL documents), screenshot export, simulator pick |
-| `fastlane/` | tests, screenshots, TestFlight uploads; texts come from `store/fastlane/metadata/ios` |
+| `fastlane/` | tests, screenshots, TestFlight uploads; the listing of "Exponential Native" in `fastlane/metadata` (EN, DE) |
 | `docs/APP-STORE.md` | the owner's checklist for the App Store (account, certificates, App Store Connect, GPL) |
+
+## Store identity
+
+The native app is its own App Store record next to the Flutter app: bundle id `earth.exponential.app.native`,
+store name "Exponential Native", deep-link scheme `earth.exponential.app.native:` (both from `apple.*` of
+`config/app.config.json`, defaults derived from `app.*`). Its listing is in `fastlane/metadata`.
 
 ## White label
 
@@ -53,7 +59,7 @@ copied into the app bundle and read at start; nothing in the code changes.
 | R4 Search (core, debounced, recent searches), R5 Bookmarks (local) and offline list | done |
 | Offline cache (ETag, stale answers when offline, LRU, pin) | done |
 | Multiple sites, add-site check (spec section 7), OAuth PKCE sign-in, API key sign-in | done |
-| Share link, open in browser, deep links (`earth.exponential.app:/browse/97` ...) | done |
+| Share link, open in browser, deep links (`earth.exponential.app.native:/browse/97` ...) | done |
 | Light/dark, Dynamic Type, VoiceOver labels and headings, EN + DE | done |
 | Editor (E1–E7) and Admin (A1–A6) | next waves; hidden until built (spec section 15) |
 | Media playback, search facets, server bookmarks, widgets | later |

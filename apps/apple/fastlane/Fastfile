@@ -11,7 +11,8 @@
 #
 # Signing needs the owner's Apple Developer account: see docs/APP-STORE.md.
 
-METADATA = File.expand_path("../../../store/fastlane/metadata/ios", __dir__)
+# The native app's own listing ("Exponential Native"); the Flutter app's is in store/fastlane/metadata/ios.
+METADATA = File.expand_path("metadata", __dir__)
 SCREENSHOTS = File.expand_path("screenshots", __dir__)
 
 def api_key

@@ -1,0 +1,1 @@
+Erste Version der nativen App: Lesen mit Offline-Kopien, Lesezeichen, Suche, mehrere Websites, Anmeldung mit Ihrem Konto der Website, Deutsch und Englisch.

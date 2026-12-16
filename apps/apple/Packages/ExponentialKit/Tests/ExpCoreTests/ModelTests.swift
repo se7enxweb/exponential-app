@@ -12,6 +12,8 @@ final class AppConfigTests: XCTestCase {
         XCTAssertEqual(config.app.name, "Exponential")
         XCTAssertEqual(config.app.urlScheme, "earth.exponential.app")
         XCTAssertEqual(config.redirectURI, "earth.exponential.app:/oauth/callback")
+        XCTAssertEqual(config.nativeBundleId, "earth.exponential.app.native", "the SwiftUI app is its own App Store record")
+        XCTAssertEqual(config.nativeUrlScheme, "earth.exponential.app.native")
         XCTAssertEqual(config.brand.primary, "#F15A28")
         XCTAssertEqual(config.sites.default, "demo")
         let presets = config.presetSites()
@@ -37,6 +39,10 @@ final class AppConfigTests: XCTestCase {
         XCTAssertFalse(config.sites.allowUserSites)
         XCTAssertEqual(config.sites.list.map(\.id), ["acme"], "a broken entry is skipped, the others stay")
         XCTAssertFalse(config.modes.admin)
+        XCTAssertEqual(config.nativeBundleId, "earth.exponential.app.native")
+        let apple = try XCTUnwrap(AppConfig.decode(Data(#"{"apple":{"nativeBundleId":"com.acme.news.ios","nativeUrlScheme":"acme-news"}}"#.utf8)))
+        XCTAssertEqual(apple.nativeBundleId, "com.acme.news.ios")
+        XCTAssertEqual(apple.nativeUrlScheme, "acme-news")
         XCTAssertTrue(config.modes.reader)
     }
 
