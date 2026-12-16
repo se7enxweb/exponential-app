@@ -17,6 +17,10 @@ void main (string[] args) {
             assert_cmpint (c.sites.length, CompareOperator.EQ, 1);
             assert_cmpstr (c.sites[0].client_id, CompareOperator.EQ, "exponential-app");
             assert_cmpint (c.warnings.length, CompareOperator.EQ, 0);
+            assert_cmpstr (c.copyright_holder, CompareOperator.EQ, "Exponential Foundation and 7x");
+            assert_cmpint (c.copyright_start_year, CompareOperator.EQ, 1998);
+            assert_cmpstr (c.forum_url, CompareOperator.EQ, "https://share.exponential.earth");
+            assert_cmpstr (c.docs_url, CompareOperator.EQ, "https://doc.exponential.earth");
         } catch (Error e) {
             error (e.message);
         }
@@ -25,7 +29,7 @@ void main (string[] args) {
         try {
             var c = Exp.AppConfig.parse ("{}");
             assert_cmpstr (c.name, CompareOperator.EQ, "Exponential");
-            assert_cmpstr (c.primary, CompareOperator.EQ, "#1F5FD6");
+            assert_cmpstr (c.primary, CompareOperator.EQ, "#F15A28");
             assert_true (c.mode_reader && c.mode_editor && c.mode_admin);
             assert_true (c.allow_user_sites);
             assert_true (c.require_alt_text);
@@ -62,11 +66,14 @@ void main (string[] args) {
     });
     Test.add_func ("/config/unknown-keys-warned", () => {
         try {
-            var c = Exp.AppConfig.parse ("""{"colour":"red","app":{"nickname":"x"},"features":{"offline":false,"sparkles":true}}""");
-            assert_cmpint (c.warnings.length, CompareOperator.EQ, 3);
+            var c = Exp.AppConfig.parse ("""{"colour":"red","app":{"nickname":"x","copyrightHolder":"Acme"},"features":{"offline":false,"sparkles":true},
+                "support":{"forumUrl":"https://forum.acme.example","fax":"0"}}""");
+            assert_cmpint (c.warnings.length, CompareOperator.EQ, 4);
+            assert_cmpstr (c.copyright_holder, CompareOperator.EQ, "Acme");
+            assert_cmpstr (c.forum_url, CompareOperator.EQ, "https://forum.acme.example");
             assert_false (c.offline);
             var all = string.joinv (",", c.warnings.data);
-            assert_true ("colour" in all && "app.nickname" in all && "features.sparkles" in all);
+            assert_true ("colour" in all && "app.nickname" in all && "features.sparkles" in all && "support.fax" in all);
         } catch (Error e) {
             error (e.message);
         }

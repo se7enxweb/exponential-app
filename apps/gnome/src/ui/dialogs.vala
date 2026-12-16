@@ -298,6 +298,15 @@ namespace Exp {
             }
             sites_page.add (account);
             add (sites_page);
+
+            var about = new Adw.PreferencesGroup ();
+            var about_row = new Adw.ActionRow ();
+            about_row.title = _("About %s").printf (win.config.name);
+            about_row.activatable = true;
+            about_row.add_suffix (new Gtk.Image.from_icon_name ("go-next-symbolic"));
+            about_row.activated.connect (() => { close (); win.navigate (Route.parse ("/about")); });
+            about.add (about_row);
+            general.add (about);
         }
 
         void update_storage () {

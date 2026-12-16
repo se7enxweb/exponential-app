@@ -17,6 +17,7 @@ void main (string[] args) {
         assert_cmpstr (r.text, CompareOperator.EQ, "/about/company history");
         assert_true (Exp.Route.parse ("/saved").kind == Exp.RouteKind.SAVED);
         assert_true (Exp.Route.parse ("/settings").kind == Exp.RouteKind.SETTINGS);
+        assert_true (Exp.Route.parse ("/about").kind == Exp.RouteKind.ABOUT);
     });
     Test.add_func ("/routes/search", () => {
         var r = Exp.Route.parse ("/search?q=running+shoes&classes=article");

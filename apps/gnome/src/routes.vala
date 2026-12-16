@@ -8,7 +8,7 @@ namespace Exp {
         UNKNOWN, HOME, SITE, BROWSE, CONTENT, LOCATION, PATH, SEARCH, SAVED,
         DRAFTS, EDIT_NEW, EDIT, VERSIONS,
         ADMIN, ADMIN_APPROVALS, ADMIN_NOTIFICATIONS, ADMIN_USERS, ADMIN_CACHE, ADMIN_SYSTEM,
-        SETTINGS, OAUTH_CALLBACK
+        SETTINGS, ABOUT, OAUTH_CALLBACK
     }
 
     public class Route : Object {
@@ -78,6 +78,9 @@ namespace Exp {
                 break;
             case "settings":
                 if (parts.length == 1) r.kind = RouteKind.SETTINGS;
+                break;
+            case "about":
+                if (parts.length == 1) r.kind = RouteKind.ABOUT;
                 break;
             case "oauth":
                 if (parts.length == 2 && parts[1] == "callback") r.kind = RouteKind.OAUTH_CALLBACK;

@@ -131,7 +131,7 @@ namespace Exp {
                     if (url == null || url == "") { show_error (_("Enter an address that starts with https://, http://, mailto: or tel:.")); return; }
                     var name = "link%d".printf (++link_counter);
                     links.insert (name, url);
-                    var tag = buffer.create_tag (name, "underline", Pango.Underline.SINGLE, "foreground", "#1F5FD6");
+                    var tag = buffer.create_tag (name, "underline", Pango.Underline.SINGLE);
                     buffer.apply_tag (tag, x, y);
                 }
                 buffer.delete_mark (ma);
@@ -222,7 +222,7 @@ namespace Exp {
                     if (s.href != null) {
                         var name = "link%d".printf (++link_counter);
                         links.insert (name, s.href);
-                        buffer.create_tag (name, "underline", Pango.Underline.SINGLE, "foreground", "#1F5FD6");
+                        buffer.create_tag (name, "underline", Pango.Underline.SINGLE);
                         tags += name;
                     }
                     var so = it.get_offset ();

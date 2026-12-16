@@ -12,7 +12,9 @@ namespace Exp {
             Object (orientation: Gtk.Orientation.VERTICAL, spacing: 12);
             this.win = win;
             add_css_class ("exp-richtext");
-            foreach (var b in RichText.parse (html).data) append (block (b));
+            // keep the array: iterating .data of a temporary would read freed memory
+            var blocks = RichText.parse (html);
+            foreach (var b in blocks.data) append (block (b));
         }
 
         Gtk.Label text_label (RichText.Block b, string[] classes) {

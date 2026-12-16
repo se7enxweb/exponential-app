@@ -12,7 +12,14 @@ editor and admin modes for any Exponential 6.0.15+ site, built to the GNOME Huma
 - **Admin** — dashboard tiles, notifications (read, unread, dismiss, mark all), cache status and purge (site,
   subtree, tags), system health, versions, schema hash and feature sets with a diagnostic summary to copy.
 
+- **About** (S2, route `/about`) — version, branch and release from the generated build-info file, copyright,
+  the full GPL text, credits, support, extending and build-your-own sections.
+
 Everything the site does not offer is hidden or explained with the setting that switches it on; nothing is faked.
+
+Identifiers (distinct from the Flutter build's `earth.exponential.app` / `exponential-app`): application id
+`earth.exponential.AppGnome`, binary and snap `exponential-app-gnome`, gettext domain `exponential-app-gnome`. The
+sign-in scheme `earth.exponential.app:` is shared with the other apps on purpose (one public OAuth client).
 
 ## Build and run
 
@@ -25,14 +32,17 @@ cd apps/gnome
 meson setup build
 meson compile -C build
 meson test -C build --no-suite exponentialcms-client     # unit + integration (mock server) + data checks
-meson devenv -C build ./src/exponential-app
+meson devenv -C build ./src/exponential-app-gnome
 ```
 
 Without the dependencies on the host: `podman run --rm -v $PWD/../..:/src:Z -w /src/apps/gnome <image> build-aux/container-build.sh`
 with the Fedora packages listed in `.github/workflows/linux-gnome.yml`.
 
-Flatpak (GNOME 51 runtime): `flatpak-builder --user --install build-flatpak packaging/flatpak/earth.exponential.App.json`.
+Flatpak (GNOME 51 runtime): `flatpak-builder --user --install build-flatpak packaging/flatpak/earth.exponential.AppGnome.json`.
 Snap: from the repository root, `cp apps/gnome/packaging/snap/snapcraft.yaml . && snapcraft pack`.
+
+Screenshots for the stores: `build-aux/screenshots.sh <dir>` in the build container (headless X, the mock server,
+a keyring with a test token).
 
 ## White-label
 
@@ -65,7 +75,7 @@ the handler of that scheme and the running instance receives it (`GApplication` 
 loopback redirect (`sites.list[].oauth.redirectUri: "http://127.0.0.1:47913/oauth/callback"`) that the app answers
 itself. Tokens and API keys are stored only in the Secret Service (libsecret; in Flatpak through the secret portal).
 
-**Offline.** Every answer of the core API is kept in SQLite (`~/.cache/earth.exponential.App/cache.sqlite`) with its
+**Offline.** Every answer of the core API is kept in SQLite (`~/.cache/earth.exponential.AppGnome/cache.sqlite`) with its
 ETag; screens show the stored answer at once and refresh it (stale-while-revalidate, "Updated … ago" after five
 minutes, an offline banner). LRU eviction above the limit (default 200 MB), pinned content is never evicted, signing
 out deletes the site's private entries, offline search runs over cached names and text. Images have their own disk
@@ -86,13 +96,13 @@ facets, server bookmark sync. Deep links to these routes say that the screen is 
 
 ## Deviations from the spec
 
-None for the Linux column of the parity matrix. Notes where the spec and the kernel differ (the app follows the
-kernel's documentation, `doc/eng-us/headless/datatypes.md`):
+None for the Linux column of the parity matrix. Notes:
 
-- `ezselection` is written as the option **names**, `|`-separated (the spec table says ids, `-`-separated).
-- `eztime` is written as `HH:MM` (the spec table says seconds since midnight).
 - E3 Preview renders the form locally; the core contract cannot read a draft (G1), so there is no server
   rendering of the draft to show.
+- When the class contract is closed to anonymous readers (G14: `/classes` answers 403), fields are rendered in the
+  JSON order of the answer by the shape of their values; `/operations` answering a plain 404 means no feature
+  sets (G15).
 - The mode switcher is the sidebar's three sections (Read, Edit, Administer) — the GNOME pattern — rather than a
   segmented control; only modes the user has appear.
 

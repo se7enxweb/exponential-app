@@ -1,4 +1,4 @@
-project('exponential-app', ['vala', 'c'],
+project('exponential-app-gnome', ['vala', 'c'],
   version: '0.1.0',
   license: 'GPL-2.0-or-later',
   meson_version: '>= 1.1.0',
@@ -43,11 +43,11 @@ datadir = prefix / get_option('datadir')
 conf = configuration_data()
 conf.set_quoted('APP_ID', app_id)
 conf.set_quoted('VERSION', meson.project_version())
-conf.set_quoted('GETTEXT_PACKAGE', 'exponential-app')
+conf.set_quoted('GETTEXT_PACKAGE', 'exponential-app-gnome')
 conf.set_quoted('LOCALEDIR', localedir)
 conf.set_quoted('RESOURCE_PATH', '/' + app_id.replace('.', '/'))
 config_h = configure_file(output: 'config.h', configuration: conf)
-add_project_arguments('-include', 'config.h', '-DGETTEXT_PACKAGE="exponential-app"', language: 'c')
+add_project_arguments('-include', 'config.h', '-DGETTEXT_PACKAGE="exponential-app-gnome"', language: 'c')
 add_project_arguments('-I' + meson.project_build_root(), language: 'c')
 add_project_arguments('--vapidir', meson.project_source_root() / 'src', language: 'vala')
 

@@ -29,7 +29,7 @@ Exp.Cache memory_cache () {
 void main (string[] args) {
     Test.init (ref args);
     try {
-        server = new Subprocess (SubprocessFlags.STDOUT_PIPE, "python3", Environment.get_variable ("MOCK_SERVER") ?? "tests/mock_server.py", "0");
+        server = new Subprocess (SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE, "python3", Environment.get_variable ("MOCK_SERVER") ?? "tests/mock_server.py", "0");
         var port = new DataInputStream (server.get_stdout_pipe ()).read_line (null);
         base_url = "http://127.0.0.1:" + port.strip ();
     } catch (Error e) {
@@ -49,6 +49,7 @@ void main (string[] args) {
     Test.add_func ("/client/models", () => { loop = new MainLoop (); models.begin ((o, r) => { try { models.end (r); finish (r, null); } catch (Error e) { finish (r, e); } }); loop.run (); });
     var rc = Test.run ();
     server.force_exit ();
+    try { server.wait (null); } catch (Error e) { }
     Process.exit (rc);
 }
 

@@ -2,7 +2,7 @@
 Name=@APP_NAME@
 GenericName=Content Manager
 Comment=Read, edit and run the content of Exponential sites
-Exec=exponential-app %U
+Exec=exponential-app-gnome %U
 Icon=@APP_ID@
 Terminal=false
 Type=Application

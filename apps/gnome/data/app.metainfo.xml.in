@@ -33,9 +33,9 @@
   <url type="help">https://exponential.earth/support</url>
   <url type="contribute">https://github.com/se7enxweb/exponential-app</url>
   <url type="translate">https://github.com/se7enxweb/exponential-app/tree/main/apps/gnome/po</url>
-  <translation type="gettext">exponential-app</translation>
+  <translation type="gettext">exponential-app-gnome</translation>
   <provides>
-    <binary>exponential-app</binary>
+    <binary>exponential-app-gnome</binary>
   </provides>
   <categories>
     <category>Network</category>
@@ -49,8 +49,8 @@
     <keyword>publish</keyword>
   </keywords>
   <branding>
-    <color type="primary" scheme_preference="light">#a8c5ff</color>
-    <color type="primary" scheme_preference="dark">#1f5fd6</color>
+    <color type="primary" scheme_preference="light">#fbd3c2</color>
+    <color type="primary" scheme_preference="dark">#8f2f0b</color>
   </branding>
   <requires>
     <display_length compare="ge">360</display_length>

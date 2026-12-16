@@ -38,10 +38,11 @@ app_sources = files(
   'ui/editor.vala',
   'ui/admin.vala',
   'ui/dialogs.vala',
+  'ui/about.vala',
   'config.vapi',
 )
 
-executable('exponential-app', app_sources + resources,
+executable('exponential-app-gnome', app_sources + resources,
   dependencies: [core_dep, gtk_dep, adw_dep, soup_dep, secret_dep, expclient_dep],
   vala_args: ['--target-glib=2.78', '--gresourcesdir=' + meson.project_build_root() / 'data'],
   c_args: ['-w'],

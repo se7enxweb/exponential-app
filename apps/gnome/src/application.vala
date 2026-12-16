@@ -70,7 +70,7 @@ namespace Exp {
         /** The accent colors from brand.primary, shifted until they reach 4.5:1 (spec 11). */
         void apply_brand () {
             Rgb primary;
-            if (!Rgb.parse (config.primary, out primary)) Rgb.parse ("#1F5FD6", out primary);
+            if (!Rgb.parse (config.primary, out primary)) Rgb.parse ("#F15A28", out primary);
             Rgb white, light_bg, dark_bg, fg_light, fg_dark, bg_white;
             Rgb.parse ("#FFFFFF", out white);
             Rgb.parse ("#FFFFFF", out light_bg);
@@ -121,29 +121,10 @@ namespace Exp {
             }
         }
 
+        /** S2 About: a page of the window (route /about). */
         void show_about () {
-            var about = new Adw.AboutDialog ();
-            about.application_name = config.name;
-            about.application_icon = APP_ID;
-            about.version = VERSION;
-            about.developer_name = _("The Exponential Project");
-            about.license_type = Gtk.License.GPL_2_0;
-            about.website = config.source_url;
-            about.support_url = config.support_url;
-            about.issue_url = config.source_url + "/issues";
-            about.comments = _("Read, edit and run the content of any Exponential site. No tracking, no analytics.");
-            about.copyright = "© 1998–2026 Exponential Foundation and 7x";
-            about.translator_credits = _("translator-credits");
-            about.add_link (_("Privacy"), config.privacy_url);
-            about.add_legal_section ("GTK", "© The GTK Team", Gtk.License.LGPL_2_1, null);
-            about.add_legal_section ("libadwaita", "© The GNOME Project", Gtk.License.LGPL_2_1, null);
-            about.add_legal_section ("libsoup", "© The GNOME Project", Gtk.License.LGPL_2_1, null);
-            about.add_legal_section ("json-glib", "© Emmanuele Bassi", Gtk.License.LGPL_2_1, null);
-            about.add_legal_section ("libsecret", "© The GNOME Project", Gtk.License.LGPL_2_1, null);
-            about.add_legal_section ("SQLite", null, Gtk.License.CUSTOM, "Public domain");
-            about.add_legal_section ("exponentialcms-client-vala", "© Exponential Foundation and 7x", Gtk.License.CUSTOM,
-                "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later");
-            about.present (window);
+            activate ();
+            window.navigate (Route.parse ("/about"));
         }
     }
 }

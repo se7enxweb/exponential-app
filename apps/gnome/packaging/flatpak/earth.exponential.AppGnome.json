@@ -1,9 +1,9 @@
 {
-  "id": "earth.exponential.App",
+  "id": "earth.exponential.AppGnome",
   "runtime": "org.gnome.Platform",
   "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
-  "command": "exponential-app",
+  "command": "exponential-app-gnome",
   "finish-args": [
     "--share=network",
     "--share=ipc",
@@ -20,7 +20,7 @@
   ],
   "modules": [
     {
-      "name": "exponential-app",
+      "name": "exponential-app-gnome",
       "buildsystem": "meson",
       "subdir": "apps/gnome",
       "config-opts": [

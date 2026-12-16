@@ -45,8 +45,8 @@ jobs:
       - name: Translations are complete
         working-directory: apps/gnome
         run: |
-          meson compile -C build exponential-app-pot
-          msgmerge --quiet --update po/de.po po/exponential-app.pot
+          meson compile -C build exponential-app-gnome-pot
+          msgmerge --quiet --update po/de.po po/exponential-app-gnome.pot
           msgfmt --check --statistics -o /dev/null po/de.po 2>&1 | tee stats.txt
           if grep -Eq 'untranslated|fuzzy' stats.txt; then echo "::error::po/de.po is incomplete"; exit 1; fi
       - name: Test logs
@@ -67,7 +67,7 @@ jobs:
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: exponential-gnome.flatpak
-          manifest-path: apps/gnome/packaging/flatpak/earth.exponential.App.json
+          manifest-path: apps/gnome/packaging/flatpak/earth.exponential.AppGnome.json
           cache-key: flatpak-gnome-${{ github.sha }}
 
   snap:

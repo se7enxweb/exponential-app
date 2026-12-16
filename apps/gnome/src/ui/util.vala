@@ -13,9 +13,11 @@ namespace Exp {
         public bool data_saver = false;
         public int64 limit_bytes = 150 * 1024 * 1024;
 
+        /** A picture waiting for its image; a real weak reference, the picture may be gone when the image arrives. */
         class SourceFuncWrapper {
-            public weak Gtk.Picture picture;
-            public SourceFuncWrapper (Gtk.Picture p) { picture = p; }
+            WeakRef picture;
+            public SourceFuncWrapper (Gtk.Picture? p) { picture = WeakRef (p); }
+            public Gtk.Picture? get () { return (Gtk.Picture?) picture.get (); }
         }
 
         public static Images get_default () {
@@ -34,11 +36,11 @@ namespace Exp {
             return Path.build_filename (dir, Checksum.compute_for_string (ChecksumType.SHA256, url));
         }
 
-        /** Shows the image of the address in the picture when it arrives (memory, disk, network). */
-        public void load (string? url, Gtk.Picture picture) {
+        /** Shows the image of the address in the picture when it arrives (memory, disk, network); null only stores it. */
+        public void load (string? url, Gtk.Picture? picture) {
             if (url == null || url == "" || !(url.has_prefix ("https://") || url.has_prefix ("http://"))) return;
             var t = memory.lookup (url);
-            if (t != null) { picture.paintable = t; return; }
+            if (t != null) { if (picture != null) picture.paintable = t; return; }
             var list = waiting.lookup (url);
             if (list != null) { list.add (new SourceFuncWrapper (picture)); return; }
             list = new GenericArray<SourceFuncWrapper> ();
@@ -81,7 +83,10 @@ namespace Exp {
             memory.insert (url, texture);
             order.push_tail (url);
             while (order.length > 120) memory.remove (order.pop_head ());
-            if (list != null) foreach (var w in list.data) if (w.picture != null) w.picture.paintable = texture;
+            if (list != null) foreach (var w in list.data) {
+                var pic = w.get ();
+                if (pic != null) pic.paintable = texture;
+            }
         }
 
         /** Keeps the image cache within its limit, oldest first. */
@@ -239,6 +244,51 @@ namespace Exp {
             if (n.get_value_type () == typeof (string)) return int64.parse (n.get_string ());
             if (n.get_value_type () == typeof (double)) return (int64) n.get_double ();
             return fallback;
+        }
+    }
+}
+
+namespace Exp {
+    /**
+     * A picture with a fixed natural size: a card or tile asks for this width whatever the size of the image, so a
+     * flow box can put several of them in a row; the image is cropped to fill it. (Gtk.Picture is sealed: this is
+     * a widget around one.)
+     */
+    public class CardPicture : Gtk.Widget {
+        public Gtk.Picture picture { get; private set; }
+        public int natural_width { get; set; default = 280; }
+        public int natural_height { get; set; default = 150; }
+
+        construct {
+            picture = new Gtk.Picture ();
+            picture.content_fit = Gtk.ContentFit.COVER;
+            picture.can_shrink = true;
+            picture.set_parent (this);
+            overflow = Gtk.Overflow.HIDDEN;
+        }
+
+        public override void dispose () {
+            if (picture != null) picture.unparent ();
+            base.dispose ();
+        }
+
+        public override Gtk.SizeRequestMode get_request_mode () {
+            return Gtk.SizeRequestMode.CONSTANT_SIZE;
+        }
+
+        public override void measure (Gtk.Orientation orientation, int for_size, out int minimum, out int natural,
+                                      out int minimum_baseline, out int natural_baseline) {
+            minimum_baseline = natural_baseline = -1;
+            if (orientation == Gtk.Orientation.HORIZONTAL) {
+                minimum = 0;
+                natural = natural_width;
+            } else {
+                minimum = natural = natural_height;
+            }
+        }
+
+        public override void size_allocate (int width, int height, int baseline) {
+            picture.allocate (width, height, baseline, null);
         }
     }
 }

@@ -3,6 +3,8 @@
   <gresource prefix="@RESOURCE_PATH@">
     <file>app.config.json</file>
     <file>style.css</file>
+    <file>LICENSE.txt</file>
+    <file>build_info.json</file>
     <file alias="graphql/session.graphql">session.graphql</file>
     <file alias="graphql/content.graphql">content.graphql</file>
     <file alias="graphql/locations.graphql">locations.graphql</file>

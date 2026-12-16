@@ -91,15 +91,13 @@ namespace Exp {
             box.margin_top = 24; box.margin_bottom = 24; box.margin_start = 18; box.margin_end = 18;
             var hero = Ui.first_image (root);
             if (hero != null && !win.workspace.store.data_saver) {
-                var pic = new Gtk.Picture ();
-                pic.content_fit = Gtk.ContentFit.COVER;
-                pic.can_shrink = true;
-                pic.height_request = 240;
+                var pic = new CardPicture ();
+                pic.natural_width = 900;
+                pic.natural_height = 260;
                 pic.add_css_class ("exp-hero");
-                pic.overflow = Gtk.Overflow.HIDDEN;
                 var alt = Ui.str (hero, "alt");
-                if (alt != "") pic.alternative_text = alt; else pic.accessible_role = Gtk.AccessibleRole.PRESENTATION;
-                Images.get_default ().load (Ui.image_url (hero, win.config.image_alias), pic);
+                if (alt != "") pic.picture.alternative_text = alt; else pic.picture.accessible_role = Gtk.AccessibleRole.PRESENTATION;
+                Images.get_default ().load (Ui.image_url (hero, win.config.image_alias), pic.picture);
                 box.append (pic);
             }
             var title = Ui.label (Ui.str (root, "name", win.workspace.site.name), { "title-1" });
@@ -110,6 +108,7 @@ namespace Exp {
             flow.homogeneous = true;
             flow.min_children_per_line = 1;
             flow.max_children_per_line = 4;
+            flow.valign = Gtk.Align.START;
             flow.row_spacing = flow.column_spacing = 12;
             box.append (flow);
             set_body (scroll (box));
@@ -152,12 +151,9 @@ namespace Exp {
             var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
             var img = Ui.first_image (o);
             if (img != null && !win.workspace.store.data_saver) {
-                var pic = new Gtk.Picture ();
-                pic.content_fit = Gtk.ContentFit.COVER;
-                pic.can_shrink = true;
-                pic.height_request = 140;
-                pic.accessible_role = Gtk.AccessibleRole.PRESENTATION;
-                Images.get_default ().load (Ui.image_url (img, win.config.thumbnail_alias == "small" ? "medium" : win.config.thumbnail_alias), pic);
+                var pic = new CardPicture ();
+                pic.picture.accessible_role = Gtk.AccessibleRole.PRESENTATION;
+                Images.get_default ().load (Ui.image_url (img, win.config.thumbnail_alias == "small" ? "medium" : win.config.thumbnail_alias), pic.picture);
                 box.append (pic);
             }
             var inner = new Gtk.Box (Gtk.Orientation.VERTICAL, 2);
@@ -539,7 +535,7 @@ namespace Exp {
                 yield client.fetch (request_path (), null);
                 cache.pin (key, true);
                 var img = Ui.first_image (current);
-                if (img != null) Images.get_default ().load (Ui.image_url (img, win.config.image_alias), new Gtk.Picture ());
+                if (img != null) Images.get_default ().load (Ui.image_url (img, win.config.image_alias), null);
                 if (win.workspace.is_container (Ui.str (current, "classIdentifier"))) {
                     int64 loc = location_id;
                     if (current.has_member ("location") && current.get_member ("location").get_node_type () == Json.NodeType.OBJECT) loc = Ui.num (current.get_object_member ("location"), "id");
@@ -781,7 +777,8 @@ namespace Exp {
                 lb.selection_mode = Gtk.SelectionMode.NONE;
                 int n = 0;
                 try {
-                    foreach (var e in win.workspace.cache.pinned (site.id).data) {
+                    var pinned = win.workspace.cache.pinned (site.id);
+                    foreach (var e in pinned.data) {
                         if (e.name == null) continue;
                         var row = new Adw.ActionRow ();
                         row.title = Markup.escape_text (e.name);
@@ -829,7 +826,8 @@ namespace Exp {
             var client = win.workspace.client;
             int n = 0;
             try {
-                foreach (var e in win.workspace.cache.pinned (client.site.id).data) {
+                var pinned = win.workspace.cache.pinned (client.site.id);
+                foreach (var e in pinned.data) {
                     // key: "<site> GET <path> <user>"
                     var parts = e.key.split (" ");
                     if (parts.length < 4) continue;

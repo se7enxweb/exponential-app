@@ -1,3 +1,3 @@
-option('app_id', type: 'string', value: 'earth.exponential.App', description: 'Application id (white-label builds change it)')
+option('app_id', type: 'string', value: 'earth.exponential.AppGnome', description: 'Application id (white-label builds change it)')
 option('app_config', type: 'string', value: '', description: 'White-label configuration (JSON); default: config/app.config.json of the repository')
 option('tests', type: 'boolean', value: true, description: 'Build the tests')

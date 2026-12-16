@@ -90,7 +90,7 @@ namespace Exp {
                     var ok = Ui.str (h, "status") == "ok";
                     int failed = 0;
                     if (h.has_member ("checks")) foreach (var e in h.get_array_member ("checks").get_elements ()) if (!e.get_object ().get_boolean_member_with_default ("ok", true)) failed++;
-                    list.add (tile (ok ? "emblem-ok-symbolic" : "dialog-warning-symbolic", _("System Health"),
+                    list.add (tile (ok ? "object-select-symbolic" : "dialog-warning-symbolic", _("System Health"),
                         ok ? _("Healthy") : _("Needs Attention"),
                         failed > 0 ? ngettext ("%d check failed", "%d checks failed", failed).printf (failed) : _("All checks passed"),
                         Destination.SYSTEM, ok ? "success" : "warning"));
@@ -459,7 +459,7 @@ namespace Exp {
                         r.title = Ui.str (o, "name");
                         var msg = Ui.str (o, "message");
                         r.subtitle = Markup.escape_text (ok ? (msg != "" ? msg : _("OK")) : (msg != "" ? msg : _("Failed")));
-                        var icon = new Gtk.Image.from_icon_name (ok ? "emblem-ok-symbolic" : "dialog-warning-symbolic");
+                        var icon = new Gtk.Image.from_icon_name (ok ? "object-select-symbolic" : "dialog-warning-symbolic");
                         icon.add_css_class (ok ? "success" : "warning");
                         icon.update_property (Gtk.AccessibleProperty.LABEL, ok ? _("OK") : _("Failed"), -1);
                         r.add_prefix (icon);

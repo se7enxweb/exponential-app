@@ -113,7 +113,8 @@ namespace Exp {
         public async int flush_pending () {
             int n = 0;
             if (workspace.client == null || !workspace.signed_in ()) return 0;
-            foreach (var d in workspace.store.drafts_of (workspace.site.id).data) {
+            var pending = workspace.store.drafts_of (workspace.site.id);
+            foreach (var d in pending.data) {
                 if (!d.pending_save || d.form == null) continue;
                 var fields = new GenericArray<FieldInput> ();
                 foreach (var k in d.form.get_members ()) {
@@ -373,7 +374,8 @@ namespace Exp {
         public EditPage.existing (Window win, int64 content_id, string? language) {
             base (win, _("Edit"), "edit-%lld".printf (content_id));
             DraftRef? known = null;
-            foreach (var d in win.workspace.store.drafts_of (win.workspace.site.id).data)
+            var known_drafts = win.workspace.store.drafts_of (win.workspace.site.id);
+            foreach (var d in known_drafts.data)
                 if (d.content_id == content_id && (language == null || d.language == language)) { known = d; break; }
             if (known == null) {
                 known = new DraftRef ();

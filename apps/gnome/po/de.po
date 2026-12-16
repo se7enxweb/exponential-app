@@ -19,22 +19,6 @@ msgid_plural "%d waiting drafts were saved."
 msgstr[0] "%d wartender Entwurf wurde gespeichert."
 msgstr[1] "%d wartende Entwürfe wurden gespeichert."
 
-#: src/application.vala:129
-msgid "The Exponential Project"
-msgstr "Das Exponential-Projekt"
-
-#: src/application.vala:134
-msgid "Read, edit and run the content of any Exponential site. No tracking, no analytics."
-msgstr "Inhalte jeder Exponential-Site lesen, bearbeiten und verwalten. Kein Tracking, keine Analyse."
-
-#: src/application.vala:136
-msgid "translator-credits"
-msgstr "Das Exponential-Projekt"
-
-#: src/application.vala:137
-msgid "Privacy"
-msgstr "Datenschutz"
-
 #: src/auth.vala:63
 msgid "You are signed in. You can close this window and return to the app."
 msgstr "Sie sind angemeldet. Sie können dieses Fenster schließen und zur App zurückkehren."
@@ -133,7 +117,7 @@ msgstr "Geben Sie eine Zahl ein."
 msgid "Enter a valid e-mail address."
 msgstr "Geben Sie eine gültige E-Mail-Adresse ein."
 
-#: src/http.vala:416
+#: src/http.vala:422
 msgid "This is not a web address."
 msgstr "Das ist keine Webadresse."
 
@@ -145,21 +129,181 @@ msgstr "Exponential-Anmeldung für %s"
 msgid "You were signed out of %s."
 msgstr "Sie wurden von %s abgemeldet."
 
-#: src/workspace.vala:276
+#: src/workspace.vala:280
 msgid "The browser could not be opened: %s"
 msgstr "Der Browser konnte nicht geöffnet werden: %s"
 
-#: src/workspace.vala:285
+#: src/workspace.vala:289
 msgid "Signed in as %s."
 msgstr "Angemeldet als %s."
 
-#: src/workspace.vala:285
+#: src/workspace.vala:289
 msgid "Signed in."
 msgstr "Angemeldet."
 
-#: src/workspace.vala:307
+#: src/workspace.vala:311
 msgid "The site did not accept the key."
 msgstr "Die Site hat den Schlüssel nicht angenommen."
+
+#: src/ui/about.vala:50
+msgid "Development build"
+msgstr "Entwicklungsversion"
+
+#: src/ui/about.vala:63 src/ui/dialogs.vala:304
+msgid "About %s"
+msgstr "Über %s"
+
+#: src/ui/about.vala:79
+msgid "Built on the Exponential App"
+msgstr "Gebaut auf der Exponential App"
+
+#: src/ui/about.vala:88 src/ui/about.vala:98
+msgid "Version"
+msgstr "Version"
+
+#: src/ui/about.vala:91 src/ui/about.vala:92
+msgid "Copy Version"
+msgstr "Version kopieren"
+
+#: src/ui/about.vala:95
+msgid "Version copied."
+msgstr "Version kopiert."
+
+#: src/ui/about.vala:99
+msgid "Branch Version"
+msgstr "Zweigversion"
+
+#: src/ui/about.vala:100
+msgid "Release"
+msgstr "Veröffentlichung"
+
+#: src/ui/about.vala:101
+msgid "Release Date"
+msgstr "Veröffentlichungsdatum"
+
+#: src/ui/about.vala:101
+msgid "Build Date"
+msgstr "Erstellungsdatum"
+
+#: src/ui/about.vala:107
+msgid "Copyright and License"
+msgstr "Copyright und Lizenz"
+
+#: src/ui/about.vala:108
+msgid "Copyright"
+msgstr "Copyright"
+
+#: src/ui/about.vala:108
+msgid "Copyright (C) %d - %d %s and contributors"
+msgstr "Copyright (C) %d - %d %s und Mitwirkende"
+
+#: src/ui/about.vala:110 src/ui/about.vala:198
+msgid "License"
+msgstr "Lizenz"
+
+#: src/ui/about.vala:111
+msgid "GNU General Public License v2.0 or later (GPL-2.0-or-later)"
+msgstr "GNU General Public License v2.0 oder neuer (GPL-2.0-or-later)"
+
+#: src/ui/about.vala:120
+msgid "Credits"
+msgstr "Mitwirkende"
+
+#: src/ui/about.vala:121
+msgid "Development and maintenance"
+msgstr "Entwicklung und Pflege"
+
+#: src/ui/about.vala:122
+msgid "Contributors"
+msgstr "Beitragende"
+
+#: src/ui/about.vala:123
+msgid "The Exponential Community"
+msgstr "Die Exponential-Gemeinschaft"
+
+#: src/ui/about.vala:123
+msgid "Everyone who builds, tests and translates Exponential"
+msgstr "Alle, die Exponential bauen, testen und übersetzen"
+
+#: src/ui/about.vala:125
+msgid "Open-Source Components"
+msgstr "Open-Source-Komponenten"
+
+#: src/ui/about.vala:138
+msgid "Support"
+msgstr "Hilfe"
+
+#: src/ui/about.vala:139
+msgid "Forum"
+msgstr "Forum"
+
+#: src/ui/about.vala:140
+msgid "eZpedia"
+msgstr "eZpedia"
+
+#: src/ui/about.vala:141
+msgid "Report an Issue"
+msgstr "Ein Problem melden"
+
+#: src/ui/about.vala:142
+msgid "Commercial Support by 7x"
+msgstr "Kommerzielle Unterstützung durch 7x"
+
+#: src/ui/about.vala:147
+msgid "Extending"
+msgstr "Erweitern"
+
+#: src/ui/about.vala:148
+msgid "White-Label Configuration"
+msgstr "White-Label-Konfiguration"
+
+#: src/ui/about.vala:149
+msgid "A Field Editor for a Datatype"
+msgstr "Ein Feldeditor für einen Datentyp"
+
+#: src/ui/about.vala:149
+msgid "src/ui/editors.vala (Editors.create), spec section 9"
+msgstr "src/ui/editors.vala (Editors.create), Spezifikation Abschnitt 9"
+
+#: src/ui/about.vala:150
+msgid "Client Libraries"
+msgstr "Client-Bibliotheken"
+
+#: src/ui/about.vala:153
+msgid "Build Your Own"
+msgstr "Eigene App bauen"
+
+#: src/ui/about.vala:154
+msgid "Clone the repository, edit config/app.config.json, run python3 apps/flutter/tool/rebrand.py, then build with the commands of apps/gnome/README.md (meson setup build -Dapp_config=…). Store steps: store/OWNER-CHECKLIST.md."
+msgstr "Klonen Sie das Repository, bearbeiten Sie config/app.config.json, führen Sie python3 apps/flutter/tool/rebrand.py aus und bauen Sie mit den Befehlen aus apps/gnome/README.md (meson setup build -Dapp_config=…). Schritte für die Stores: store/OWNER-CHECKLIST.md."
+
+#: src/ui/about.vala:155
+msgid "Source Code"
+msgstr "Quellcode"
+
+#: src/ui/about.vala:160
+msgid "Links"
+msgstr "Links"
+
+#: src/ui/about.vala:161
+msgid "Website"
+msgstr "Website"
+
+#: src/ui/about.vala:162
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: src/ui/about.vala:163
+msgid "Privacy"
+msgstr "Datenschutz"
+
+#: src/ui/about.vala:189
+msgid "Link, opens %s in the browser"
+msgstr "Link, öffnet %s im Browser"
+
+#: src/ui/about.vala:205
+msgid "License text"
+msgstr "Lizenztext"
 
 #: src/ui/admin.vala:10
 msgid "Not Switched On"
@@ -169,7 +313,7 @@ msgstr "Nicht eingeschaltet"
 msgid "%s needs the feature set “%s” of the site’s API. An administrator switches it on with:\n\n[ApiOperationSettings]\nEnabledSetList[]=%s"
 msgstr "%s braucht den Funktionssatz „%s“ der API der Site. Eine Administratorin oder ein Administrator schaltet ihn so ein:\n\n[ApiOperationSettings]\nEnabledSetList[]=%s"
 
-#: src/ui/admin.vala:33 src/ui/dialogs.vala:388 src/ui/reader.vala:64
+#: src/ui/admin.vala:33 src/ui/dialogs.vala:397 src/ui/reader.vala:64
 msgid "Refresh"
 msgstr "Aktualisieren"
 
@@ -279,11 +423,11 @@ msgstr "Die Cache-Ansicht"
 msgid "API Response Cache"
 msgstr "Antwort-Cache der API"
 
-#: src/ui/admin.vala:310 src/ui/render.vala:232
+#: src/ui/admin.vala:310 src/ui/render.vala:234
 msgid "Yes"
 msgstr "Ja"
 
-#: src/ui/admin.vala:310 src/ui/render.vala:232
+#: src/ui/admin.vala:310 src/ui/render.vala:234
 msgid "No"
 msgstr "Nein"
 
@@ -339,8 +483,8 @@ msgstr "Der rollenabhängige HTTP-Cache und der Antwort-Cache der API werden gel
 msgid "Exactly the cached entries of these tags are purged: %s."
 msgstr "Genau die zwischengespeicherten Einträge dieser Tags werden geleert: %s."
 
-#: src/ui/admin.vala:365 src/ui/dialogs.vala:27 src/ui/dialogs.vala:360
-#: src/ui/editor.vala:213 src/ui/editor.vala:674 src/ui/richtexteditor.vala:117
+#: src/ui/admin.vala:365 src/ui/dialogs.vala:27 src/ui/dialogs.vala:369
+#: src/ui/editor.vala:214 src/ui/editor.vala:676 src/ui/richtexteditor.vala:117
 #: src/ui/window.vala:440
 msgid "_Cancel"
 msgstr "_Abbrechen"
@@ -429,7 +573,7 @@ msgstr "Braucht Aufmerksamkeit"
 msgid "OK"
 msgstr "OK"
 
-#: src/ui/admin.vala:461 src/ui/admin.vala:464 src/ui/editor.vala:891
+#: src/ui/admin.vala:461 src/ui/admin.vala:464 src/ui/editor.vala:893
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -453,7 +597,7 @@ msgstr "_Hinzufügen"
 msgid "The address of an Exponential site (6.0.15 or later) with its content API switched on."
 msgstr "Die Adresse einer Exponential-Site (6.0.15 oder neuer) mit eingeschalteter Content-API."
 
-#: src/ui/dialogs.vala:50 src/ui/editor.vala:819 src/ui/reader.vala:207
+#: src/ui/dialogs.vala:50 src/ui/editor.vala:821 src/ui/reader.vala:203
 msgid "Name"
 msgstr "Name"
 
@@ -477,7 +621,7 @@ msgstr "Wird geprüft …"
 msgid "Exponential %s, API version %s. Check the name and add the site."
 msgstr "Exponential %s, API-Version %s. Prüfen Sie den Namen und fügen Sie die Site hinzu."
 
-#: src/ui/dialogs.vala:145 src/ui/dialogs.vala:387
+#: src/ui/dialogs.vala:145 src/ui/dialogs.vala:396
 msgid "General"
 msgstr "Allgemein"
 
@@ -517,7 +661,7 @@ msgstr "Textgröße"
 msgid "Percent of the system text size"
 msgstr "Prozent der Textgröße des Systems"
 
-#: src/ui/dialogs.vala:182 src/ui/editor.vala:272 src/ui/editor.vala:274
+#: src/ui/dialogs.vala:182 src/ui/editor.vala:273 src/ui/editor.vala:275
 msgid "Language"
 msgstr "Sprache"
 
@@ -609,353 +753,353 @@ msgstr "Rücksprungadresse der Anmeldung"
 msgid "The site administrator registers this address for the app’s OAuth client."
 msgstr "Die Administration der Site registriert diese Adresse für den OAuth-Client der App."
 
-#: src/ui/dialogs.vala:309
+#: src/ui/dialogs.vala:318
 msgid "%s (saved for offline: %s; images: %s) of %s"
 msgstr "%s (für offline gespeichert: %s; Bilder: %s) von %s"
 
-#: src/ui/dialogs.vala:323 src/ui/dialogs.vala:324
+#: src/ui/dialogs.vala:332 src/ui/dialogs.vala:333
 msgid "Open now"
 msgstr "Jetzt geöffnet"
 
-#: src/ui/dialogs.vala:332 src/ui/editors.vala:477
+#: src/ui/dialogs.vala:341 src/ui/editors.vala:477
 msgid "Move Up"
 msgstr "Nach oben"
 
-#: src/ui/dialogs.vala:344
+#: src/ui/dialogs.vala:353
 msgid "Remove Site"
 msgstr "Site entfernen"
 
-#: src/ui/dialogs.vala:345
+#: src/ui/dialogs.vala:354
 msgid "Remove site %s"
 msgstr "Site %s entfernen"
 
-#: src/ui/dialogs.vala:358
+#: src/ui/dialogs.vala:367
 msgid "Remove %s?"
 msgstr "%s entfernen?"
 
-#: src/ui/dialogs.vala:359
+#: src/ui/dialogs.vala:368
 msgid "Its sign-in, bookmarks, drafts and offline content are removed from this device."
 msgstr "Anmeldung, Lesezeichen, Entwürfe und Offline-Inhalte werden von diesem Gerät entfernt."
 
-#: src/ui/dialogs.vala:361
+#: src/ui/dialogs.vala:370
 msgid "_Remove"
 msgstr "_Entfernen"
 
-#: src/ui/dialogs.vala:382 src/ui/dialogs.vala:389
+#: src/ui/dialogs.vala:391 src/ui/dialogs.vala:398
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
-#: src/ui/dialogs.vala:388 src/ui/reader.vala:574 src/ui/window.vala:14
+#: src/ui/dialogs.vala:397 src/ui/reader.vala:570 src/ui/window.vala:14
 msgid "Search"
 msgstr "Suchen"
 
-#: src/ui/dialogs.vala:389
+#: src/ui/dialogs.vala:398
 msgid "Back"
 msgstr "Zurück"
 
-#: src/ui/dialogs.vala:389
+#: src/ui/dialogs.vala:398
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: src/ui/dialogs.vala:390
+#: src/ui/dialogs.vala:399
 msgid "Quit"
 msgstr "Beenden"
 
-#: src/ui/dialogs.vala:392 src/ui/reader.vala:343 src/ui/reader.vala:350
-#: src/ui/reader.vala:419
+#: src/ui/dialogs.vala:401 src/ui/reader.vala:339 src/ui/reader.vala:346
+#: src/ui/reader.vala:415
 msgid "Content"
 msgstr "Inhalt"
 
-#: src/ui/dialogs.vala:392 src/ui/reader.vala:358 src/ui/reader.vala:359
+#: src/ui/dialogs.vala:401 src/ui/reader.vala:354 src/ui/reader.vala:355
 msgid "Bookmark"
 msgstr "Lesezeichen"
 
-#: src/ui/dialogs.vala:393
+#: src/ui/dialogs.vala:402
 msgid "Editing"
 msgstr "Bearbeiten"
 
-#: src/ui/dialogs.vala:394
+#: src/ui/dialogs.vala:403
 msgid "Save Draft"
 msgstr "Entwurf speichern"
 
-#: src/ui/dialogs.vala:394
+#: src/ui/dialogs.vala:403
 msgid "Publish"
 msgstr "Veröffentlichen"
 
-#: src/ui/dialogs.vala:395 src/ui/richtexteditor.vala:34
+#: src/ui/dialogs.vala:404 src/ui/richtexteditor.vala:34
 msgid "Bold"
 msgstr "Fett"
 
-#: src/ui/dialogs.vala:395 src/ui/richtexteditor.vala:35
+#: src/ui/dialogs.vala:404 src/ui/richtexteditor.vala:35
 msgid "Italic"
 msgstr "Kursiv"
 
-#: src/ui/dialogs.vala:395 src/ui/richtexteditor.vala:36
+#: src/ui/dialogs.vala:404 src/ui/richtexteditor.vala:36
 #: src/ui/richtexteditor.vala:110
 msgid "Link"
 msgstr "Link"
 
-#: src/ui/editor.vala:145 src/ui/window.vala:17
+#: src/ui/editor.vala:146 src/ui/window.vala:17
 msgid "Create"
 msgstr "Erstellen"
 
-#: src/ui/editor.vala:153
+#: src/ui/editor.vala:154
 msgid "No Drafts"
 msgstr "Keine Entwürfe"
 
-#: src/ui/editor.vala:154
+#: src/ui/editor.vala:155
 msgid "Drafts you create or edit in the app appear here."
 msgstr "Entwürfe, die Sie in der App erstellen oder bearbeiten, erscheinen hier."
 
-#: src/ui/editor.vala:163
+#: src/ui/editor.vala:164
 msgid "Untitled"
 msgstr "Ohne Titel"
 
-#: src/ui/editor.vala:165
+#: src/ui/editor.vala:166
 msgid "main language"
 msgstr "Hauptsprache"
 
-#: src/ui/editor.vala:170 src/ui/editor.vala:171
+#: src/ui/editor.vala:171 src/ui/editor.vala:172
 msgid "Waiting for a connection to save"
 msgstr "Wartet auf eine Verbindung zum Speichern"
 
-#: src/ui/editor.vala:174
+#: src/ui/editor.vala:175
 msgid "On this device"
 msgstr "Auf diesem Gerät"
 
-#: src/ui/editor.vala:183
+#: src/ui/editor.vala:184
 msgid "Discard Draft"
 msgstr "Entwurf verwerfen"
 
-#: src/ui/editor.vala:184
+#: src/ui/editor.vala:185
 msgid "Discard draft %s"
 msgstr "Entwurf %s verwerfen"
 
-#: src/ui/editor.vala:193
+#: src/ui/editor.vala:194
 msgid "_Send Waiting Saves"
 msgstr "Wartende Speicherungen _senden"
 
-#: src/ui/editor.vala:207
+#: src/ui/editor.vala:208
 msgid "%d draft saved."
 msgid_plural "%d drafts saved."
 msgstr[0] "%d Entwurf gespeichert."
 msgstr[1] "%d Entwürfe gespeichert."
 
-#: src/ui/editor.vala:212 src/ui/editor.vala:673
+#: src/ui/editor.vala:213 src/ui/editor.vala:675
 msgid "Discard Draft?"
 msgstr "Entwurf verwerfen?"
 
-#: src/ui/editor.vala:212 src/ui/editor.vala:673
+#: src/ui/editor.vala:213 src/ui/editor.vala:675
 msgid "The changes of this draft are lost."
 msgstr "Die Änderungen dieses Entwurfs gehen verloren."
 
-#: src/ui/editor.vala:214 src/ui/editor.vala:675
+#: src/ui/editor.vala:215 src/ui/editor.vala:677
 msgid "_Discard"
 msgstr "_Verwerfen"
 
-#: src/ui/editor.vala:252
+#: src/ui/editor.vala:253
 msgid "Where"
 msgstr "Wo"
 
-#: src/ui/editor.vala:254 src/ui/editor.vala:259
+#: src/ui/editor.vala:255 src/ui/editor.vala:260
 msgid "Parent Location"
 msgstr "Übergeordneter Ort"
 
-#: src/ui/editor.vala:255
+#: src/ui/editor.vala:256
 msgid "Choose where the new content goes"
 msgstr "Wählen Sie, wohin der neue Inhalt kommt"
 
-#: src/ui/editor.vala:266 src/ui/editor.vala:305
+#: src/ui/editor.vala:267 src/ui/editor.vala:306
 msgid "What"
 msgstr "Was"
 
-#: src/ui/editor.vala:267
+#: src/ui/editor.vala:268
 msgid "Choose a location first."
 msgstr "Wählen Sie zuerst einen Ort."
 
-#: src/ui/editor.vala:319
+#: src/ui/editor.vala:320
 msgid "You may not create content here."
 msgstr "Sie dürfen hier keine Inhalte erstellen."
 
-#: src/ui/editor.vala:374 src/ui/editor.vala:394 src/ui/window.vala:132
+#: src/ui/editor.vala:375 src/ui/editor.vala:396 src/ui/window.vala:132
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: src/ui/editor.vala:400
+#: src/ui/editor.vala:402
 msgid "_Save Draft"
 msgstr "Entwurf _speichern"
 
-#: src/ui/editor.vala:402
+#: src/ui/editor.vala:404
 msgid "_Publish"
 msgstr "_Veröffentlichen"
 
-#: src/ui/editor.vala:407 src/ui/reader.vala:364
+#: src/ui/editor.vala:409 src/ui/reader.vala:360
 msgid "More"
 msgstr "Mehr"
 
-#: src/ui/editor.vala:409
+#: src/ui/editor.vala:411
 msgid "Pre_view"
 msgstr "_Vorschau"
 
-#: src/ui/editor.vala:410
+#: src/ui/editor.vala:412
 msgid "_Discard Draft"
 msgstr "Entwurf _verwerfen"
 
-#: src/ui/editor.vala:471
+#: src/ui/editor.vala:473
 msgid "The Form Cannot Be Shown"
 msgstr "Das Formular kann nicht angezeigt werden"
 
-#: src/ui/editor.vala:471
+#: src/ui/editor.vala:473
 msgid "The content class “%s” is not in the site’s API."
 msgstr "Die Inhaltsklasse „%s“ ist nicht in der API der Site."
 
-#: src/ui/editor.vala:474
+#: src/ui/editor.vala:476
 msgid "Edit “%s”"
 msgstr "„%s“ bearbeiten"
 
-#: src/ui/editor.vala:474
+#: src/ui/editor.vala:476
 msgid "New %s"
 msgstr "Neu: %s"
 
-#: src/ui/editor.vala:477
+#: src/ui/editor.vala:479
 msgid "Language: %s"
 msgstr "Sprache: %s"
 
-#: src/ui/editor.vala:552
+#: src/ui/editor.vala:554
 msgid "Please check the marked fields."
 msgstr "Bitte prüfen Sie die markierten Felder."
 
-#: src/ui/editor.vala:577
+#: src/ui/editor.vala:579
 msgid "Published."
 msgstr "Veröffentlicht."
 
-#: src/ui/editor.vala:583
+#: src/ui/editor.vala:585
 msgid "Sent for approval."
 msgstr "Zur Freigabe gesendet."
 
-#: src/ui/editor.vala:586
+#: src/ui/editor.vala:588
 msgid "The site cancelled the publication (a workflow stopped it)."
 msgstr "Die Site hat die Veröffentlichung abgebrochen (ein Workflow hat sie angehalten)."
 
-#: src/ui/editor.vala:590
+#: src/ui/editor.vala:592
 msgid "Draft saved."
 msgstr "Entwurf gespeichert."
 
-#: src/ui/editor.vala:614
+#: src/ui/editor.vala:616
 msgid "Offline. The draft is saved on this device and will be sent when you are online."
 msgstr "Offline. Der Entwurf ist auf diesem Gerät gespeichert und wird gesendet, sobald Sie online sind."
 
-#: src/ui/editor.vala:621
+#: src/ui/editor.vala:623
 msgid "Someone Published a Newer Version"
 msgstr "Jemand hat eine neuere Version veröffentlicht"
 
-#: src/ui/editor.vala:622
+#: src/ui/editor.vala:624
 msgid "Reload to see the newer version (your form is kept on this device), or publish yours anyway."
 msgstr "Laden Sie neu, um die neuere Version zu sehen (Ihr Formular bleibt auf diesem Gerät), oder veröffentlichen Sie Ihre trotzdem."
 
-#: src/ui/editor.vala:623
+#: src/ui/editor.vala:625
 msgid "_Reload"
 msgstr "_Neu laden"
 
-#: src/ui/editor.vala:624
+#: src/ui/editor.vala:626
 msgid "Publish _Anyway"
 msgstr "_Trotzdem veröffentlichen"
 
-#: src/ui/editor.vala:638
+#: src/ui/editor.vala:640
 msgid "Preview"
 msgstr "Vorschau"
 
-#: src/ui/editor.vala:649
+#: src/ui/editor.vala:651
 msgid "This preview shows the form as it will be sent. The site renders the published page with its own design."
 msgstr "Diese Vorschau zeigt das Formular so, wie es gesendet wird. Die Site stellt die veröffentlichte Seite in ihrem eigenen Design dar."
 
-#: src/ui/editor.vala:693
+#: src/ui/editor.vala:695
 msgid "Draft discarded."
 msgstr "Entwurf verworfen."
 
-#: src/ui/editor.vala:723 src/ui/editor.vala:724 src/ui/editor.vala:774
+#: src/ui/editor.vala:725 src/ui/editor.vala:726 src/ui/editor.vala:776
 msgid "Add Images"
 msgstr "Bilder hinzufügen"
 
-#: src/ui/editor.vala:727
+#: src/ui/editor.vala:729
 msgid "_Upload"
 msgstr "_Hochladen"
 
-#: src/ui/editor.vala:737 src/ui/editor.vala:741
+#: src/ui/editor.vala:739 src/ui/editor.vala:743
 msgid "Folder"
 msgstr "Ordner"
 
-#: src/ui/editor.vala:758
+#: src/ui/editor.vala:760
 msgid "_Add Images…"
 msgstr "Bilder _hinzufügen …"
 
-#: src/ui/editor.vala:763
+#: src/ui/editor.vala:765
 msgid "Upload Images"
 msgstr "Bilder hochladen"
 
-#: src/ui/editor.vala:763
+#: src/ui/editor.vala:765
 msgid "Choose images from your files. Each one gets a name and a description for people who cannot see it."
 msgstr "Wählen Sie Bilder aus Ihren Dateien. Jedes erhält einen Namen und eine Beschreibung für Menschen, die es nicht sehen können."
 
-#: src/ui/editor.vala:768
+#: src/ui/editor.vala:770
 msgid "Choose a folder"
 msgstr "Ordner wählen"
 
-#: src/ui/editor.vala:776 src/ui/editors.vala:332 src/ui/render.vala:129
+#: src/ui/editor.vala:778 src/ui/editors.vala:332 src/ui/render.vala:131
 msgid "Images"
 msgstr "Bilder"
 
-#: src/ui/editor.vala:815 src/ui/editors.vala:491 src/ui/reader.vala:795
+#: src/ui/editor.vala:817 src/ui/editors.vala:491 src/ui/reader.vala:792
 msgid "Remove"
 msgstr "Entfernen"
 
-#: src/ui/editor.vala:825
+#: src/ui/editor.vala:827
 msgid "Alternative Text (required)"
 msgstr "Alternativtext (erforderlich)"
 
-#: src/ui/editor.vala:825 src/ui/editors.vala:318
+#: src/ui/editor.vala:827 src/ui/editors.vala:318
 msgid "Alternative Text"
 msgstr "Alternativtext"
 
-#: src/ui/editor.vala:828
+#: src/ui/editor.vala:830
 msgid "Decorative"
 msgstr "Dekorativ"
 
-#: src/ui/editor.vala:829
+#: src/ui/editor.vala:831
 msgid "The image adds no information; screen readers skip it"
 msgstr "Das Bild enthält keine Information; Bildschirmleser überspringen es"
 
-#: src/ui/editor.vala:834
+#: src/ui/editor.vala:836
 msgid "Upload progress of %s"
 msgstr "Fortschritt beim Hochladen von %s"
 
-#: src/ui/editor.vala:844
+#: src/ui/editor.vala:846
 msgid "Choose a folder first."
 msgstr "Wählen Sie zuerst einen Ordner."
 
-#: src/ui/editor.vala:850
+#: src/ui/editor.vala:852
 msgid "Describe each image, or mark it as decorative."
 msgstr "Beschreiben Sie jedes Bild oder markieren Sie es als dekorativ."
 
-#: src/ui/editor.vala:862
+#: src/ui/editor.vala:864
 msgid "%d image uploaded."
 msgid_plural "%d images uploaded."
 msgstr[0] "%d Bild hochgeladen."
 msgstr[1] "%d Bilder hochgeladen."
 
-#: src/ui/editor.vala:868
+#: src/ui/editor.vala:870
 msgid "Uploading…"
 msgstr "Wird hochgeladen …"
 
-#: src/ui/editor.vala:880
+#: src/ui/editor.vala:882
 msgid "Sent for approval"
 msgstr "Zur Freigabe gesendet"
 
-#: src/ui/editor.vala:880
+#: src/ui/editor.vala:882
 msgid "Uploaded"
 msgstr "Hochgeladen"
 
-#: src/ui/editor.vala:888
+#: src/ui/editor.vala:890
 msgid "Waiting to retry"
 msgstr "Wartet auf erneuten Versuch"
 
@@ -1091,7 +1235,7 @@ msgstr "Anfrage-ID _kopieren"
 msgid "Request ID copied."
 msgstr "Anfrage-ID kopiert."
 
-#: src/ui/page.vala:101 src/ui/reader.vala:824
+#: src/ui/page.vala:101 src/ui/reader.vala:821
 msgid "Offline"
 msgstr "Offline"
 
@@ -1115,181 +1259,181 @@ msgstr "Willkommen bei %s"
 msgid "Read, edit and run the content of any Exponential site. Add the address of a site to begin."
 msgstr "Inhalte jeder Exponential-Site lesen, bearbeiten und verwalten. Fügen Sie die Adresse einer Site hinzu, um zu beginnen."
 
-#: src/ui/reader.vala:145 src/ui/reader.vala:319 src/ui/reader.vala:487
+#: src/ui/reader.vala:144 src/ui/reader.vala:315 src/ui/reader.vala:483
 msgid "Nothing published here yet."
 msgstr "Hier ist noch nichts veröffentlicht."
 
-#: src/ui/reader.vala:207
+#: src/ui/reader.vala:203
 msgid "Default Order"
 msgstr "Standardreihenfolge"
 
-#: src/ui/reader.vala:207
+#: src/ui/reader.vala:203
 msgid "Newest First"
 msgstr "Neueste zuerst"
 
-#: src/ui/reader.vala:209 src/ui/reader.vala:210
+#: src/ui/reader.vala:205 src/ui/reader.vala:206
 msgid "Sort"
 msgstr "Sortieren"
 
-#: src/ui/reader.vala:219
+#: src/ui/reader.vala:215
 msgid "Breadcrumb"
 msgstr "Pfad"
 
-#: src/ui/reader.vala:287
+#: src/ui/reader.vala:283
 msgid "Current: %s"
 msgstr "Aktuell: %s"
 
-#: src/ui/reader.vala:319
+#: src/ui/reader.vala:315
 msgid "Empty"
 msgstr "Leer"
 
-#: src/ui/reader.vala:438
+#: src/ui/reader.vala:434
 msgid "%u language"
 msgid_plural "%u languages"
 msgstr[0] "%u Sprache"
 msgstr[1] "%u Sprachen"
 
-#: src/ui/reader.vala:467
+#: src/ui/reader.vala:463
 msgid "Contents"
 msgstr "Inhalte"
 
-#: src/ui/reader.vala:493
+#: src/ui/reader.vala:489
 msgid "_Copy Link"
 msgstr "Link _kopieren"
 
-#: src/ui/reader.vala:494
+#: src/ui/reader.vala:490
 msgid "Open in _Browser"
 msgstr "Im _Browser öffnen"
 
-#: src/ui/reader.vala:495
+#: src/ui/reader.vala:491
 msgid "Save for _Offline"
 msgstr "Für _offline speichern"
 
-#: src/ui/reader.vala:504
+#: src/ui/reader.vala:500
 msgid "_Language"
 msgstr "_Sprache"
 
-#: src/ui/reader.vala:508
+#: src/ui/reader.vala:504
 msgid "_Edit"
 msgstr "_Bearbeiten"
 
-#: src/ui/reader.vala:521
+#: src/ui/reader.vala:517
 msgid "Bookmarked."
 msgstr "Lesezeichen gesetzt."
 
-#: src/ui/reader.vala:521
+#: src/ui/reader.vala:517
 msgid "Bookmark removed."
 msgstr "Lesezeichen entfernt."
 
-#: src/ui/reader.vala:527
+#: src/ui/reader.vala:523
 msgid "This content has no public address."
 msgstr "Dieser Inhalt hat keine öffentliche Adresse."
 
-#: src/ui/reader.vala:529
+#: src/ui/reader.vala:525
 msgid "Link copied."
 msgstr "Link kopiert."
 
-#: src/ui/reader.vala:550
+#: src/ui/reader.vala:546
 msgid "Saved for offline reading."
 msgstr "Zum Offline-Lesen gespeichert."
 
-#: src/ui/reader.vala:572
+#: src/ui/reader.vala:568
 msgid "Search %s"
 msgstr "%s durchsuchen"
 
-#: src/ui/reader.vala:591
+#: src/ui/reader.vala:587
 msgid "Filter by class"
 msgstr "Nach Klasse filtern"
 
-#: src/ui/reader.vala:638
+#: src/ui/reader.vala:634
 msgid "Recent Searches"
 msgstr "Letzte Suchen"
 
-#: src/ui/reader.vala:642
+#: src/ui/reader.vala:638
 msgid "C_lear"
 msgstr "_Leeren"
 
-#: src/ui/reader.vala:708
+#: src/ui/reader.vala:704
 msgid "Offline – searching saved content only"
 msgstr "Offline – nur gespeicherte Inhalte werden durchsucht"
 
-#: src/ui/reader.vala:714
+#: src/ui/reader.vala:710
 msgid "No results for “%s”."
 msgstr "Keine Ergebnisse für „%s“."
 
-#: src/ui/reader.vala:716
+#: src/ui/reader.vala:712
 msgid "No results"
 msgstr "Keine Ergebnisse"
 
-#: src/ui/reader.vala:721
+#: src/ui/reader.vala:717
 msgid "%u result"
 msgid_plural "%u results"
 msgstr[0] "%u Ergebnis"
 msgstr[1] "%u Ergebnisse"
 
-#: src/ui/reader.vala:758
+#: src/ui/reader.vala:754
 msgid "Remove Bookmark"
 msgstr "Lesezeichen entfernen"
 
-#: src/ui/reader.vala:759
+#: src/ui/reader.vala:755
 msgid "Remove bookmark %s"
 msgstr "Lesezeichen %s entfernen"
 
-#: src/ui/reader.vala:772
+#: src/ui/reader.vala:768
 msgid "No Bookmarks"
 msgstr "Keine Lesezeichen"
 
-#: src/ui/reader.vala:773
+#: src/ui/reader.vala:769
 msgid "Bookmark content to find it here again."
 msgstr "Setzen Sie Lesezeichen, um Inhalte hier wiederzufinden."
 
-#: src/ui/reader.vala:776
+#: src/ui/reader.vala:772
 msgid "Bookmarks"
 msgstr "Lesezeichen"
 
-#: src/ui/reader.vala:812
+#: src/ui/reader.vala:809
 msgid "Nothing Saved for Offline"
 msgstr "Nichts für offline gespeichert"
 
-#: src/ui/reader.vala:813
+#: src/ui/reader.vala:810
 msgid "Use “Save for Offline” on a content to read it without a connection."
 msgstr "Verwenden Sie „Für offline speichern“ bei einem Inhalt, um ihn ohne Verbindung zu lesen."
 
-#: src/ui/reader.vala:817
+#: src/ui/reader.vala:814
 msgid "_Refresh All"
 msgstr "Alle _aktualisieren"
 
-#: src/ui/reader.vala:840
+#: src/ui/reader.vala:838
 msgid "%d item refreshed."
 msgid_plural "%d items refreshed."
 msgstr[0] "%d Eintrag aktualisiert."
 msgstr[1] "%d Einträge aktualisiert."
 
-#: src/ui/render.vala:136 src/ui/render.vala:137
+#: src/ui/render.vala:138 src/ui/render.vala:139
 msgid "Original Size"
 msgstr "Originalgröße"
 
-#: src/ui/render.vala:291 src/ui/render.vala:292
+#: src/ui/render.vala:293 src/ui/render.vala:294
 msgid "View Image"
 msgstr "Bild ansehen"
 
-#: src/ui/render.vala:308
+#: src/ui/render.vala:310
 msgid "File"
 msgstr "Datei"
 
-#: src/ui/render.vala:315
+#: src/ui/render.vala:317
 msgid "Open"
 msgstr "Öffnen"
 
-#: src/ui/render.vala:316
+#: src/ui/render.vala:318
 msgid "Open %s"
 msgstr "%s öffnen"
 
-#: src/ui/render.vala:384
+#: src/ui/render.vala:386
 msgid "Search for “%s”"
 msgstr "Nach „%s“ suchen"
 
-#: src/ui/render.vala:399
+#: src/ui/render.vala:401
 msgid "Open in Maps"
 msgstr "In Karten öffnen"
 
@@ -1341,23 +1485,23 @@ msgstr "Link _entfernen"
 msgid "_Apply"
 msgstr "_Anwenden"
 
-#: src/ui/util.vala:149
+#: src/ui/util.vala:155
 msgid "Updated just now"
 msgstr "Gerade aktualisiert"
 
-#: src/ui/util.vala:151
+#: src/ui/util.vala:157
 msgid "Updated %d minute ago"
 msgid_plural "Updated %d minutes ago"
 msgstr[0] "Vor %d Minute aktualisiert"
 msgstr[1] "Vor %d Minuten aktualisiert"
 
-#: src/ui/util.vala:153
+#: src/ui/util.vala:159
 msgid "Updated %d hour ago"
 msgid_plural "Updated %d hours ago"
 msgstr[0] "Vor %d Stunde aktualisiert"
 msgstr[1] "Vor %d Stunden aktualisiert"
 
-#: src/ui/util.vala:155
+#: src/ui/util.vala:161
 msgid "Updated %d day ago"
 msgid_plural "Updated %d days ago"
 msgstr[0] "Vor %d Tag aktualisiert"
@@ -1469,11 +1613,11 @@ msgstr "Ihre Anmeldung und die damit gespeicherten Inhalte für %s werden von di
 msgid "_Sign Out"
 msgstr "_Abmelden"
 
-#: src/ui/window.vala:477
+#: src/ui/window.vala:478
 msgid "This screen is not available in this version of the app."
 msgstr "Diese Ansicht gibt es in dieser Version der App nicht."
 
-#: src/ui/window.vala:480
+#: src/ui/window.vala:481
 msgid "The link could not be opened."
 msgstr "Der Link konnte nicht geöffnet werden."
 

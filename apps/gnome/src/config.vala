@@ -26,8 +26,16 @@ namespace Exp {
         public string support_url = "https://exponential.earth/support";
         public string privacy_url = "https://exponential.earth/privacy";
         public string source_url = "https://github.com/se7enxweb/exponential-app";
-        public string primary = "#1F5FD6";
-        public string secondary = "#0E9F8F";
+        public string copyright_holder = "Exponential Foundation and 7x";
+        public int copyright_start_year = 1998;
+        public string forum_url = "https://share.exponential.earth";
+        public string wiki_url = "https://ezpedia.exponential.earth";
+        public string issues_url = "https://github.com/se7enxweb/exponential-app/issues";
+        public string commercial_url = "https://se7enx.com";
+        public string website_url = "https://exponential.earth";
+        public string docs_url = "https://doc.exponential.earth";
+        public string primary = "#F15A28";
+        public string secondary = "#1F5FD6";
         public string? font_family = null;
         public string default_site = "demo";
         public bool allow_user_sites = true;
@@ -79,9 +87,10 @@ namespace Exp {
                 throw new IOError.INVALID_DATA ("the configuration is not a JSON object");
             var c = defaults ();
             var o = root.get_object ();
-            c.check (o, "", { "$schema", "app", "brand", "sites", "modes", "features", "media", "locales", "defaultLocale" });
+            c.check (o, "", { "$schema", "app", "brand", "support", "sites", "modes", "features", "media", "locales", "defaultLocale" });
 
-            var app = c.obj (o, "app", { "name", "shortName", "bundleId", "urlScheme", "webOrigin", "supportUrl", "privacyUrl", "sourceUrl" });
+            var app = c.obj (o, "app", { "name", "shortName", "bundleId", "urlScheme", "webOrigin", "supportUrl", "privacyUrl", "sourceUrl",
+                                                 "copyrightHolder", "copyrightStartYear" });
             if (app != null) {
                 c.name = str (app, "name", c.name);
                 c.short_name = str (app, "shortName", c.name);
@@ -91,6 +100,18 @@ namespace Exp {
                 c.support_url = str (app, "supportUrl", c.support_url);
                 c.privacy_url = str (app, "privacyUrl", c.privacy_url);
                 c.source_url = str (app, "sourceUrl", c.source_url);
+                c.copyright_holder = str (app, "copyrightHolder", c.copyright_holder);
+                if (app.has_member ("copyrightStartYear") && app.get_member ("copyrightStartYear").get_value_type () == typeof (int64))
+                    c.copyright_start_year = (int) app.get_int_member ("copyrightStartYear");
+            }
+            var support = c.obj (o, "support", { "forumUrl", "wikiUrl", "issuesUrl", "commercialUrl", "websiteUrl", "docsUrl" });
+            if (support != null) {
+                c.forum_url = str (support, "forumUrl", c.forum_url);
+                c.wiki_url = str (support, "wikiUrl", c.wiki_url);
+                c.issues_url = str (support, "issuesUrl", c.issues_url);
+                c.commercial_url = str (support, "commercialUrl", c.commercial_url);
+                c.website_url = str (support, "websiteUrl", c.website_url);
+                c.docs_url = str (support, "docsUrl", c.docs_url);
             }
             var brand = c.obj (o, "brand", { "primary", "secondary", "logo", "logoDark", "appIcon", "fontFamily" });
             if (brand != null) {

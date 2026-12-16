@@ -36,7 +36,7 @@ namespace Exp {
             case DASHBOARD: return "view-grid-symbolic";
             case NOTIFICATIONS: return "preferences-system-notifications-symbolic";
             case CACHE: return "view-refresh-symbolic";
-            case SYSTEM: return "utilities-system-monitor-symbolic";
+            case SYSTEM: return "computer-symbolic";
             default: return "";
             }
         }
@@ -66,6 +66,9 @@ namespace Exp {
         HashTable<Gtk.ListBoxRow, Destination?> rows = new HashTable<Gtk.ListBoxRow, Destination?> (direct_hash, direct_equal);
         Gtk.Label? notification_badge = null;
         bool selecting = false;
+        /** A deep link that arrived before the site answered: applied once the capabilities are known. */
+        Route? pending_route = null;
+        bool ready = false;
 
         public Window (Application app, Workspace workspace) {
             Object (application: app, workspace: workspace, default_width: 1180, default_height: 780,
@@ -73,8 +76,17 @@ namespace Exp {
             if (APP_ID.has_suffix ("Devel")) add_css_class ("devel");
             build ();
             workspace.toast.connect ((m) => toast (m));
-            workspace.site_changed.connect (() => { update_site (); show_destination (Destination.HOME); });
-            workspace.capabilities_changed.connect (() => { rebuild_sidebar (); update_account (); });
+            workspace.site_changed.connect (() => { ready = false; update_site (); show_destination (Destination.HOME); });
+            workspace.capabilities_changed.connect (() => {
+                rebuild_sidebar ();
+                update_account ();
+                ready = true;
+                if (pending_route != null) {
+                    var r = pending_route;
+                    pending_route = null;
+                    navigate (r);
+                }
+            });
             workspace.notify["unread"].connect (update_badge);
             workspace.store.changed.connect (update_site_menu);
         }
@@ -447,6 +459,10 @@ namespace Exp {
 
         /** A deep link or route (spec 3.3). */
         public void navigate (Route r) {
+            if (!ready && r.kind != RouteKind.SITE && r.kind != RouteKind.ABOUT && r.kind != RouteKind.SETTINGS) {
+                pending_route = r;
+                return;
+            }
             switch (r.kind) {
             case RouteKind.HOME: select (Destination.HOME); break;
             case RouteKind.SITE:
@@ -471,6 +487,7 @@ namespace Exp {
             case RouteKind.ADMIN_CACHE: select (Destination.CACHE); break;
             case RouteKind.ADMIN_SYSTEM: select (Destination.SYSTEM); break;
             case RouteKind.SETTINGS: activate_action ("app.preferences", null); break;
+            case RouteKind.ABOUT: push (new AboutPage (this)); break;
             case RouteKind.VERSIONS:
             case RouteKind.ADMIN_APPROVALS:
             case RouteKind.ADMIN_USERS:

@@ -6,6 +6,12 @@ foreach f : ['session.graphql', 'content.graphql', 'locations.graphql', 'media.g
 endforeach
 copied += configure_file(input: app_config, output: 'app.config.json', copy: true)
 copied += configure_file(input: 'style.css', output: 'style.css', copy: true)
+copied += configure_file(input: repo_root / 'LICENSE', output: 'LICENSE.txt', copy: true)
+# The build-info file of spec S2, written at every build from the version and git
+copied += custom_target('build-info',
+  output: 'build_info.json',
+  command: [python, files('../build-aux/build_info.py'), meson.project_version(), repo_root, '@OUTPUT@'],
+  build_always_stale: true)
 
 gresource_xml = configure_file(
   input: 'exponential.gresource.xml.in',

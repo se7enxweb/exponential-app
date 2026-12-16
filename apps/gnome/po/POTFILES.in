@@ -7,6 +7,7 @@ src/fieldvalue.vala
 src/http.vala
 src/secrets.vala
 src/workspace.vala
+src/ui/about.vala
 src/ui/admin.vala
 src/ui/dialogs.vala
 src/ui/editor.vala

@@ -291,6 +291,7 @@ namespace Exp {
                 preview.set_size_request (64, 64);
                 preview.content_fit = Gtk.ContentFit.COVER;
                 preview.accessible_role = Gtk.AccessibleRole.PRESENTATION;
+                preview.visible = false;
                 row.add_prefix (preview);
             }
             var pick = new Gtk.Button.with_mnemonic (_("C_hoose…"));
@@ -305,7 +306,7 @@ namespace Exp {
             remove.clicked.connect (() => {
                 chosen = null;
                 row.subtitle = stored ?? _("No file");
-                if (preview != null) preview.paintable = null;
+                if (preview != null) { preview.paintable = null; preview.visible = false; }
                 changed ();
             });
             row.add_suffix (remove);
@@ -343,7 +344,7 @@ namespace Exp {
                 mime = ContentType.get_mime_type (info.get_content_type ()) ?? "application/octet-stream";
                 row.subtitle = Markup.escape_text ("%s · %s".printf (info.get_display_name (), Format.size (info.get_size ())));
                 if (preview != null) {
-                    try { preview.paintable = Gdk.Texture.from_file (file); } catch (Error e) { }
+                    try { preview.paintable = Gdk.Texture.from_file (file); preview.visible = true; } catch (Error e) { }
                 }
                 show_error (null);
                 changed ();
