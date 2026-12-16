@@ -74,7 +74,7 @@ jobs:
         shell: bash
         working-directory: apps/flutter
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '21' }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - name: Signing key (only when the secrets exist)
