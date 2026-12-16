@@ -52,8 +52,8 @@ yours. The Flutter app keeps its own listing (`store/flatpak`, `store/snap`, [st
 9. After acceptance: `flathub/earth.exponential.AppKde` (and `…AppGnome`) are repositories you maintain; each
    release is a pull request there that bumps tag and commit.
 
-5a. **GNOME icon**: `apps/gnome/data/icons/` still holds placeholder icons; replace them with the masters of
-   `design/brand/` (the KDE app installs `design/brand/mark.svg` and `app-icon-512.png` already).
+5a. **Icons**: both apps install the masters of `design/brand/` (`mark.svg`, `app-icon-512.png`); a white-label
+   build replaces that folder.
 
 ## C. Snap Store (both apps)
 

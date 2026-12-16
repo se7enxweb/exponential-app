@@ -58,5 +58,7 @@ if appstreamcli.found()
   test('metainfo', appstreamcli, args: ['validate', '--no-net', '--explain', metainfo_file], suite: 'data')
 endif
 
-install_data('icons/app.svg', rename: app_id + '.svg', install_dir: datadir / 'icons' / 'hicolor' / 'scalable' / 'apps')
+# The app icon is the brand master of the repository (design/brand); a white-label build replaces that folder.
+install_data(files('../../../design/brand/mark.svg'), rename: app_id + '.svg', install_dir: datadir / 'icons' / 'hicolor' / 'scalable' / 'apps')
+install_data(files('../../../design/brand/app-icon-512.png'), rename: app_id + '.png', install_dir: datadir / 'icons' / 'hicolor' / '512x512' / 'apps')
 install_data('icons/app-symbolic.svg', rename: app_id + '-symbolic.svg', install_dir: datadir / 'icons' / 'hicolor' / 'symbolic' / 'apps')

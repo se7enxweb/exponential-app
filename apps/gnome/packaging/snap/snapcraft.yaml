@@ -19,7 +19,7 @@ contact: https://github.com/se7enxweb/exponential-app/issues
 issues: https://github.com/se7enxweb/exponential-app/issues
 source-code: https://github.com/se7enxweb/exponential-app
 website: https://exponential.earth
-icon: apps/gnome/data/icons/app.svg
+icon: design/brand/app-icon-512.png
 
 platforms:
   amd64:
