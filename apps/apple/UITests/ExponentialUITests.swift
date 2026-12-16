@@ -99,6 +99,14 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["help.docs"].firstMatch.waitForExistence(timeout: 5), "doc.exponential.earth in About")
         XCTAssertTrue(app.descendants(matching: .any)["help.help_headless_guide_link"].firstMatch.exists, "headless guide in About")
         let copyright = app.descendants(matching: .any)["about.copyright"].firstMatch
+        let aboutList = app.descendants(matching: .any)["about.list"].firstMatch
+        for _ in 0..<8 where !copyright.exists || !copyright.isHittable {
+            #if os(iOS)
+            app.swipeUp()
+            #else
+            aboutList.scroll(byDeltaX: 0, deltaY: -200)
+            #endif
+        }
         XCTAssertTrue(copyright.waitForExistence(timeout: 5), "copyright")
         let copyrightText = copyright.label.isEmpty ? (copyright.value as? String ?? "") : copyright.label
         XCTAssertTrue(copyrightText.hasPrefix("Copyright (C) 1998 - "), "copyright line: \(copyrightText)")
