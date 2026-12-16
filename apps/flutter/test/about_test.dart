@@ -26,6 +26,33 @@ void main() {
     expect(File('assets/legal/LICENSE.txt').readAsStringSync(), File('../../LICENSE').readAsStringSync());
   });
 
+  testWidgets('doc.exponential.earth is in Settings and in the help menu (spec S2: three places)', (tester) async {
+    final AppState s = await makeState();
+    await pumpApp(tester, s, size: const Size(800, 2400));
+    final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!;
+    (router as dynamic).go('/settings');
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('settings-help-docs')), 300);
+    expect(find.text('Help & documentation'), findsOneWidget);
+    expect(find.text('https://doc.exponential.earth'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('app-help-menu')));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Exponential Documentation'), findsOneWidget);
+  });
+
+  test('the documentation and demo addresses default to doc.exponential.earth and the Pages site', () {
+    const c = AppConfig();
+    expect(c.docsUrl, 'https://doc.exponential.earth');
+    expect(c.flutterWebUrl, 'https://se7enxweb.github.io/exponential-app/');
+    expect(c.webAppUrl, 'https://se7enxweb.github.io/exponential-app/web/');
+    expect(c.webAppAboutUrl, 'https://se7enxweb.github.io/exponential-app/web/about');
+    expect(c.headlessGuideUrl, 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md');
+  });
+
   test('copyright line matches the kernel style', () {
     expect(copyrightLine(1998, 2026, 'Exponential Foundation and 7x'),
         'Copyright (C) 1998 - 2026 Exponential Foundation and 7x and contributors');
@@ -74,6 +101,18 @@ void main() {
         expect(find.textContaining('Copyright (C) 1998 - 2026 Exponential Foundation and 7x and contributors'), findsOneWidget);
         expect(find.textContaining('GPL-2.0-or-later'), findsWidgets);
         expect(find.text(locale.languageCode == 'de' ? 'Über' : 'About'), findsWidgets);
+        // spec S2, required test: doc.exponential.earth and both Pages addresses
+        expect(find.text('https://doc.exponential.earth'), findsWidgets);
+        expect(find.text('https://se7enxweb.github.io/exponential-app/'), findsOneWidget);
+        expect(find.text('https://se7enxweb.github.io/exponential-app/web/'), findsOneWidget);
+        expect(find.text(locale.languageCode == 'de' ? 'Dokumentation' : 'Documentation'), findsWidgets);
+        expect(find.text(locale.languageCode == 'de' ? 'Online ausprobieren' : 'Try it online'), findsOneWidget);
+        // the documentation comes first: under the version block, above the copyright
+        final docs = tester.getTopLeft(find.byKey(const ValueKey('about-docs-main'))).dy;
+        final version = tester.getTopLeft(find.textContaining('0.1 · main · abc1234')).dy;
+        final copyright = tester.getTopLeft(find.textContaining('Copyright (C) 1998')).dy;
+        expect(docs, greaterThan(version));
+        expect(docs, lessThan(copyright));
       });
     }
   }

@@ -18,6 +18,7 @@ import { clearPins, storageEstimate, usePinned } from '../offline/pins';
 import { useApp } from '../state/AppContext';
 import { clampTextScale, type ThemePreference } from '../state/prefs';
 import { normalizeSiteUrl, uniqueSiteId } from '../state/sites';
+import { docLinks, hostOf } from '../lib/docs';
 
 export function AddSite({ initialUrl = '', autoCheck = false, onAdded }: { initialUrl?: string; autoCheck?: boolean; onAdded?: (id: string) => void }) {
   const { t } = useI18n();
@@ -281,6 +282,19 @@ export function Settings() {
                 {t('settings_offline_clear')}
               </button>
             </div>
+          </div>
+        </section>
+
+        <section id="help" aria-labelledby="help-title" className="stack">
+          <h2 id="help-title" className="t-title3">{t('settings_help_title')}</h2>
+          <div className="settings-group">
+            {docLinks(config).map((l) => (
+              <div key={l.key} className="settings-item">
+                <a href={l.url} target="_blank" rel="noopener noreferrer">
+                  {l.key === 'docs_main' ? `${hostOf(l.url)} — ${t('docs_title')}` : t(l.key)} <Icon name="openExternal" size={16} />
+                </a>
+              </div>
+            ))}
           </div>
         </section>
 

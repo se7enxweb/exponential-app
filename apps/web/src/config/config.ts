@@ -42,7 +42,19 @@ export interface AppConfig {
   defaultLocale: string;
   /** the separate native Apple app; not used by the web app, read so a shared configuration gives no warning */
   apple: { nativeBundleId: string | null; nativeUrlScheme: string | null };
-  support: { forumUrl: string | null; wikiUrl: string | null; issuesUrl: string | null; commercialUrl: string | null; websiteUrl: string | null; docsUrl: string | null };
+  support: {
+    forumUrl: string | null;
+    wikiUrl: string | null;
+    issuesUrl: string | null;
+    commercialUrl: string | null;
+    websiteUrl: string | null;
+    docsUrl: string | null;
+    headlessGuideUrl: string | null;
+    oauthGuideUrl: string | null;
+    flutterWebUrl: string | null;
+    webAppUrl: string | null;
+    webAppAboutUrl: string | null;
+  };
 }
 
 /** The defaults of spec section 14: every missing key takes these. */
@@ -78,6 +90,11 @@ export const DEFAULT_CONFIG: AppConfig = {
     commercialUrl: 'https://se7enx.com',
     websiteUrl: 'https://exponential.earth',
     docsUrl: 'https://doc.exponential.earth',
+    headlessGuideUrl: 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md',
+    oauthGuideUrl: 'https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md',
+    flutterWebUrl: 'https://se7enxweb.github.io/exponential-app/',
+    webAppUrl: 'https://se7enxweb.github.io/exponential-app/web/',
+    webAppAboutUrl: 'https://se7enxweb.github.io/exponential-app/web/about',
   },
 };
 

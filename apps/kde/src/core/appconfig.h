@@ -45,6 +45,11 @@ struct AppConfig {
     QString commercialUrl = QStringLiteral("https://se7enx.com");
     QString websiteUrl = QStringLiteral("https://exponential.earth");
     QString docsUrl = QStringLiteral("https://doc.exponential.earth");
+    QString headlessGuideUrl = QStringLiteral("https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md");
+    QString oauthGuideUrl = QStringLiteral("https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md");
+    QString flutterWebUrl = QStringLiteral("https://se7enxweb.github.io/exponential-app/");
+    QString webAppUrl = QStringLiteral("https://se7enxweb.github.io/exponential-app/web/");
+    QString webAppAboutUrl = QStringLiteral("https://se7enxweb.github.io/exponential-app/web/about");
     // brand
     QColor primary = QColor(QStringLiteral("#F15A28"));
     QColor secondary = QColor(QStringLiteral("#1F5FD6"));

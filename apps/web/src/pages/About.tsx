@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useI18n } from '../i18n/i18n';
 import { useApp } from '../state/AppContext';
+import { docLinks, docsUrl, hostOf, tryOnline } from '../lib/docs';
 
 function useText(path: string) {
   const [text, setText] = useState<string | null>(null);
@@ -58,6 +59,32 @@ export function About() {
           <h2 id="about-version" className="t-title3">{t('about_version_title')}</h2>
           <p style={{ margin: 0 }}>{versionLines.join('. ')}.</p>
           <div><button type="button" className="btn" onClick={() => void navigator.clipboard?.writeText(versionLines.join('\n')).then(() => toast(t('common_copied')))}>{t('common_copy')}</button></div>
+        </section>
+
+        <section aria-labelledby="about-docs" className="stack">
+          <h2 id="about-docs" className="t-title3">{t('docs_title')}</h2>
+          <a className="docs-card" href={docsUrl(config)} target="_blank" rel="noopener noreferrer">
+            <Icon name="info" />
+            <span>
+              <strong>{hostOf(docsUrl(config))} — {t('docs_title')}</strong>
+              <span className="muted t-footnote">{t('docs_main_help')}</span>
+            </span>
+            <Icon name="openExternal" size={18} />
+          </a>
+          <ul className="bullets">
+            {docLinks(config).slice(1).map((l) => (
+              <ExternalLink key={l.key} href={l.url}>{t(l.key)}</ExternalLink>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="about-try" className="stack">
+          <h2 id="about-try" className="t-title3">{t('try_title')}</h2>
+          <ul className="bullets">
+            {tryOnline(config).map((l) => (
+              <ExternalLink key={l.key} href={l.url}>{t(l.key)}</ExternalLink>
+            ))}
+          </ul>
         </section>
 
         <section aria-labelledby="about-copyright" className="stack">

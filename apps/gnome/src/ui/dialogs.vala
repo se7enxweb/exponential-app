@@ -300,6 +300,15 @@ namespace Exp {
             add (sites_page);
 
             var about = new Adw.PreferencesGroup ();
+            about.title = _("Help and About");
+            var docs_row = new Adw.ActionRow ();
+            docs_row.name = "settings-docs";
+            docs_row.title = _("Help & documentation");
+            docs_row.subtitle = Markup.escape_text (win.config.docs_url);
+            docs_row.activatable = true;
+            docs_row.add_suffix (new Gtk.Image.from_icon_name ("adw-external-link-symbolic"));
+            docs_row.activated.connect (() => win.open_uri (win.config.docs_url));
+            about.add (docs_row);
             var about_row = new Adw.ActionRow ();
             about_row.title = _("About %s").printf (win.config.name);
             about_row.activatable = true;

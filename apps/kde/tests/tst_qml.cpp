@@ -23,6 +23,7 @@
 #include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSettings>
@@ -238,6 +239,35 @@ private Q_SLOTS:
         m_window->resize(420, 760);
         visitAll(QStringLiteral("narrow"));
         m_window->resize(1280, 800);
+    }
+
+    void documentationLinks()
+    {
+        // spec S2: the About screen shows doc.exponential.earth and both online apps; Settings and the menu link the docs.
+        navigate(QStringLiteral("/about"));
+        settle();
+        const auto check = [this](const char *name, const char *property, const QString &url) {
+            QObject *o = m_window->findChild<QObject *>(QString::fromLatin1(name));
+            QVERIFY2(o, name);
+            QCOMPARE(o->property(property).toString(), url);
+            if (auto *item = qobject_cast<QQuickItem *>(o))
+                QVERIFY2(item->isVisible(), name);
+        };
+        check("about-docs", "url", QStringLiteral("https://doc.exponential.earth"));
+        check("about-try-flutter", "description", QStringLiteral("https://se7enxweb.github.io/exponential-app/"));
+        check("about-try-web", "description", QStringLiteral("https://se7enxweb.github.io/exponential-app/web/"));
+        check("about-headless", "description", QStringLiteral("https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md"));
+        check("about-ezpedia", "description", QStringLiteral("https://ezpedia.exponential.earth"));
+        // the documentation sits directly under the version block: above the copyright
+        auto *docs = qobject_cast<QQuickItem *>(m_window->findChild<QObject *>(QStringLiteral("about-docs")));
+        auto *flutter = qobject_cast<QQuickItem *>(m_window->findChild<QObject *>(QStringLiteral("about-try-flutter")));
+        QVERIFY(docs && flutter);
+        QVERIFY(docs->mapToScene(QPointF()).y() < flutter->mapToScene(QPointF()).y());
+        QCOMPARE(m_window->findChild<QObject *>(QStringLiteral("menu-docs"))->property("url").toString(), QStringLiteral("https://doc.exponential.earth"));
+        navigate(QStringLiteral("/settings"));
+        settle();
+        check("settings-docs", "description", QStringLiteral("https://doc.exponential.earth"));
+        shot(QStringLiteral("kde-about"));
     }
 
     void german()

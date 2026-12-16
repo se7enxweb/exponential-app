@@ -34,6 +34,11 @@ namespace Exp {
         public string commercial_url = "https://se7enx.com";
         public string website_url = "https://exponential.earth";
         public string docs_url = "https://doc.exponential.earth";
+        public string headless_guide_url = "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md";
+        public string oauth_guide_url = "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md";
+        public string flutter_web_url = "https://se7enxweb.github.io/exponential-app/";
+        public string web_app_url = "https://se7enxweb.github.io/exponential-app/web/";
+        public string web_app_about_url = "https://se7enxweb.github.io/exponential-app/web/about";
         public string primary = "#F15A28";
         public string secondary = "#1F5FD6";
         public string? font_family = null;
@@ -104,7 +109,8 @@ namespace Exp {
                 if (app.has_member ("copyrightStartYear") && app.get_member ("copyrightStartYear").get_value_type () == typeof (int64))
                     c.copyright_start_year = (int) app.get_int_member ("copyrightStartYear");
             }
-            var support = c.obj (o, "support", { "forumUrl", "wikiUrl", "issuesUrl", "commercialUrl", "websiteUrl", "docsUrl" });
+            var support = c.obj (o, "support", { "forumUrl", "wikiUrl", "issuesUrl", "commercialUrl", "websiteUrl", "docsUrl",
+                                                 "headlessGuideUrl", "oauthGuideUrl", "flutterWebUrl", "webAppUrl", "webAppAboutUrl" });
             if (support != null) {
                 c.forum_url = str (support, "forumUrl", c.forum_url);
                 c.wiki_url = str (support, "wikiUrl", c.wiki_url);
@@ -112,6 +118,11 @@ namespace Exp {
                 c.commercial_url = str (support, "commercialUrl", c.commercial_url);
                 c.website_url = str (support, "websiteUrl", c.website_url);
                 c.docs_url = str (support, "docsUrl", c.docs_url);
+                c.headless_guide_url = str (support, "headlessGuideUrl", c.headless_guide_url);
+                c.oauth_guide_url = str (support, "oauthGuideUrl", c.oauth_guide_url);
+                c.flutter_web_url = str (support, "flutterWebUrl", c.flutter_web_url);
+                c.web_app_url = str (support, "webAppUrl", c.web_app_url);
+                c.web_app_about_url = str (support, "webAppAboutUrl", c.web_app_about_url);
             }
             var brand = c.obj (o, "brand", { "primary", "secondary", "logo", "logoDark", "appIcon", "fontFamily" });
             if (brand != null) {

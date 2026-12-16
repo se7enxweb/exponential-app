@@ -37,7 +37,7 @@ jobs:
         run: |
           dnf -y install --setopt=install_weak_deps=False meson ninja-build gcc vala gtk4-devel libadwaita-devel \
             libsecret-devel libsoup3-devel json-glib-devel sqlite-devel gettext desktop-file-utils appstream \
-            libappstream-glib glib2-devel git python3
+            libappstream-glib glib2-devel git python3 xorg-x11-server-Xvfb
       - uses: actions/checkout@v4
       - name: Build and test
         working-directory: apps/gnome

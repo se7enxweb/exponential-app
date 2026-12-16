@@ -13,6 +13,7 @@ import type { Mode } from '../state/prefs';
 import { Icon, type IconName } from './Icon';
 import { SiteAvatar, SiteSwitcherDialog } from './SiteSwitcher';
 import { useToast } from './Toast';
+import { docsUrl, hostOf } from '../lib/docs';
 
 interface Destination {
   to: string;
@@ -158,6 +159,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-spacer" />
+        <a href={docsUrl(config)} className="nav-footer-link" target="_blank" rel="noopener noreferrer">{t('docs_title')} · {hostOf(docsUrl(config))}</a>
         <NavLink to="/about" className="nav-footer-link">{t('about_title')}</NavLink>
         {!session && site ? (
           <NavLink to={`/signin?return=${encodeURIComponent(location.pathname + location.search)}`} className="btn btn-ghost">
@@ -183,6 +185,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
           <span className="topbar-title t-headline">{site?.name ?? config.app.name}</span>
           <div className="topbar-actions">
             {modeList.length > 1 ? <div className="compact-modes">{modeSwitcher}</div> : null}
+            <a href={docsUrl(config)} className="icon-btn" target="_blank" rel="noopener noreferrer" aria-label={`${t('docs_title')} (${hostOf(docsUrl(config))})`} title={t('docs_title')}>
+              <Icon name="info" />
+            </a>
             <NavLink to="/search" className="icon-btn" aria-label={t('nav_search')}>
               <Icon name="search" />
             </NavLink>

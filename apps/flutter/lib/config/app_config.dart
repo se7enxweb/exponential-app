@@ -99,6 +99,11 @@ class AppConfig {
     this.commercialUrl = 'https://se7enx.com',
     this.websiteUrl = 'https://exponential.earth',
     this.docsUrl = 'https://doc.exponential.earth',
+    this.headlessGuideUrl = 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md',
+    this.oauthGuideUrl = 'https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md',
+    this.flutterWebUrl = 'https://se7enxweb.github.io/exponential-app/',
+    this.webAppUrl = 'https://se7enxweb.github.io/exponential-app/web/',
+    this.webAppAboutUrl = 'https://se7enxweb.github.io/exponential-app/web/about',
     this.warnings = const [],
   });
 
@@ -110,6 +115,11 @@ class AppConfig {
   final String? commercialUrl;
   final String? websiteUrl;
   final String? docsUrl;
+  final String? headlessGuideUrl;
+  final String? oauthGuideUrl;
+  final String? flutterWebUrl;
+  final String? webAppUrl;
+  final String? webAppAboutUrl;
 
   final String name;
   final String shortName;
@@ -222,6 +232,11 @@ class AppConfig {
       commercialUrl: link('commercialUrl', d.commercialUrl),
       websiteUrl: link('websiteUrl', d.websiteUrl),
       docsUrl: link('docsUrl', d.docsUrl),
+      headlessGuideUrl: link('headlessGuideUrl', d.headlessGuideUrl),
+      oauthGuideUrl: link('oauthGuideUrl', d.oauthGuideUrl),
+      flutterWebUrl: link('flutterWebUrl', d.flutterWebUrl),
+      webAppUrl: link('webAppUrl', d.webAppUrl),
+      webAppAboutUrl: link('webAppAboutUrl', d.webAppAboutUrl),
       warnings: warnings,
     );
   }
