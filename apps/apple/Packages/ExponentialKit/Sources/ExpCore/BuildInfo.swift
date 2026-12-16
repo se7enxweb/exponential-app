@@ -117,7 +117,7 @@ public struct HelpLinks: Equatable, Sendable {
 
     public static let headlessGuide = "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md"
     /// On GitHub until it is published on doc.exponential.earth.
-    public static let oauthGuide = "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/authentication.md"
+    public static let oauthGuide = "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md"
     public static let webDemo = "https://se7enxweb.github.io/exponential-app/"
     public static let webApp = "https://se7enxweb.github.io/exponential-app/web/"
 

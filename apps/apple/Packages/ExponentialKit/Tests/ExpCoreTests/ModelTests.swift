@@ -297,7 +297,7 @@ final class HelpLinksTests: XCTestCase {
         XCTAssertEqual(links.documentationHost, "doc.exponential.earth")
         XCTAssertEqual(links.guides.map(\.url), [
             "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md",
-            "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/authentication.md",
+            "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md",
             "https://ezpedia.exponential.earth",
             "https://exponential.earth",
         ])
