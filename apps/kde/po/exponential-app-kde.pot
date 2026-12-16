@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: exponential-app-kde\n"
 "Report-Msgid-Bugs-To: https://github.com/se7enxweb/exponential-app/issues\n"
-"POT-Creation-Date: 2026-12-16 16:32+0000\n"
+"POT-Creation-Date: 2026-12-16 11:32-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -318,46 +318,6 @@ msgid "A link to open: %1:/browse/2, or the sign-in answer."
 msgstr ""
 
 #, kde-format
-msgctxt "@title:window %1 site name, %2 app name"
-msgid "%1 – %2"
-msgstr ""
-
-#, kde-format
-msgctxt "@info"
-msgid "Sign in with an account that may edit to change content."
-msgstr ""
-
-#, kde-format
-msgctxt "@info"
-msgid "This screen is not in the desktop app yet. Open it on the website."
-msgstr ""
-
-#, kde-format
-msgctxt "@info"
-msgid "Signed in to %1."
-msgstr ""
-
-#, kde-format
-msgctxt "@info"
-msgid "Signed out. You can keep reading."
-msgstr ""
-
-#, kde-format
-msgctxt "@info"
-msgid "Uploaded “%1”."
-msgstr ""
-
-#, kde-format
-msgctxt "@info"
-msgid "Offline – showing saved content"
-msgstr ""
-
-#, kde-format
-msgctxt "@action:button"
-msgid "Try again"
-msgstr ""
-
-#, kde-format
 msgctxt "@title:window"
 msgid "Add Site"
 msgstr ""
@@ -510,6 +470,16 @@ msgstr ""
 #, kde-format
 msgctxt "@action:button"
 msgid "Sign In"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Documentation"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Documentation (F1)"
 msgstr ""
 
 #, kde-format
@@ -918,6 +888,46 @@ msgid "Saved copy"
 msgstr ""
 
 #, kde-format
+msgctxt "@title:window %1 site name, %2 app name"
+msgid "%1 – %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Sign in with an account that may edit to change content."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "This screen is not in the desktop app yet. Open it on the website."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Signed in to %1."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Signed out. You can keep reading."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Uploaded “%1”."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Offline – showing saved content"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Try again"
+msgstr ""
+
+#, kde-format
 msgctxt "@title %1 app name"
 msgid "About %1"
 msgstr ""
@@ -940,6 +950,46 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid "Copied."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Documentation"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "doc.exponential.earth — Documentation"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Headless contract guide"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "OAuth for apps guide"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Try it online"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Flutter web app"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Web app"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "About the web app"
 msgstr ""
 
 #, kde-format
@@ -2036,7 +2086,12 @@ msgstr ""
 
 #, kde-format
 msgctxt "@title:group"
-msgid "About"
+msgid "Help and About"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Help & documentation"
 msgstr ""
 
 #, kde-format

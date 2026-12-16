@@ -302,46 +302,6 @@ msgid "A link to open: %1:/browse/2, or the sign-in answer."
 msgstr "Ein zu öffnender Link: %1:/browse/2, oder die Antwort der Anmeldung."
 
 #, kde-format
-msgctxt "@title:window %1 site name, %2 app name"
-msgid "%1 – %2"
-msgstr "%1 – %2"
-
-#, kde-format
-msgctxt "@info"
-msgid "Sign in with an account that may edit to change content."
-msgstr "Melden Sie sich mit einem Konto an, das bearbeiten darf, um Inhalte zu ändern."
-
-#, kde-format
-msgctxt "@info"
-msgid "This screen is not in the desktop app yet. Open it on the website."
-msgstr "Diese Ansicht gibt es in der Desktop-App noch nicht. Öffnen Sie sie auf der Website."
-
-#, kde-format
-msgctxt "@info"
-msgid "Signed in to %1."
-msgstr "Bei %1 angemeldet."
-
-#, kde-format
-msgctxt "@info"
-msgid "Signed out. You can keep reading."
-msgstr "Abgemeldet. Sie können weiterlesen."
-
-#, kde-format
-msgctxt "@info"
-msgid "Uploaded “%1”."
-msgstr "„%1“ hochgeladen."
-
-#, kde-format
-msgctxt "@info"
-msgid "Offline – showing saved content"
-msgstr "Offline – gespeicherte Inhalte werden angezeigt"
-
-#, kde-format
-msgctxt "@action:button"
-msgid "Try again"
-msgstr "Erneut versuchen"
-
-#, kde-format
 msgctxt "@title:window"
 msgid "Add Site"
 msgstr "Website hinzufügen"
@@ -495,6 +455,16 @@ msgstr "System"
 msgctxt "@action:button"
 msgid "Sign In"
 msgstr "Anmelden"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Documentation (F1)"
+msgstr "Dokumentation (F1)"
 
 #, kde-format
 msgctxt "@action:button"
@@ -894,6 +864,46 @@ msgid "Saved copy"
 msgstr "Gespeicherte Kopie"
 
 #, kde-format
+msgctxt "@title:window %1 site name, %2 app name"
+msgid "%1 – %2"
+msgstr "%1 – %2"
+
+#, kde-format
+msgctxt "@info"
+msgid "Sign in with an account that may edit to change content."
+msgstr "Melden Sie sich mit einem Konto an, das bearbeiten darf, um Inhalte zu ändern."
+
+#, kde-format
+msgctxt "@info"
+msgid "This screen is not in the desktop app yet. Open it on the website."
+msgstr "Diese Ansicht gibt es in der Desktop-App noch nicht. Öffnen Sie sie auf der Website."
+
+#, kde-format
+msgctxt "@info"
+msgid "Signed in to %1."
+msgstr "Bei %1 angemeldet."
+
+#, kde-format
+msgctxt "@info"
+msgid "Signed out. You can keep reading."
+msgstr "Abgemeldet. Sie können weiterlesen."
+
+#, kde-format
+msgctxt "@info"
+msgid "Uploaded “%1”."
+msgstr "„%1“ hochgeladen."
+
+#, kde-format
+msgctxt "@info"
+msgid "Offline – showing saved content"
+msgstr "Offline – gespeicherte Inhalte werden angezeigt"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#, kde-format
 msgctxt "@title %1 app name"
 msgid "About %1"
 msgstr "Über %1"
@@ -917,6 +927,46 @@ msgstr "Kopieren"
 msgctxt "@info"
 msgid "Copied."
 msgstr "Kopiert."
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "doc.exponential.earth — Documentation"
+msgstr "doc.exponential.earth — Dokumentation"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Headless contract guide"
+msgstr "Leitfaden zum Headless-Vertrag"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "OAuth for apps guide"
+msgstr "Leitfaden OAuth für Apps"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Try it online"
+msgstr "Online ausprobieren"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Flutter web app"
+msgstr "Flutter-Web-App"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Web app"
+msgstr "Web-App"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "About the web app"
+msgstr "Über die Web-App"
 
 #, kde-format
 msgctxt "@title:group"
@@ -1996,8 +2046,13 @@ msgstr "Alles leeren, auch gespeicherte Seiten"
 
 #, kde-format
 msgctxt "@title:group"
-msgid "About"
-msgstr "Über"
+msgid "Help and About"
+msgstr "Hilfe und Info"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Help & documentation"
+msgstr "Hilfe & Dokumentation"
 
 #, kde-format
 msgctxt "@action:button %1 app name"

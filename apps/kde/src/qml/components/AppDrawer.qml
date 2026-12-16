@@ -217,6 +217,17 @@ Kirigami.GlobalDrawer {
             onClicked: drawer.appWindow.signIn()
         }
         QQC2.ItemDelegate {
+            objectName: "menu-docs"
+            readonly property string url: App.support.docsUrl
+            Layout.fillWidth: true
+            icon.name: "documentation"
+            text: drawer.collapsed ? "" : i18nc("@action:button", "Documentation")
+            Accessible.name: i18nc("@action:button", "Documentation (F1)")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.text: url + " (F1)"
+            onClicked: App.openExternal(url)
+        }
+        QQC2.ItemDelegate {
             Layout.fillWidth: true
             icon.name: "help-about"
             text: drawer.collapsed ? "" : i18nc("@action:button", "About %1", App.name)

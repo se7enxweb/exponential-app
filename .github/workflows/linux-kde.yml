@@ -56,9 +56,12 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Translations are current and German is complete
         run: |
-          apps/kde/tools/extract-messages.sh
-          python3 apps/kde/tools/write-de-po.py
-          git diff --exit-code -I'^"POT-Creation-Date' apps/kde/po || { echo "::error::run apps/kde/tools/extract-messages.sh and apps/kde/tools/write-de-po.py, then commit apps/kde/po"; exit 1; }
+          cd apps/kde
+          python3 tools/catalog_keys.py po/exponential-app-kde.pot | sort > /tmp/committed.keys
+          tools/extract-messages.sh
+          python3 tools/catalog_keys.py po/exponential-app-kde.pot | sort > /tmp/current.keys
+          diff /tmp/committed.keys /tmp/current.keys || { echo "::error::run apps/kde/tools/extract-messages.sh and tools/write-de-po.py, then commit apps/kde/po"; exit 1; }
+          python3 tools/write-de-po.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

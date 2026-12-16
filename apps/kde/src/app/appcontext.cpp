@@ -77,7 +77,10 @@ QVariantMap AppContext::support() const
     return {{QStringLiteral("forumUrl"), m_config.forumUrl},         {QStringLiteral("wikiUrl"), m_config.wikiUrl},
             {QStringLiteral("issuesUrl"), m_config.issuesUrl},       {QStringLiteral("commercialUrl"), m_config.commercialUrl},
             {QStringLiteral("websiteUrl"), m_config.websiteUrl},     {QStringLiteral("docsUrl"), m_config.docsUrl},
-            {QStringLiteral("sourceUrl"), m_config.sourceUrl},       {QStringLiteral("privacyUrl"), m_config.privacyUrl}};
+            {QStringLiteral("sourceUrl"), m_config.sourceUrl},       {QStringLiteral("privacyUrl"), m_config.privacyUrl},
+            {QStringLiteral("headlessGuideUrl"), m_config.headlessGuideUrl}, {QStringLiteral("oauthGuideUrl"), m_config.oauthGuideUrl},
+            {QStringLiteral("flutterWebUrl"), m_config.flutterWebUrl}, {QStringLiteral("webAppUrl"), m_config.webAppUrl},
+            {QStringLiteral("webAppAboutUrl"), m_config.webAppAboutUrl}};
 }
 
 QString AppContext::licenseText() const

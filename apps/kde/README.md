@@ -45,7 +45,9 @@ site through the kernel's contract: the content REST API through the generated c
   confirmation; system health checks, versions, schema hash, feature sets, languages, and a diagnostic summary to
   copy.
 - **Settings and About** (S1, S2): sites (order, default, sign-in options, remove), account, appearance (system,
-  light, dark, high contrast), text size 85–200 %, language, offline storage; About with build info, copyright,
+  light, dark, high contrast), text size 85–200 %, language, offline storage, Help & documentation; About with build
+  info, the Documentation section (doc.exponential.earth first, the headless and OAuth guides, eZpedia,
+  exponential.earth) and Try it online (the hosted Flutter and web apps) under the version, copyright,
   the full license text, credits, support, extending and links.
 - **Modes** (spec 2): Reader always; Editor and Admin only when `access.check` (or, without the set, the signed-in
   GraphQL user and the admin feature sets) says the user has them. Screens whose feature set is off explain the

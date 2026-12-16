@@ -163,6 +163,11 @@ Kirigami.ApplicationWindow {
         onActivated: pageStack.goBack()
     }
     Shortcut {
+        // F1: the documentation of doc.exponential.earth (spec S2, "in three places")
+        sequences: [StandardKey.HelpContents]
+        onActivated: App.openExternal(App.support.docsUrl)
+    }
+    Shortcut {
         sequences: [StandardKey.Preferences]
         onActivated: root.navigate({ screen: "settings" })
     }

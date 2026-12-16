@@ -87,7 +87,9 @@ AppConfig AppConfig::fromJson(const QByteArray &json, QStringList *warnings, QSt
 
     const auto support = root.value(QStringLiteral("support")).toObject();
     warnUnknown(support, {QStringLiteral("forumUrl"), QStringLiteral("wikiUrl"), QStringLiteral("issuesUrl"), QStringLiteral("commercialUrl"),
-                          QStringLiteral("websiteUrl"), QStringLiteral("docsUrl")},
+                          QStringLiteral("websiteUrl"), QStringLiteral("docsUrl"), QStringLiteral("headlessGuideUrl"),
+                          QStringLiteral("oauthGuideUrl"), QStringLiteral("flutterWebUrl"), QStringLiteral("webAppUrl"),
+                          QStringLiteral("webAppAboutUrl")},
                 QStringLiteral("support."), warnings);
     c.forumUrl = str(support, "forumUrl", c.forumUrl);
     c.wikiUrl = str(support, "wikiUrl", c.wikiUrl);
@@ -95,6 +97,11 @@ AppConfig AppConfig::fromJson(const QByteArray &json, QStringList *warnings, QSt
     c.commercialUrl = str(support, "commercialUrl", c.commercialUrl);
     c.websiteUrl = str(support, "websiteUrl", c.websiteUrl);
     c.docsUrl = str(support, "docsUrl", c.docsUrl);
+    c.headlessGuideUrl = str(support, "headlessGuideUrl", c.headlessGuideUrl);
+    c.oauthGuideUrl = str(support, "oauthGuideUrl", c.oauthGuideUrl);
+    c.flutterWebUrl = str(support, "flutterWebUrl", c.flutterWebUrl);
+    c.webAppUrl = str(support, "webAppUrl", c.webAppUrl);
+    c.webAppAboutUrl = str(support, "webAppAboutUrl", c.webAppAboutUrl);
 
     const auto brand = root.value(QStringLiteral("brand")).toObject();
     warnUnknown(brand, {QStringLiteral("primary"), QStringLiteral("secondary"), QStringLiteral("logo"), QStringLiteral("logoDark"),

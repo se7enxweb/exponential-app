@@ -192,8 +192,15 @@ FormCard.FormCardPage {
     }
 
     // --- About ---------------------------------------------------------------------------------------------
-    FormCard.FormHeader { title: i18nc("@title:group", "About") }
+    FormCard.FormHeader { title: i18nc("@title:group", "Help and About") }
     FormCard.FormCard {
+        FormCard.FormButtonDelegate {
+            objectName: "settings-docs"
+            icon.name: "documentation"
+            text: i18nc("@action:button", "Help & documentation")
+            description: App.support.docsUrl
+            onClicked: App.openExternal(App.support.docsUrl)
+        }
         FormCard.FormButtonDelegate {
             icon.name: "help-about"
             text: i18nc("@action:button %1 app name", "About %1", App.name)

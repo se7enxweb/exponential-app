@@ -59,7 +59,61 @@ FormCard.FormCardPage {
         }
     }
 
-    // 3. Copyright, 4. License
+    // 3. Documentation (owner: directly under the version, doc.exponential.earth first and most prominent)
+    FormCard.FormHeader { title: i18nc("@title:group", "Documentation") }
+    FormCard.FormCard {
+        FormCard.AbstractFormDelegate {
+            id: docsLink
+            objectName: "about-docs"
+            readonly property string url: App.support.docsUrl
+            Accessible.name: i18nc("@action:button", "doc.exponential.earth — Documentation") + ", " + url
+            Accessible.role: Accessible.Link
+            onClicked: App.openExternal(url)
+            contentItem: RowLayout {
+                spacing: Kirigami.Units.largeSpacing
+                Kirigami.Icon {
+                    source: "documentation"
+                    color: App.brandColor
+                    implicitWidth: Kirigami.Units.iconSizes.medium
+                    implicitHeight: implicitWidth
+                }
+                ColumnLayout {
+                    spacing: 0
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: i18nc("@action:button", "doc.exponential.earth — Documentation")
+                        font.weight: Font.Bold
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
+                        color: App.brandColor
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    QQC2.Label {
+                        text: docsLink.url
+                        color: Kirigami.Theme.disabledTextColor
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                }
+                Kirigami.Icon { source: "open-link"; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth }
+            }
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormButtonDelegate { objectName: "about-headless"; icon.name: "documentation"; text: i18nc("@action:button", "Headless contract guide"); description: App.support.headlessGuideUrl; onClicked: App.openExternal(description) }
+        FormCard.FormButtonDelegate { objectName: "about-oauth"; icon.name: "documentation"; text: i18nc("@action:button", "OAuth for apps guide"); description: App.support.oauthGuideUrl; onClicked: App.openExternal(description) }
+        FormCard.FormButtonDelegate { objectName: "about-ezpedia"; icon.name: "documentation"; text: "eZpedia"; description: App.support.wikiUrl; onClicked: App.openExternal(description) }
+        FormCard.FormButtonDelegate { objectName: "about-website"; icon.name: "internet-web-browser"; text: "exponential.earth"; description: App.support.websiteUrl; onClicked: App.openExternal(description) }
+    }
+
+    // 4. Try it online
+    FormCard.FormHeader { title: i18nc("@title:group", "Try it online") }
+    FormCard.FormCard {
+        FormCard.FormButtonDelegate { objectName: "about-try-flutter"; icon.name: "internet-web-browser"; text: i18nc("@action:button", "Flutter web app"); description: App.support.flutterWebUrl; onClicked: App.openExternal(description) }
+        FormCard.FormButtonDelegate { objectName: "about-try-web"; icon.name: "internet-web-browser"; text: i18nc("@action:button", "Web app"); description: App.support.webAppUrl; onClicked: App.openExternal(description) }
+        FormCard.FormButtonDelegate { objectName: "about-try-web-about"; icon.name: "help-about"; text: i18nc("@action:button", "About the web app"); description: App.support.webAppAboutUrl; onClicked: App.openExternal(description) }
+    }
+
+    // 5. Copyright, 6. License
     FormCard.FormHeader { title: i18nc("@title:group", "Copyright and License") }
     FormCard.FormCard {
         FormCard.FormTextDelegate { text: App.copyright }
@@ -71,7 +125,7 @@ FormCard.FormCardPage {
         }
     }
 
-    // 5. Credits
+    // 7. Credits
     FormCard.FormHeader { title: i18nc("@title:group", "Credits") }
     FormCard.FormCard {
         FormCard.FormTextDelegate { text: "7x"; description: i18nc("@info", "Development") }
@@ -91,7 +145,7 @@ FormCard.FormCardPage {
         }
     }
 
-    // 6. Support
+    // 8. Support
     FormCard.FormHeader { title: i18nc("@title:group", "Support") }
     FormCard.FormCard {
         FormCard.FormButtonDelegate { icon.name: "internet-services"; text: i18nc("@action:button", "Forum"); description: App.support.forumUrl; onClicked: App.openExternal(App.support.forumUrl) }
@@ -100,7 +154,7 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate { icon.name: "help-contents"; text: i18nc("@action:button", "Commercial Support by 7x"); description: App.support.commercialUrl; onClicked: App.openExternal(App.support.commercialUrl) }
     }
 
-    // 7. Extending, 8. Build your own
+    // 9. Extending, 10. Build your own
     FormCard.FormHeader { title: i18nc("@title:group", "Extending and Building Your Own") }
     FormCard.FormCard {
         FormCard.FormTextDelegate {
@@ -126,7 +180,7 @@ FormCard.FormCardPage {
         }
     }
 
-    // 9. Links
+    // 11. Links
     FormCard.FormHeader { title: i18nc("@title:group", "Links") }
     FormCard.FormCard {
         FormCard.FormButtonDelegate { icon.name: "internet-web-browser"; text: "exponential.earth"; onClicked: App.openExternal(App.support.websiteUrl) }

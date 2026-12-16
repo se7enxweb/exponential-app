@@ -245,6 +245,9 @@ private Q_SLOTS:
         QCOMPARE(c.copyrightHolder, QStringLiteral("Exponential Foundation and 7x"));
         QCOMPARE(c.copyrightStartYear, 1998);
         QCOMPARE(c.forumUrl, QStringLiteral("https://share.exponential.earth"));
+        QCOMPARE(c.docsUrl, QStringLiteral("https://doc.exponential.earth"));
+        QCOMPARE(c.flutterWebUrl, QStringLiteral("https://se7enxweb.github.io/exponential-app/"));
+        QCOMPARE(c.webAppUrl, QStringLiteral("https://se7enxweb.github.io/exponential-app/web/"));
         QCOMPARE(c.sites.size(), 1);
         QCOMPARE(c.sites.first().clientId, QStringLiteral("exponential-app"));
         QCOMPARE(c.defaultSite, QStringLiteral("demo"));
