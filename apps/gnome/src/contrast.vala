@@ -29,6 +29,11 @@ namespace Exp {
             return s[at].xdigit_value () * 16 + s[at + 1].xdigit_value ();
         }
 
+        /** Channels rounded to whole 0..255 steps, as a color written in hex. */
+        public static Rgb parse_channels (double r, double g, double b) {
+            return Rgb (Math.round (r * 255) / 255.0, Math.round (g * 255) / 255.0, Math.round (b * 255) / 255.0);
+        }
+
         public string to_hex () {
             return "#%02X%02X%02X".printf (channel (r), channel (g), channel (b));
         }
@@ -47,6 +52,11 @@ namespace Exp {
         double from_linear (double c) {
             c = c.clamp (0.0, 1.0);
             return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow (c, 1.0 / 2.4) - 0.055;
+        }
+
+        /** The dark-mode primary of design/tokens.json: each channel moved toward white, c + (1 - c) * amount. */
+        public Rgb lighten (Rgb c, double amount = 0.45) {
+            return Rgb.parse_channels (c.r + (1 - c.r) * amount, c.g + (1 - c.g) * amount, c.b + (1 - c.b) * amount);
         }
 
         /** WCAG 2 relative luminance. */

@@ -41,5 +41,14 @@ void main (string[] args) {
         assert_true (Exp.Contrast.ratio (r, d) >= 4.5);
         assert_cmpstr (r.to_hex (), CompareOperator.EQ, "#3677F0");
     });
+    Test.add_func ("/contrast/dark-primary-rule", () => {
+        Exp.Rgb p, d, r;
+        Exp.Rgb.parse ("#F15A28", out p);
+        // design/tokens.json: color.dark.primary is brand.primary lightened by 45 % toward white
+        assert_cmpstr (Exp.Contrast.lighten (p).to_hex (), CompareOperator.EQ, "#F7A489");
+        Exp.Rgb.parse ("#0E1116", out d);
+        assert_true (Exp.Contrast.shift (Exp.Contrast.lighten (p), d, 4.5, out r));
+        assert_cmpstr (r.to_hex (), CompareOperator.EQ, "#F7A489");
+    });
     Test.run ();
 }

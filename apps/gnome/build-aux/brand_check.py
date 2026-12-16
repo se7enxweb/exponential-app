@@ -85,7 +85,7 @@ def main():
     primary = parse(((cfg.get("brand") or {}).get("primary")) or "#1F5FD6")
     white, light_bg, dark_bg = (1, 1, 1), parse("#FFFFFF"), parse("#0E1116")
     light = shift(primary, light_bg)
-    dark = shift(primary, dark_bg)
+    dark = shift(tuple(round((c + (1 - c) * 0.45) * 255) / 255 for c in primary), dark_bg)  # tokens.json dark rule
     bg = shift(primary, white)  # white text on the accent background
     if light is None or dark is None or bg is None:
         sys.stderr.write("brand.primary %s cannot reach 4.5:1 contrast\n" % fmt(primary))

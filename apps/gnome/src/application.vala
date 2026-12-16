@@ -76,7 +76,7 @@ namespace Exp {
             Rgb.parse ("#FFFFFF", out light_bg);
             Rgb.parse ("#0E1116", out dark_bg);
             Contrast.shift (primary, light_bg, 4.5, out fg_light);
-            Contrast.shift (primary, dark_bg, 4.5, out fg_dark);
+            Contrast.shift (Contrast.lighten (primary), dark_bg, 4.5, out fg_dark);
             Contrast.shift (primary, white, 4.5, out bg_white);
             var dark = style_manager.dark;
             var css = "@define-color accent_bg_color %s;\n@define-color accent_fg_color #FFFFFF;\n@define-color accent_color %s;\n".printf (
