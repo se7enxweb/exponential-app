@@ -273,10 +273,10 @@ white-label configuration, never typed by hand. Sections, in this order:
       is the most prominent link of the screen: first, and styled as the primary action of the section.
    2. "Headless contract guide" → `support.headlessGuideUrl` (default
       https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md).
-   3. "OAuth for apps guide" → `support.oauthGuideUrl`. The default is the kernel guide
-      `doc/eng-us/headless/oauth-for-apps.md`. Until doc.exponential.earth publishes it, the link is the GitHub path
-      https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md. After that it becomes
-      https://doc.exponential.earth/exphelp/viewer/headless/oauth-for-apps.md.
+   3. "OAuth for apps guide" → `support.oauthGuideUrl` (default
+      https://doc.exponential.earth/exphelp/viewer/headless/authentication.md, the sign-in guide of the headless API on
+      doc.exponential.earth). Switch the default to https://doc.exponential.earth/exphelp/viewer/headless/oauth-for-apps.md
+      once the kernel guide `doc/eng-us/headless/oauth-for-apps.md` (gap G2) is published on doc.exponential.earth.
    4. "eZpedia" → `support.wikiUrl` (default https://ezpedia.exponential.earth).
    5. "exponential.earth" → `support.websiteUrl` (default https://exponential.earth).
 4. **Try it online** ("Online ausprobieren"): "Flutter web app" → `support.flutterWebUrl` (default
@@ -590,7 +590,7 @@ rebranded by replacing a file. Schema: [`config/app.config.schema.json`](../conf
     "websiteUrl": "https://exponential.earth",
     "docsUrl": "https://doc.exponential.earth",
     "headlessGuideUrl": "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md",
-    "oauthGuideUrl": "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md",
+    "oauthGuideUrl": "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md",
     "flutterWebUrl": "https://se7enxweb.github.io/exponential-app/",
     "webAppUrl": "https://se7enxweb.github.io/exponential-app/web/",
     "webAppAboutUrl": "https://se7enxweb.github.io/exponential-app/web/about"

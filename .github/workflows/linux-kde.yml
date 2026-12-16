@@ -60,7 +60,8 @@ jobs:
           python3 tools/catalog_keys.py po/exponential-app-kde.pot | sort > /tmp/committed.keys
           tools/extract-messages.sh
           python3 tools/catalog_keys.py po/exponential-app-kde.pot | sort > /tmp/current.keys
-          diff /tmp/committed.keys /tmp/current.keys || { echo "::error::run apps/kde/tools/extract-messages.sh and tools/write-de-po.py, then commit apps/kde/po"; exit 1; }
+          # (no diffutils in the container: compare the two key lists as strings)
+          [ "$(cat /tmp/committed.keys)" = "$(cat /tmp/current.keys)" ] || { echo "::error::run apps/kde/tools/extract-messages.sh and tools/write-de-po.py, then commit apps/kde/po"; exit 1; }
           python3 tools/write-de-po.py
       - uses: actions/upload-artifact@v4
         if: always()
