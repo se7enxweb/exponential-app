@@ -1,0 +1,26 @@
+PackageIdentifier: Exponential.ExponentialForWindows
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Exponential Foundation and 7x
+PublisherUrl: https://exponential.earth
+PublisherSupportUrl: https://exponential.earth/support
+PrivacyUrl: https://github.com/se7enxweb/exponential-app/blob/main/docs/privacy.md
+Author: 7x and contributors
+PackageName: Exponential for Windows
+PackageUrl: https://github.com/se7enxweb/exponential-app
+License: GPL-2.0-or-later
+LicenseUrl: https://github.com/se7enxweb/exponential-app/blob/main/LICENSE
+Copyright: Copyright (C) 1998 - 2026 Exponential Foundation and 7x and contributors
+ShortDescription: Read, edit and run any Exponential site, natively on Windows.
+Description: The native Windows app for Exponential sites (WinUI 3) with reader, editor and admin modes, offline reading, several sites, English and German. Free software; collects no data.
+Moniker: exponential
+Tags:
+  - cms
+  - content
+  - publishing
+  - editor
+  - exponential
+  - open-source
+ReleaseNotesUrl: https://github.com/se7enxweb/exponential-app/releases
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

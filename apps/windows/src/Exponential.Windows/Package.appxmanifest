@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Store identity of "Exponential for Windows" (spec section 20; separate from the Flutter Windows build, which keeps
+     earth.exponential.app). Identity Name, Publisher and PublisherDisplayName are the placeholders until the owner
+     reserves the name in Partner Center; CI replaces them from the secrets MSIX_WINUI_IDENTITY_NAME,
+     MSIX_WINUI_PUBLISHER and MSIX_WINUI_PUBLISHER_NAME (packaging/store/README.md). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ 
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity Name="earth.exponential.app.windows" Publisher="CN=Exponential" Version="0.1.0.0" />
+
+
+  <Properties>
+    <DisplayName>Exponential for Windows</DisplayName>
+    <PublisherDisplayName>Exponential</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US"/>
+    <Resource Language="de-DE"/>
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="Exponential for Windows"
+        Description="Read, edit and administer the content of any Exponential site."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\SmallTile.png" Square310x310Logo="Assets\LargeTile.png" ShortName="Exponential" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Deep links of this app (spec 3.3), its own scheme so it never claims the Flutter app's links. -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="earth.exponential.app.windows">
+            <uap:DisplayName>Exponential for Windows</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+        <!-- The shared OAuth redirect earth.exponential.app:/oauth/callback (spec section 6 and G2). -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="earth.exponential.app">
+            <uap:DisplayName>Exponential sign-in</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

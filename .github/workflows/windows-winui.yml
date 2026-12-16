@@ -1,0 +1,182 @@
+name: Windows (WinUI)
+
+# The native Windows app in apps/windows (spec 19): unit tests of the core, the app built unpackaged and walked through
+# UI Automation with the recorded answers, and the MSIX for the Microsoft Store. GitHub-hosted runners only.
+on:
+  push:
+    branches: [main]
+    # the WinUI app's own release line (owner decision, checklist 21f); v* tags are the Flutter app's
+    tags: ['windows-v*']
+    paths: ['apps/windows/**', 'config/**', 'design/**', 'contract/**', 'l10n/**', 'LICENSE', '.github/workflows/windows-winui.yml']
+  pull_request:
+    paths: ['apps/windows/**', 'config/**', 'design/**', 'contract/**', 'l10n/**', 'LICENSE', '.github/workflows/windows-winui.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-winui-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+defaults:
+  run:
+    working-directory: apps/windows
+    shell: pwsh
+
+jobs:
+  core:
+    name: Core unit tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the version (windows-v<version>)
+        if: startsWith(github.ref, 'refs/tags/windows-v')
+        run: |
+          $tag = '${{ github.ref_name }}'.Substring('windows-v'.Length)
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($tag -ne $version) { Write-Error "tag windows-v$tag does not match Directory.Build.props version $version"; exit 1 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: dotnet test tests/Exponential.Core.Tests/Exponential.Core.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+  app:
+    name: App, UI smoke tests, MSIX (${{ matrix.platform }})
+    needs: core
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: x64
+            rid: win-x64
+            uitests: true
+          - platform: ARM64
+            rid: win-arm64
+            uitests: false
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build info (spec S2)
+        run: python tool/build_info.py
+      - name: Check the icon font covers every icon name
+        run: |
+          $names = (Get-Content ../../design/icons.json | ConvertFrom-Json).PSObject.Properties.Name | Where-Object { -not $_.StartsWith('$') }
+          $table = Get-Content src/Exponential.Windows/Icons/LucideGlyphs.g.cs -Raw
+          $missing = $names | Where-Object { $table -notmatch "\[`"$_`"\]" }
+          if ($missing) { Write-Error "Not in the icon font: $missing (run tool/gen_icons.py)"; exit 1 }
+
+      - name: Build unpackaged (${{ matrix.platform }})
+        run: dotnet build src/Exponential.Windows/Exponential.Windows.csproj -c Release -p:Platform=${{ matrix.platform }} -p:RuntimeIdentifier=${{ matrix.rid }} -p:WindowsPackageType=None
+
+      - name: Crash dumps of the app (Windows Error Reporting)
+        if: matrix.uitests
+        run: |
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\Exponential.exe'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpFolder -PropertyType ExpandString -Value "$env:RUNNER_TEMP\dumps" -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpType -PropertyType DWord -Value 2 -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpCount -PropertyType DWord -Value 3 -Force | Out-Null
+
+      - name: UI Automation smoke tests (recorded answers, no live server)
+        if: matrix.uitests
+        env:
+          EXPONENTIAL_FIXTURES_DIR: ${{ github.workspace }}/contract/fixtures
+        run: |
+          $exe = Get-ChildItem -Recurse -Path src/Exponential.Windows/bin -Filter Exponential.exe | Where-Object { $_.FullName -match '${{ matrix.rid }}' } | Select-Object -First 1
+          if (-not $exe) { Write-Error 'Exponential.exe not found'; exit 1 }
+          $env:EXPONENTIAL_APP_EXE = $exe.FullName
+          dotnet test tests/Exponential.Windows.UITests/Exponential.Windows.UITests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Why the app stopped (on failure)
+        if: failure() && matrix.uitests
+        run: |
+          $dumps = Get-ChildItem "$env:RUNNER_TEMP\dumps" -Filter *.dmp -ErrorAction SilentlyContinue
+          $cdb = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe' -ErrorAction SilentlyContinue
+          Write-Host "dumps: $($dumps.Count), cdb: $($null -ne $cdb)"
+          foreach ($d in ($dumps | Select-Object -First 1)) {
+            if ($cdb) { & $cdb.FullName -z $d.FullName -c ".symfix; .reload; !analyze -v; .ecxr; kb 40; ~*kb 12; q" 2>&1 | Select-String -Pattern 'STACK_TEXT|FAULTING|EXCEPTION_CODE|ExceptionCode|BUCKET|^\s*[0-9a-f]{2} [0-9a-f`]+ ' | Select-Object -First 120 | ForEach-Object { $_.Line } }
+          }
+          Get-WinEvent -LogName Application -MaxEvents 40 | Where-Object { $_.ProviderName -match '.NET Runtime|Application Error|Windows Error Reporting' } | Format-List TimeCreated, ProviderName, Message | Out-String -Width 400
+
+      - name: Zip the unpackaged app
+        run: |
+          $dir = Get-ChildItem -Recurse -Path src/Exponential.Windows/bin -Filter Exponential.exe | Where-Object { $_.FullName -match '${{ matrix.rid }}' } | Select-Object -First 1
+          $version = (Get-Content src/Exponential.Windows/build_info.json | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path "$($dir.DirectoryName)\*" -DestinationPath "artifacts/exponential-windows-$version-${{ matrix.rid }}.zip"
+
+      - name: Store identity (only when the Partner Center secrets exist)
+        env:
+          IDENTITY_NAME: ${{ secrets.MSIX_WINUI_IDENTITY_NAME }}
+          PUBLISHER: ${{ secrets.MSIX_WINUI_PUBLISHER }}
+          PUBLISHER_NAME: ${{ secrets.MSIX_WINUI_PUBLISHER_NAME }}
+        run: python tool/apply_store_identity.py
+
+      - name: MSIX for the Microsoft Store (${{ matrix.platform }})
+        run: >
+          msbuild src/Exponential.Windows/Exponential.Windows.csproj /restore /m
+          /p:Configuration=Release /p:Platform=${{ matrix.platform }} /p:RuntimeIdentifier=${{ matrix.rid }}
+          /p:GenerateAppxPackageOnBuild=true /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageSigningEnabled=false
+          /p:AppxBundle=Never /p:AppxPackageDir=${{ github.workspace }}\apps\windows\artifacts\msix\
+
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.uitests
+        with:
+          name: crash-dumps-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dumps
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exponential-windows-${{ matrix.rid }}
+          path: |
+            apps/windows/artifacts/*.zip
+            apps/windows/artifacts/msix/**/*.msix
+            apps/windows/artifacts/msix/**/*.msixupload
+          if-no-files-found: error
+
+  release:
+    name: GitHub release (windows-v* tags only)
+    if: startsWith(github.ref, 'refs/tags/windows-v')
+    needs: app
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist }
+      - name: Checksums
+        run: |
+          mkdir -p out
+          find dist -type f \( -name '*.zip' -o -name '*.msixupload' -o -name '*.msix' \) -exec cp {} out/ \;
+          cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Release (assets attached once; a published tag is never re-cut)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::release $GITHUB_REF_NAME exists already; a published release is never changed"; exit 1
+          fi
+          # downloads through the Scarf gateway, as the other release workflows do (counts downloads, redirects to the asset)
+          gw="https://exponential.gateway.scarf.sh/${GITHUB_REPOSITORY#*/}/$GITHUB_REF_NAME"
+          {
+            echo "Native Windows app (WinUI 3). The .msixupload goes to Partner Center; the zip runs unpackaged. Checksums in SHA256SUMS."
+            echo
+            echo "### Downloads"
+            for f in out/*; do n=$(basename "$f"); echo "- [$n]($gw/$n)"; done
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" out/* -R "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Exponential for Windows ${GITHUB_REF_NAME#windows-v}" \
+            --notes-file notes.md
