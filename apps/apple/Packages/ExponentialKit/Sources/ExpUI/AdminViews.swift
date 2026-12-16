@@ -28,11 +28,11 @@ struct FeatureSetOffView: View {
 @MainActor
 @Observable
 final class AdminLoader {
-    var answer: JSONValue?
+    var answer: APIJSON?
     var error: AppError?
     var isLoading = false
 
-    func load(_ fetch: () async throws -> JSONValue) async {
+    func load(_ fetch: () async throws -> APIJSON) async {
         isLoading = true
         defer { isLoading = false }
         do {
@@ -46,7 +46,7 @@ final class AdminLoader {
 
 /// A JSON answer shown as label and value rows: what the operation answered, nothing invented.
 struct JSONRows: View {
-    let value: JSONValue
+    let value: APIJSON
     var depth = 0
 
     var body: some View {
@@ -97,12 +97,12 @@ public struct AdminDashboardView: View {
     @Environment(AppModel.self) private var model
     let services: SiteServices
     let open: (ShellSection) -> Void
-    @State private var health: JSONValue?
-    @State private var inbox: JSONValue?
+    @State private var health: APIJSON?
+    @State private var inbox: APIJSON?
     @State private var unread: Int?
     @State private var published: Int?
-    @State private var popular: [JSONValue] = []
-    @State private var cache: JSONValue?
+    @State private var popular: [APIJSON] = []
+    @State private var cache: APIJSON?
 
     public init(services: SiteServices, open: @escaping (ShellSection) -> Void) {
         self.services = services
@@ -486,7 +486,7 @@ public struct CacheView: View {
     @State private var tags = ""
     @State private var confirmAll = false
     @State private var confirmTags = false
-    @State private var lastPurge: JSONValue?
+    @State private var lastPurge: APIJSON?
 
     public init(services: SiteServices) {
         self.services = services
@@ -552,7 +552,7 @@ public struct SystemView: View {
     @Environment(AppModel.self) private var model
     let services: SiteServices
     @State private var version: APIVersion?
-    @State private var health: JSONValue?
+    @State private var health: APIJSON?
     @State private var healthError: AppError?
     @State private var copied = false
 

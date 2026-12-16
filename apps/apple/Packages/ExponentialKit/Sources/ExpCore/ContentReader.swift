@@ -7,6 +7,8 @@ import FoundationNetworking
 import ExponentialClient
 
 public typealias ContentItem = ExponentialClient.Content
+/// JSON as the client reads it, for the layers that do not import the client.
+public typealias APIJSON = ExponentialClient.JSONValue
 public typealias ContentLocation = ExponentialClient.Location
 public typealias ContentClassField = ExponentialClient.ContentClassField
 public typealias ContentPage = ExponentialClient.ContentPage

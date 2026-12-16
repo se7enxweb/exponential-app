@@ -11,10 +11,10 @@ struct VersionsView: View {
     @Environment(\.dismiss) private var dismiss
     let services: SiteServices
     let content: ContentItem
-    @State private var versions: [JSONValue] = []
+    @State private var versions: [APIJSON] = []
     @State private var error: AppError?
     @State private var selected: Set<Int> = []
-    @State private var diff: JSONValue?
+    @State private var diff: APIJSON?
 
     private var editorial: EditorialService { EditorialService(operations: services.operations) }
     private var setOn: Bool { model.currentCapabilities?.featureSets.contains("editorial") ?? false }
