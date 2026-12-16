@@ -67,6 +67,16 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
     secrets `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_NAME` (`store/windows/README.md`).
 20. Age rating (IARC questionnaire), privacy policy URL, listing texts from `store/metadata`.
 21. Upload the MSIX that CI builds. Microsoft signs it at submission.
+21a. **Native Windows app (WinUI 3)**, a separate product: reserve **"Exponential for Windows"** as a new app.
+21b. Copy its identity into the secrets `MSIX_WINUI_IDENTITY_NAME`, `MSIX_WINUI_PUBLISHER` and
+     `MSIX_WINUI_PUBLISHER_NAME`.
+21c. Use the listing texts in `apps/windows/packaging/store/{en-US,de-DE}/listing.json`.
+21d. Upload the x64 and ARM64 `.msixupload` files from a CI run of main.
+21e. winget: either the `msstore` source (no certificate of ours needed) or a signed MSIX on GitHub releases. The
+     manifests in `apps/windows/packaging/winget` are prepared and not submitted.
+21f. **Decision: release tags of the WinUI app.** `v*` tags release the Flutter app. Recommendation: `windows-v*` tags
+     for the WinUI MSIX and zip assets, as its own release line. They do not match `v*`, and each app keeps its own
+     version numbers.
 
 ## E. Flathub
 
