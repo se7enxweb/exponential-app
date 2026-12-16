@@ -74,9 +74,8 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
 21d. Upload the x64 and ARM64 `.msixupload` files from a CI run of main.
 21e. winget: either the `msstore` source (no certificate of ours needed) or a signed MSIX on GitHub releases. The
      manifests in `apps/windows/packaging/winget` are prepared and not submitted.
-21f. **Decision: release tags of the WinUI app.** `v*` tags release the Flutter app. Recommendation: `windows-v*` tags
-     for the WinUI MSIX and zip assets, as its own release line. They do not match `v*`, and each app keeps its own
-     version numbers.
+21f. **Release tags (decided, owner 2026-12-16):** the WinUI app releases on its own tag line `windows-v*`, for
+     example `windows-v0.1.0`. `v*` stays the Flutter app's. The other native apps use `apple-v*` and `linux-v*`.
 
 ## E. Flathub
 
