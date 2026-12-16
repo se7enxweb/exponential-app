@@ -64,6 +64,12 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+      # The image ships the SDK in a lower overlay layer; updating it to a newer build then fails with
+      # "Invalid cross-device link". Copying the installation up into the writable layer first avoids it.
+      - name: Writable Flatpak installation
+        run: |
+          mv /var/lib/flatpak /var/lib/flatpak.image
+          cp -a /var/lib/flatpak.image /var/lib/flatpak
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: exponential-gnome.flatpak
