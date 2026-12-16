@@ -74,5 +74,14 @@
   "winUseSite": "Diese Website verwenden",
   "winVatIncluded": "MwSt. enthalten",
   "winVatType": "MwSt.-Satz",
-  "winYes": "Ja"
+  "winYes": "Ja",
+  "winDocumentation": "Dokumentation",
+  "winDocsSite": "doc.exponential.earth — Dokumentation",
+  "winHeadlessGuide": "Leitfaden zum Headless-Vertrag",
+  "winOAuthGuide": "Leitfaden OAuth für Apps",
+  "winTryOnline": "Online ausprobieren",
+  "winTryOnlineDemo": "Flutter-Web-App",
+  "winTryOnlineWeb": "Web-App",
+  "winHelpDocs": "Hilfe & Dokumentation",
+  "winTryOnlineWebAbout": "Über die Web-App"
 }

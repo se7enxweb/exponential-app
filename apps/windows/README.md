@@ -108,7 +108,8 @@ Replace `design/brand/app-icon-1024.png`, run `python tool/gen_assets.py` and `p
 | A1 Dashboard, A2 Approvals, A3 Notifications (badge polled every 5 min), A4 Users, A5 Cache, A6 System | done; A2–A6 are hidden in the menu when their set is off and the dashboard explains how to switch them on |
 | Light/dark/high contrast (Windows contrast themes and the in-app option), text size 85–200 %, Narrator, keyboard (`/`, Ctrl+S, Ctrl+Enter, Esc, F5) | done |
 | EN + DE, white-label configuration, deep links (`earth.exponential.app.windows:/browse/97`) | done |
-| S2 About (generated build info, full GPL text, contributors, components, support, extending, build your own) | done |
+| S2 About (generated build info; Documentation and Try it online under the version block; full GPL text, contributors, components, support, extending, build your own) | done |
+| doc.exponential.earth in three places: About, Settings "Help & documentation", the menu item "Documentation" (F1) | done; the UI test asserts the links of S2 |
 | Push notifications (G7), Universal links (G9), widgets | later |
 
 ## Deviations from the spec

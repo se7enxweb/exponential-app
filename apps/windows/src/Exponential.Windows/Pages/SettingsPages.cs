@@ -27,6 +27,10 @@ public sealed class SettingsPage : ExpPage
         Account();
         Appearance();
         Offline();
+        Body.Children.Add(Ui.Heading(S["winHelpDocs"], 2));
+        var help = Ui.Button(S["winDocsSite"], "openExternal", () => _ = Platform.OpenAsync(new Uri(Services.Config.Support.DocsUrl)), automationId: "SettingsDocs");
+        ToolTipService.SetToolTip(help, Services.Config.Support.DocsUrl + " (F1)");
+        Body.Children.Add(help);
         Body.Children.Add(Ui.Heading(S["settingsAbout"], 2));
         Body.Children.Add(Ui.Text(S["settingsPrivacy"], "body"));
         Body.Children.Add(Ui.Row(8,
@@ -269,6 +273,23 @@ public sealed class AboutPage : ExpPage
             Toast(S["aboutCopied"]);
         }, automationId: "CopyVersion"));
 
+        // Documentation (spec S2 section 3): directly under the version block, the documentation site first and prominent
+        Body.Children.Add(Ui.Heading(S["winDocumentation"], 2));
+        var docs = Ui.Button(S["winDocsSite"], "openExternal", () => _ = Platform.OpenAsync(new Uri(c.Support.DocsUrl)), accent: true, automationId: "AboutDocs");
+        AutomationProperties.SetHelpText(docs, c.Support.DocsUrl);
+        ToolTipService.SetToolTip(docs, c.Support.DocsUrl);
+        Body.Children.Add(Ui.Column(2, docs, Ui.Text(c.Support.DocsUrl, "footnote", selectable: true)));
+        Body.Children.Add(Link(S["winHeadlessGuide"], c.Support.HeadlessGuideUrl, "AboutHeadlessGuide"));
+        Body.Children.Add(Link(S["winOAuthGuide"], c.Support.OAuthGuideUrl, "AboutOAuthGuide"));
+        Body.Children.Add(Link("eZpedia", c.Support.WikiUrl, "AboutEzpedia"));
+        Body.Children.Add(Link("exponential.earth", c.Support.WebsiteUrl, "AboutWebsiteTop"));
+
+        // Try it online (spec S2 section 4)
+        Body.Children.Add(Ui.Heading(S["winTryOnline"], 2));
+        Body.Children.Add(Link(S["winTryOnlineDemo"], c.Support.TryOnlineUrl, "AboutTryOnline"));
+        Body.Children.Add(Link(S["winTryOnlineWeb"], c.Support.TryWebUrl, "AboutTryWeb"));
+        Body.Children.Add(Link(S["winTryOnlineWebAbout"], c.Support.WebAppAboutUrl, "AboutTryWebAbout"));
+
         // 3 Copyright
         Body.Children.Add(Ui.Heading(S["aboutCopyright"], 2));
         Body.Children.Add(Ui.Text(c.CopyrightLine(b.BuildYear), "body", selectable: true));
@@ -322,6 +343,15 @@ public sealed class AboutPage : ExpPage
         Body.Children.Add(Ui.Heading(S["aboutLinks"], 2));
         Body.Children.Add(Ui.Link(S["aboutWebsite"], new Uri(c.Support.WebsiteUrl)));
         Body.Children.Add(Ui.Link(S["aboutDocs"], new Uri(c.Support.DocsUrl)));
+    }
+
+    /// <summary>A visible link with its label and its address (spec S2); the address is also its help text.</summary>
+    static FrameworkElement Link(string label, string url, string automationId)
+    {
+        var l = Ui.Link(label, new Uri(url));
+        AutomationProperties.SetAutomationId(l, automationId);
+        AutomationProperties.SetHelpText(l, url);
+        return Ui.Column(0, l, Ui.Text(url, "footnote", selectable: true));
     }
 
     static async Task<string?> ReadBundledAsync(string relative)

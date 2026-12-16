@@ -80,7 +80,7 @@ public sealed class SmokeTests(AppFixture app)
     [Fact]
     public void ReaderNavigationIsNamed()
     {
-        foreach (var id in new[] { "NavHome", "NavBrowse", "NavSearch", "NavSaved", "NavSettings", "NavAbout", "SiteSwitcher", "AccountButton" })
+        foreach (var id in new[] { "NavHome", "NavBrowse", "NavSearch", "NavSaved", "NavSettings", "NavDocs", "NavAbout", "SiteSwitcher", "AccountButton" })
         {
             var e = app.ById(id);
             Assert.NotNull(e);
@@ -116,13 +116,22 @@ public sealed class SmokeTests(AppFixture app)
         Assert.True(block is not null, "No VersionBlock" + (app.App.HasExited ? " (the app has exited)" : ""));
         Assert.Matches(@"\d+\.\d+\.\d+", block!.Name);
         Assert.NotNull(app.ById("CopyVersion"));
+        // Documentation and Try it online, under the version block (owner requirement)
+        var missing = new[] { "AboutDocs", "AboutHeadlessGuide", "AboutOAuthGuide", "AboutEzpedia", "AboutWebsiteTop", "AboutTryOnline", "AboutTryWeb", "AboutTryWebAbout" }
+            .Where(id => app.ById(id, 10) is null).ToList();
+        Assert.True(missing.Count == 0, "Not found: " + string.Join(", ", missing));
+        // the required test of spec S2: links to the documentation and the two online demos
+        Assert.Contains("doc.exponential.earth", app.ById("AboutDocs")!.Name);
+        Assert.Equal("https://doc.exponential.earth", app.ById("AboutDocs")!.HelpText);
+        Assert.Equal("https://se7enxweb.github.io/exponential-app/", app.ById("AboutTryOnline")!.HelpText);
+        Assert.Equal("https://se7enxweb.github.io/exponential-app/web/", app.ById("AboutTryWeb")!.HelpText);
     }
 
     [Fact]
     public void SettingsOffersAppearanceLanguageAndTextSize()
     {
         app.Go("NavSettings");
-        var missing = new[] { "Theme", "HighContrast", "Language", "TextSize", "ClearOffline" }.Where(id => app.ById(id, 10) is null).ToList();
+        var missing = new[] { "SettingsDocs", "Theme", "HighContrast", "Language", "TextSize", "ClearOffline" }.Where(id => app.ById(id, 10) is null).ToList();
         Assert.True(missing.Count == 0, "Not found: " + string.Join(", ", missing) + (app.App.HasExited ? " (the app has exited)" : ""));
     }
 

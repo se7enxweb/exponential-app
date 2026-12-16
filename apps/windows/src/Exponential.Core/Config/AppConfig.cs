@@ -27,7 +27,17 @@ public sealed record AppConfig
         string SupportUrl, string PrivacyUrl, string SourceUrl, string CopyrightHolder, int CopyrightStartYear);
 
     public sealed record SupportLinks(string ForumUrl, string WikiUrl, string IssuesUrl, string CommercialUrl,
-        string WebsiteUrl, string DocsUrl);
+        string WebsiteUrl, string DocsUrl)
+    {
+        /// <summary>The headless contract guide on the documentation site (S2 "Documentation").</summary>
+        public string HeadlessGuideUrl { get; init; } = "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md";
+        /// <summary>The OAuth guide for apps; on GitHub until it is published on the documentation site.</summary>
+        public string OAuthGuideUrl { get; init; } = "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md";
+        /// <summary>S2 "Try it online": the hosted demos.</summary>
+        public string TryOnlineUrl { get; init; } = "https://se7enxweb.github.io/exponential-app/";
+        public string TryWebUrl { get; init; } = "https://se7enxweb.github.io/exponential-app/web/";
+        public string WebAppAboutUrl { get; init; } = "https://se7enxweb.github.io/exponential-app/web/about";
+    }
 
     public sealed record BrandInfo(string Primary, string Secondary, string? FontFamily);
 
@@ -93,7 +103,14 @@ public sealed record AppConfig
             S(sup, "issuesUrl", "https://github.com/se7enxweb/exponential-app/issues"),
             S(sup, "commercialUrl", "https://se7enx.com"),
             S(sup, "websiteUrl", "https://exponential.earth"),
-            S(sup, "docsUrl", "https://doc.exponential.earth"));
+            S(sup, "docsUrl", "https://doc.exponential.earth"))
+        {
+            HeadlessGuideUrl = S(sup, "headlessGuideUrl", S(sup, "docsUrl", "https://doc.exponential.earth").TrimEnd('/') + "/exphelp/viewer/headless/headless-contract.md"),
+            OAuthGuideUrl = S(sup, "oauthGuideUrl", "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md"),
+            TryOnlineUrl = S(sup, "flutterWebUrl", S(sup, "tryOnlineUrl", "https://se7enxweb.github.io/exponential-app/")),
+            TryWebUrl = S(sup, "webAppUrl", S(sup, "tryWebUrl", "https://se7enxweb.github.io/exponential-app/web/")),
+            WebAppAboutUrl = S(sup, "webAppAboutUrl", "https://se7enxweb.github.io/exponential-app/web/about"),
+        };
 
         var brandNode = root.Get("brand");
         var brand = new BrandInfo(S(brandNode, "primary", "#F15A28"), S(brandNode, "secondary", "#1F5FD6"), brandNode.Str("fontFamily"));

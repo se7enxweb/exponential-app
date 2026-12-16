@@ -74,5 +74,14 @@
   "winUseSite": "Use this site",
   "winVatIncluded": "VAT included",
   "winVatType": "VAT type",
-  "winYes": "Yes"
+  "winYes": "Yes",
+  "winDocumentation": "Documentation",
+  "winDocsSite": "doc.exponential.earth — Documentation",
+  "winHeadlessGuide": "Headless contract guide",
+  "winOAuthGuide": "OAuth for apps guide",
+  "winTryOnline": "Try it online",
+  "winTryOnlineDemo": "Flutter web app",
+  "winTryOnlineWeb": "Web app",
+  "winHelpDocs": "Help & documentation",
+  "winTryOnlineWebAbout": "About the web app"
 }

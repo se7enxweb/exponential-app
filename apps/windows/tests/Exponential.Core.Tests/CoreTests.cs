@@ -31,6 +31,13 @@ public class ConfigTests
         Assert.Equal("earth.exponential.app:/oauth/callback", c.SchemeRedirectUri);
         Assert.Equal("http://127.0.0.1:47913/oauth/callback", c.LoopbackRedirectUri);
         Assert.Contains(c.Sites.List, s => s.Id == "demo");
+        Assert.Equal("https://doc.exponential.earth", c.Support.DocsUrl);
+        Assert.Equal("https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md", c.Support.HeadlessGuideUrl);
+        Assert.EndsWith("/doc/eng-us/headless/oauth-for-apps.md", c.Support.OAuthGuideUrl);
+        Assert.Equal("https://ezpedia.exponential.earth", c.Support.WikiUrl);
+        Assert.Equal("https://se7enxweb.github.io/exponential-app/", c.Support.TryOnlineUrl);
+        Assert.Equal("https://se7enxweb.github.io/exponential-app/web/", c.Support.TryWebUrl);
+        Assert.Equal("https://se7enxweb.github.io/exponential-app/web/about", c.Support.WebAppAboutUrl);
     }
 
     [Fact]

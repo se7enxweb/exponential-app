@@ -153,6 +153,9 @@ public sealed class MainWindow : Window
         var escape = new KeyboardAccelerator { Key = VirtualKey.Escape };
         escape.Invoked += (_, e) => { e.Handled = Navigator.GoBack(); };
         _root.KeyboardAccelerators.Add(escape);
+        var f1 = new KeyboardAccelerator { Key = VirtualKey.F1 };
+        f1.Invoked += (_, e) => { OpenDocs(); e.Handled = true; };
+        _root.KeyboardAccelerators.Add(f1);
         _root.CharacterReceived -= OnCharacterReceived;
         _root.CharacterReceived += OnCharacterReceived;
         _root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
@@ -391,6 +394,12 @@ public sealed class MainWindow : Window
         var settings = new NavigationViewItem { Content = s["navSettings"], Icon = Ui.Icon("settings"), Tag = "/settings" };
         AutomationProperties.SetAutomationId(settings, "NavSettings");
         _nav.FooterMenuItems.Add(settings);
+        // the documentation site in the app's menu (F1 opens it too); it opens in the browser
+        var docs = new NavigationViewItem { Content = s["winDocumentation"], Icon = Ui.Icon("openExternal"), Tag = "docs", SelectsOnInvoked = false };
+        AutomationProperties.SetAutomationId(docs, "NavDocs");
+        AutomationProperties.SetHelpText(docs, _app.Config.Support.DocsUrl);
+        ToolTipService.SetToolTip(docs, _app.Config.Support.DocsUrl + " (F1)");
+        _nav.FooterMenuItems.Add(docs);
         var about = new NavigationViewItem { Content = s["aboutTitle"], Icon = Ui.Icon("about"), Tag = "/about" };
         AutomationProperties.SetAutomationId(about, "NavAbout");
         _nav.FooterMenuItems.Add(about);
@@ -399,9 +408,13 @@ public sealed class MainWindow : Window
     void OnItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         if (args.InvokedItemContainer?.Tag is not string tag) return;
+        if (tag == "docs") { OpenDocs(); return; }
         _currentTag = tag;
         if (Route.ParsePath(tag) is { } route) Navigator.Navigate(route);
     }
+
+    /// <summary>doc.exponential.earth (support.docsUrl) in the browser: the menu item and F1.</summary>
+    public void OpenDocs() => _ = Platform.OpenAsync(new Uri(_app.Config.Support.DocsUrl));
 
     bool _syncingSelection;
     string? _currentTag;
@@ -409,6 +422,7 @@ public sealed class MainWindow : Window
     void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (_syncingSelection || args.SelectedItemContainer?.Tag is not string tag || tag == _currentTag) return;
+        if (tag == "docs") { OpenDocs(); SyncSelection(_currentTag); return; }
         if (Route.ParsePath(tag) is { } route) Navigator.Navigate(route);
     }
 
