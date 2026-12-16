@@ -134,9 +134,9 @@ public partial class App : Application
 
         // one merged dictionary holds the tokens; a change replaces it as a whole
         var tokens = new ResourceDictionary();
-        tokens.ThemeDictionaries.Add("Light", Dictionary(light));
-        tokens.ThemeDictionaries.Add("Default", Dictionary(light));
-        tokens.ThemeDictionaries.Add("Dark", Dictionary(dark));
+        tokens.ThemeDictionaries["Light"] = Dictionary(light);
+        tokens.ThemeDictionaries["Default"] = Dictionary(light);
+        tokens.ThemeDictionaries["Dark"] = Dictionary(dark);
 
         // the brand as accent: dark shades for the light theme (white text on them), light shades for the dark theme
         var brand = Rgb.Parse(Services.Config.Brand.Primary);
@@ -148,15 +148,15 @@ public partial class App : Application
         var l1 = Accessible.Adjust(Rgb.Parse(t.Dark.GetValueOrDefault("primary", "#F7A489")), darkBg, 4.5);
         var l2 = Accessible.Adjust(l1, darkBg, 6.0);
         var l3 = Accessible.Adjust(l2, darkBg, 8.0);
-        tokens.Add("SystemAccentColor", C(brand));
-        tokens.Add("SystemAccentColorDark1", C(d1));
-        tokens.Add("SystemAccentColorDark2", C(d2));
-        tokens.Add("SystemAccentColorDark3", C(d3));
-        tokens.Add("SystemAccentColorLight1", C(l1));
-        tokens.Add("SystemAccentColorLight2", C(l2));
-        tokens.Add("SystemAccentColorLight3", C(l3));
-        tokens.Add("ControlContentThemeFontSize", 14 * Ui.TextScale);
-        tokens.Add("ContentControlFontSize", 14 * Ui.TextScale);
+        tokens["SystemAccentColor"] = C(brand);
+        tokens["SystemAccentColorDark1"] = C(d1);
+        tokens["SystemAccentColorDark2"] = C(d2);
+        tokens["SystemAccentColorDark3"] = C(d3);
+        tokens["SystemAccentColorLight1"] = C(l1);
+        tokens["SystemAccentColorLight2"] = C(l2);
+        tokens["SystemAccentColorLight3"] = C(l3);
+        tokens["ControlContentThemeFontSize"] = 14 * Ui.TextScale;
+        tokens["ContentControlFontSize"] = 14 * Ui.TextScale;
 
         if (_tokens is not null) Resources.MergedDictionaries.Remove(_tokens);
         Resources.MergedDictionaries.Add(tokens);
@@ -171,11 +171,11 @@ public partial class App : Application
             Rgb rgb;
             try { rgb = Rgb.Parse(value); }
             catch (FormatException) { continue; }
-            d.Add("Exp" + char.ToUpperInvariant(name[0]) + name[1..] + "Brush", new SolidColorBrush(C(rgb)));
+            d["Exp" + char.ToUpperInvariant(name[0]) + name[1..] + "Brush"] = new SolidColorBrush(C(rgb));
         }
         var primary = colors.TryGetValue("primary", out var p) ? Rgb.Parse(p) : new Rgb(0xF1, 0x5A, 0x28);
-        d.Add("ExpOnPrimaryBrush", new SolidColorBrush(C(Accessible.OnColor(primary))));
-        if (!colors.ContainsKey("primaryText")) d.Add("ExpPrimaryTextBrush", new SolidColorBrush(C(primary)));
+        d["ExpOnPrimaryBrush"] = new SolidColorBrush(C(Accessible.OnColor(primary)));
+        if (!colors.ContainsKey("primaryText")) d["ExpPrimaryTextBrush"] = new SolidColorBrush(C(primary));
         return d;
     }
 
