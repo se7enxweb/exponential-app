@@ -12,6 +12,5 @@ Two ways, the owner chooses one:
    `InstallerSha256` (`winget hash <file>`), `SignatureSha256` (`winget hash --msix <file>`) and `PackageFamilyName`,
    check with `winget validate --manifest <folder>`, and open a pull request to microsoft/winget-pkgs.
 
-The release tag in the URLs (`windows-v0.1.0`) is a proposal: the repository's `v*` tags belong to the Flutter
-builds, so the Windows app needs its own tag prefix or attaches its MSIX to the shared release (decision in
-`store/OWNER-CHECKLIST.md`).
+The WinUI app releases on its own tag line `windows-v*` (owner decision, checklist 21f); `v*` tags are the Flutter
+app's. A `windows-v<version>` tag makes CI attach the zips, the MSIX upload packages and `SHA256SUMS` to its release.
