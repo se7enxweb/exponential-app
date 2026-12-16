@@ -229,13 +229,14 @@ class AppState extends ChangeNotifier {
       ops = await SiteApi.guard(api.operationIds);
     } catch (_) {}
     try {
-      info = await SiteApi.guard(() => EditorOps(api).session());
+      final i = await SiteApi.guard(() => EditorOps(api).session());
+      info = i;
       final a = authFor(s);
-      if (!info.anonymous && a.session.userId != info.userId) {
+      if (!i.anonymous && a.session.userId != i.userId) {
         await a.save(a.session
-          ..userId = info.userId
-          ..login = info.login
-          ..userName = info.name);
+          ..userId = i.userId
+          ..login = i.login
+          ..userName = i.name);
       }
     } catch (_) {}
     final signedIn = authFor(s).session.signedIn && !(info?.anonymous ?? true);

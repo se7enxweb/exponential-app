@@ -1,0 +1,16 @@
+{
+  "locale": "en-US",
+  "name": "Exponential",
+  "subtitle": "Read, edit and run your site",
+  "promotional_text": "Your Exponential sites in your pocket: read, write, publish and keep an eye on everything. Free software.",
+  "short_description": "Read, edit and run any Exponential site: reader, editor and admin in one free app.",
+  "keywords": "cms,content,publishing,editor,website,blog,news,exponential,open source,admin",
+  "category_primary": "Productivity",
+  "category_secondary": "News",
+  "support_url": "https://exponential.earth/support",
+  "marketing_url": "https://exponential.earth",
+  "privacy_url": "https://exponential.earth/privacy",
+  "copyright": "GPL-2.0-or-later, the Exponential project",
+  "description": "Exponential brings any Exponential site to your phone, tablet, desktop and browser. It is one app with three modes.\n\nREAD\n• Browse the whole content tree of a site, with breadcrumbs\n• Rich text, images with zoom, files, links, maps and related content, rendered natively\n• Fast search with filters and recent searches\n• Bookmarks and share links that work for everyone\n• Offline reading: everything you have read stays available, and you can pin articles to keep them\n• Several sites side by side\n\nEDIT (sign in with your site account)\n• Create content anywhere you are allowed to: choose a place, then a type\n• A form built from the content class, with a field editor for each kind of field: text, rich text, numbers, dates, links, choices, keywords, related content, images and files\n• Save drafts and publish them; when someone else published first, you choose what happens\n• Upload photos with alternative text\n• Locations, translations and version history with a field-by-field comparison\n\nRUN (for administrators)\n• Dashboard with system health, waiting approvals, unread notifications and publishing statistics\n• Approve or reject content, comment\n• Notifications, user lookup, cache purge, system status\n\nThe app only offers what your site offers. It never shows a screen that cannot work, and it explains how an administrator can switch a feature on.\n\nBUILT FOR EVERYONE\n• Screen readers, text up to 200 %, high contrast, light and dark\n• English and German\n• Your password is entered only on your site's own sign-in page\n\nFREE SOFTWARE\nExponential is free software under the GNU General Public License v2.0 or later. It collects no data and contains no tracking. Organizations can rebrand it with a single configuration file.\n\nRequires a site running Exponential 6.0.15 or later with its content API switched on.",
+  "release_notes": "First release: reader, editor and admin modes, offline reading, bookmarks, several sites, English and German."
+}

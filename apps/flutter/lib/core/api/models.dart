@@ -97,8 +97,8 @@ class ImageValue {
   }
 }
 
-class Page {
-  Page(this.items, {this.nextCursor, this.next});
+class ItemPage {
+  ItemPage(this.items, {this.nextCursor, this.next});
   final List<Item> items;
   final String? nextCursor;
   final String? next;

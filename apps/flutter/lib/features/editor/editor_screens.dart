@@ -238,13 +238,12 @@ class _MediaScreenState extends State<MediaScreen> {
   }
 
   Future<void> _add() async {
-    final r = await FilePicker.platform.pickFiles(withData: true, allowMultiple: true, type: FileType.image);
-    if (r == null) return;
-    setState(() {
-      for (final f in r.files) {
-        if (f.bytes != null) _files.add(_Upload(f.name, f.bytes!, mimeFromName(f.name)));
-      }
-    });
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    final picked = <_Upload>[];
+    for (final f in files) {
+      picked.add(_Upload(f.name, await f.readAsBytes(), mimeFromName(f.name)));
+    }
+    if (picked.isNotEmpty) setState(() => _files.addAll(picked));
   }
 
   Future<void> _upload() async {

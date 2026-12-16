@@ -54,14 +54,14 @@ class SiteApi {
     return _map(r, (j) => Item(j));
   }
 
-  Future<Fetched<Page>> children(int locationId,
+  Future<Fetched<ItemPage>> children(int locationId,
       {bool cached = false, int limit = 25, int? offset, String? cursor, String? sort, String? order, String? classes}) async {
     final r = await _content(cached).listChildrenWithHttpInfo(locationId,
         imageAliases: imageAliases, limit: limit, offset: offset, cursor: cursor, sort: sort, order: order, class_: classes);
     return _map(r, _page);
   }
 
-  Future<Fetched<Page>> search(String q,
+  Future<Fetched<ItemPage>> search(String q,
       {bool cached = false, String? classes, int? parentLocationId, int limit = 25, String? cursor, int? offset}) async {
     final r = await _content(cached).searchWithHttpInfo(q,
         class_: classes,
@@ -194,9 +194,9 @@ class SiteApi {
 
   // ---------------------------------------------------------------- helpers
 
-  Page _page(Map<String, dynamic> j) {
+  ItemPage _page(Map<String, dynamic> j) {
     final links = j['links'];
-    return Page(
+    return ItemPage(
       (j['items'] as List? ?? const []).whereType<Map>().map((m) => Item(m.cast<String, dynamic>())).toList(),
       nextCursor: j['nextCursor'] as String?,
       next: links is Map ? links['next'] as String? : null,

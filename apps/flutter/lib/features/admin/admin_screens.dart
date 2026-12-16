@@ -15,7 +15,7 @@ import '../editor/pickers.dart';
 
 /// Loads one feature-set answer; shows the feature-off card when the operation is not listed.
 class _SetLoader extends StatefulWidget {
-  const _SetLoader({required this.op, required this.setting, required this.load, required this.builder});
+  const _SetLoader({super.key, required this.op, required this.setting, required this.load, required this.builder});
   final String op;
   final String setting;
   final Future<Map<String, dynamic>> Function(AppState app) load;

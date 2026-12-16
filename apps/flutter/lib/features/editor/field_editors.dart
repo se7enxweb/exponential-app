@@ -376,11 +376,10 @@ class _FileEditor extends StatelessWidget {
   }
 
   Future<void> _pickFile() async {
-    final r = await FilePicker.platform.pickFiles(withData: true, type: _image ? FileType.image : FileType.any);
-    final f = r?.files.firstOrNull;
-    if (f == null || f.bytes == null) return;
+    final f = await FilePicker.pickFile(type: _image ? FileType.image : FileType.any);
+    if (f == null) return;
     state
-      ..bytes = f.bytes
+      ..bytes = await f.readAsBytes()
       ..filename = f.name
       ..mimeType = _mimeFromName(f.name);
     onChanged();

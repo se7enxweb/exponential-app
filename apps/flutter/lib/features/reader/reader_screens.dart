@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.app;
     final site = app.site!;
-    return SwrBuilder<(Item, Page)>(
+    return SwrBuilder<(Item, ItemPage)>(
       reloadKey: site.id,
       load: ({required cached}) async {
         final root = await app.api.resolve('/', cached: cached);
@@ -493,8 +493,7 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   late final _q = TextEditingController(text: widget.initialQuery ?? '');
   Timer? _debounce;
-  Page? _page;
-  Object? _error;
+  ItemPage? _page;
   bool _loading = false;
   bool _offline = false;
   String? _class;
@@ -524,10 +523,7 @@ class _SearchScreenState extends State<SearchScreen> {
       setState(() => _page = null);
       return;
     }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    setState(() => _loading = true);
     final app = context.app;
     try {
       final f = await SiteApi.guard(() => app.api.search(q, classes: _class));
@@ -537,12 +533,11 @@ class _SearchScreenState extends State<SearchScreen> {
         _offline = false;
       });
       unawaited(app.addRecentSearch(q));
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       // spec R4: offline searches the names of cached bookmarks
       final ql = q.toLowerCase();
       setState(() {
-        _error = e;
         _offline = true;
         _offlineHits = app.bookmarks.where((b) => b.name.toLowerCase().contains(ql)).map((b) => '${b.contentId}|${b.name}').toList();
       });
@@ -622,7 +617,7 @@ class _SearchScreenState extends State<SearchScreen> {
     ]);
   }
 
-  Widget _results(BuildContext context, dynamic l, AppState app, Page? page) {
+  Widget _results(BuildContext context, dynamic l, AppState app, ItemPage? page) {
     if (_offline) {
       return ListView(children: [
         const OfflineBanner(),

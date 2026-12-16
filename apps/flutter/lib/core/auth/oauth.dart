@@ -83,7 +83,7 @@ class OAuthSignIn {
       try {
         err = (jsonDecode(r.body) as Map<String, dynamic>)['error'] as String?;
       } catch (_) {}
-      throw ApiError(ApiErrorKind.kindFor(r.statusCode, err), status: r.statusCode, code: err, message: err);
+      throw ApiError(ApiError.kindFor(r.statusCode, err), status: r.statusCode, code: err, message: err);
     }
     final s = SiteAuth.applyTokenAnswer(Session(siteId: site.id), jsonDecode(r.body) as Map<String, dynamic>);
     await auth.save(s);
