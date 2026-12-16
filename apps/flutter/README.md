@@ -40,7 +40,7 @@ release. A pushed tag is permanent: fix a mistake with the next version.
 Edit `config/app.config.json` (schema: `config/app.config.schema.json`) and copy it to
 `apps/flutter/assets/config/`. Replace `assets/brand/*`. For a web build, replacing `app.config.json` next to
 `index.html` is enough. The platform ids (Android `applicationId`, iOS/macOS bundle id, URL scheme) are set in the
-platform folders. `tool/rebrand.sh` writes them from the configuration.
+platform folders. `python3 tool/rebrand.py` writes them, and the launcher icons, from the configuration.
 
 ## Deviations from the spec (0.1.0)
 

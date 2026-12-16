@@ -144,7 +144,8 @@ jobs:
       - run: flutter build macos --release --build-name=${{ needs.version.outputs.version }} --build-number=${{ needs.version.outputs.build }} --dart-define=APP_VERSION=${{ needs.version.outputs.version }}
       - run: |
           mkdir -p ../../dist
-          ditto -c -k --keepParent "build/macos/Build/Products/Release/exponential_app.app" ../../dist/exponential-app-${{ needs.version.outputs.version }}-macos-unsigned.zip
+          app=$(ls -d build/macos/Build/Products/Release/*.app | head -1)
+          ditto -c -k --keepParent "$app" ../../dist/exponential-app-${{ needs.version.outputs.version }}-macos-unsigned.zip
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: dist/* }
 

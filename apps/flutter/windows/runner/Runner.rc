@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "earth.exponential" "\0"
-            VALUE "FileDescription", "exponential_app" "\0"
+            VALUE "CompanyName", "Exponential" "\0"
+            VALUE "FileDescription", "Exponential" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "exponential_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 earth.exponential. All rights reserved." "\0"
+            VALUE "LegalCopyright", "GPL-2.0-or-later" "\0"
             VALUE "OriginalFilename", "exponential_app.exe" "\0"
-            VALUE "ProductName", "exponential_app" "\0"
+            VALUE "ProductName", "Exponential" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

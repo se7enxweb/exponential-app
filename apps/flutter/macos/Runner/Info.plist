@@ -28,5 +28,16 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>earth.exponential.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>earth.exponential.app</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

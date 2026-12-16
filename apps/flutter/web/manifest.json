@@ -1,11 +1,11 @@
 {
-    "name": "exponential_app",
-    "short_name": "exponential_app",
+    "name": "Exponential",
+    "short_name": "Exponential",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "The Exponential App",
+    "background_color": "#FFFFFF",
+    "theme_color": "#F15A28",
+    "description": "Exponential: read, edit and run your Exponential site.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
