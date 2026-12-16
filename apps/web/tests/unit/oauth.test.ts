@@ -1,0 +1,57 @@
+import { beginSignIn, completeSignIn } from '../../src/auth/oauth';
+import type { SiteConfig } from '../../src/config/config';
+
+const site: SiteConfig = { id: 'demo', name: 'Demo', baseUrl: 'https://demo.example.com', oauth: { clientId: 'exponential-app' } };
+
+class MemoryStorage implements Storage {
+  private m = new Map<string, string>();
+  get length() { return this.m.size; }
+  clear() { this.m.clear(); }
+  getItem(k: string) { return this.m.get(k) ?? null; }
+  key(i: number) { return [...this.m.keys()][i] ?? null; }
+  removeItem(k: string) { this.m.delete(k); }
+  setItem(k: string, v: string) { this.m.set(k, v); }
+}
+
+describe('OAuth with PKCE', () => {
+  it('builds the authorization request of spec section 6', async () => {
+    const storage = new MemoryStorage();
+    const url = new URL(await beginSignIn(site, { returnTo: '/saved', keepSignedIn: false }, storage));
+    expect(url.origin + url.pathname).toBe('https://demo.example.com/oauth/authorize');
+    expect(url.searchParams.get('response_type')).toBe('code');
+    expect(url.searchParams.get('client_id')).toBe('exponential-app');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(url.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(url.searchParams.get('redirect_uri')).toBe(`${window.location.origin}/oauth/callback`);
+    expect(url.searchParams.get('state')).toBeTruthy();
+  });
+
+  it('refuses a callback whose state does not match', async () => {
+    const storage = new MemoryStorage();
+    await beginSignIn(site, { returnTo: '/', keepSignedIn: false }, storage);
+    await expect(completeSignIn('?code=abc&state=forged', [site], vi.fn(), storage)).rejects.toMatchObject({ kind: 'bad_input' });
+  });
+
+  it('redeems the code with the verifier', async () => {
+    const storage = new MemoryStorage();
+    const url = new URL(await beginSignIn(site, { returnTo: '/x', keepSignedIn: true }, storage));
+    const state = url.searchParams.get('state')!;
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = new URLSearchParams(String(init?.body));
+      expect(body.get('grant_type')).toBe('authorization_code');
+      expect(body.get('code')).toBe('the-code');
+      expect(body.get('code_verifier')).toHaveLength(64);
+      expect(body.get('client_secret')).toBeNull();
+      return new Response(JSON.stringify({ access_token: 'at', refresh_token: 'rt', expires_in: 3600 }), { status: 200 });
+    });
+    const result = await completeSignIn(`?code=the-code&state=${state}`, [site], fetchMock as unknown as typeof fetch, storage);
+    expect(fetchMock).toHaveBeenCalledWith('https://demo.example.com/api/auth/v1/oauth/token', expect.anything());
+    expect(result).toMatchObject({ siteId: 'demo', returnTo: '/x', keepSignedIn: true, tokens: { accessToken: 'at', refreshToken: 'rt' } });
+  });
+
+  it('maps an OAuth error of the redirect', async () => {
+    const storage = new MemoryStorage();
+    const url = new URL(await beginSignIn(site, { returnTo: '/', keepSignedIn: false }, storage));
+    await expect(completeSignIn(`?error=access_denied&state=${url.searchParams.get('state')}`, [site], vi.fn(), storage)).rejects.toMatchObject({ kind: 'forbidden' });
+  });
+});
