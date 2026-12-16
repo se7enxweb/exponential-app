@@ -1,0 +1,89 @@
+{
+ "id": 57,
+ "remoteId": "r-57",
+ "name": "Getting started",
+ "classIdentifier": "article",
+ "currentVersion": 3,
+ "language": "eng-GB",
+ "languages": [
+  "eng-GB"
+ ],
+ "mainLanguage": "eng-GB",
+ "url": "{BASE}/item-60",
+ "urlAlias": "/item-60",
+ "mainLocation": {
+  "id": 60,
+  "parentId": 2,
+  "pathString": "/1/2/60/",
+  "hidden": false,
+  "invisible": false
+ },
+ "locations": [
+  {
+   "id": 60,
+   "parentId": 2,
+   "pathString": "/1/2/60/",
+   "hidden": false,
+   "invisible": false,
+   "urlAlias": "/item-60"
+  }
+ ],
+ "formFields": [
+  {
+   "identifier": "title",
+   "name": "Title",
+   "datatype": "ezstring",
+   "required": true,
+   "value": "Getting started",
+   "checked": null
+  },
+  {
+   "identifier": "intro",
+   "name": "Intro",
+   "datatype": "ezxmltext",
+   "required": false,
+   "value": "<p>Read, edit and run your site.</p>",
+   "checked": null
+  },
+  {
+   "identifier": "publish_date",
+   "name": "Publish date",
+   "datatype": "ezdatetime",
+   "required": false,
+   "value": "1793611800",
+   "checked": null
+  },
+  {
+   "identifier": "show_comments",
+   "name": "Comments",
+   "datatype": "ezboolean",
+   "required": false,
+   "value": "1",
+   "checked": true
+  },
+  {
+   "identifier": "tags",
+   "name": "Tags",
+   "datatype": "ezkeyword",
+   "required": false,
+   "value": "api, start",
+   "checked": null
+  },
+  {
+   "identifier": "category",
+   "name": "Category",
+   "datatype": "ezselection",
+   "required": false,
+   "value": "1",
+   "checked": null
+  },
+  {
+   "identifier": "author",
+   "name": "Author",
+   "datatype": "ezauthor",
+   "required": false,
+   "value": "Erika|erika@example.com|0",
+   "checked": null
+  }
+ ]
+}

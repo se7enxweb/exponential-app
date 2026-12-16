@@ -1,0 +1,10 @@
+{
+  "version": "@PROJECT_VERSION@",
+  "line": "@EXP_LINE@",
+  "branch": @EXP_GIT_BRANCH_JSON@,
+  "commit": @EXP_GIT_COMMIT_JSON@,
+  "tag": @EXP_GIT_TAG_JSON@,
+  "released": "@EXP_RELEASED@",
+  "buildDate": "@EXP_BUILD_DATE@",
+  "contributors": [@EXP_CONTRIBUTORS_JSON@]
+}
