@@ -20,5 +20,15 @@ The first release of the Flutter app of the Exponential App (iOS, Android, macOS
 - Added: a design system from `design/tokens.json`, light and dark themes, high contrast, text size up to 200 %,
   English and German.
 - Added: the white-label configuration `config/app.config.json`. The web build also reads `/app.config.json`.
+- Added: an About screen (S2). It shows the version, branch, commit, tag and release date from the generated
+  build-info file, the copyright, the full GPL text, credits with the open-source components, the support links,
+  how to extend the app, how to build your own, and the project links. On macOS it is also in the application menu.
+- Added: release builds for Android (APK, AAB), Linux (x64 bundle), Windows (zip, Store MSIX), macOS (unsigned app)
+  and the web (zip). A web demo is on GitHub Pages.
+
+Notes for this release:
+- The web demo cannot read demo.exponential.earth until that site allows the GitHub Pages origin (spec G12).
+- The Linux bundle needs WebKitGTK 4.0 (`libwebkit2gtk-4.0-37`), which the sign-in component requires.
+- iOS is built in CI without signing. Store builds need the accounts listed in `store/OWNER-CHECKLIST.md`.
 
 Known limits are listed in the README under "Deviations from the spec". The API gaps are in spec section 18.
