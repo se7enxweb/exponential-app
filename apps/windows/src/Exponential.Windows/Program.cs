@@ -56,6 +56,8 @@ public static class Program
     static int Run()
     {
         Trace("main");
+        // what the XAML-generated Main does first: the process requirements of WinUI
+        XamlCheckProcessRequirements();
         WinRT.ComWrappersSupport.InitializeComWrappers();
         if (RedirectToRunningInstance()) return 0;
         Trace("redirect checked");
@@ -97,6 +99,9 @@ public static class Program
         _ = CoWaitForMultipleObjects(0, 0xFFFFFFFF, 1, new[] { redirectEvent }, out _);
         return true;
     }
+
+    [DllImport("Microsoft.ui.xaml.dll")]
+    static extern void XamlCheckProcessRequirements();
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr CreateEvent(IntPtr lpEventAttributes, bool bManualReset, bool bInitialState, string? lpName);
