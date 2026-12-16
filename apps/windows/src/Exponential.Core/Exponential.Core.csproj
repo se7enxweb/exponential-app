@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Platform-neutral core of the Windows app: no WinUI, builds and tests with plain .NET 8. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Exponential.Core</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.1.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The shared sources of truth of the repository, embedded so every build and test reads the same files. -->
+    <EmbeddedResource Include="$(RepoRoot)contract/graphql/*.graphql" LogicalName="graphql/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(RepoRoot)l10n/*.arb" LogicalName="l10n/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(RepoRoot)config/app.config.json" LogicalName="config/app.config.json" />
+    <EmbeddedResource Include="$(RepoRoot)design/tokens.json" LogicalName="design/tokens.json" />
+    <EmbeddedResource Include="$(RepoRoot)design/icons.json" LogicalName="design/icons.json" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../l10n/*.arb" LogicalName="l10n-windows/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Exponential.Core.Tests" />
+  </ItemGroup>
+</Project>

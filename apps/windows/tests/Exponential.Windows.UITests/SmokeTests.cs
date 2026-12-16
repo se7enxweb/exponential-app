@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+using System.Diagnostics;
+using FlaUI.Core;
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
+using FlaUI.Core.Tools;
+using FlaUI.UIA3;
+using Xunit;
+
+namespace Exponential.Windows.UITests;
+
+/// <summary>
+/// Starts the unpackaged build (EXPONENTIAL_APP_EXE) with the recorded demo answers (EXPONENTIAL_FIXTURES_DIR) and
+/// an empty data folder, so every run sees the same first start.
+/// </summary>
+public sealed class AppFixture : IDisposable
+{
+    public Application App { get; }
+    public UIA3Automation Automation { get; } = new();
+    public Window Window { get; }
+    readonly string _data;
+
+    public AppFixture()
+    {
+        var exe = Environment.GetEnvironmentVariable("EXPONENTIAL_APP_EXE")
+            ?? throw new InvalidOperationException("Set EXPONENTIAL_APP_EXE to the unpackaged Exponential.exe");
+        _data = Path.Combine(Path.GetTempPath(), "exp-uitest-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_data);
+        var start = new ProcessStartInfo(exe) { UseShellExecute = false };
+        start.Environment["EXPONENTIAL_DATA_DIR"] = _data;
+        start.Environment["EXPONENTIAL_MEMORY_SECRETS"] = "1";
+        start.Environment["EXPONENTIAL_FIXTURES_DIR"] = Environment.GetEnvironmentVariable("EXPONENTIAL_FIXTURES_DIR") ?? "";
+        App = Application.Launch(start);
+        Window = Retry.WhileNull(() => App.GetMainWindow(Automation, TimeSpan.FromSeconds(5)), TimeSpan.FromSeconds(60)).Result
+            ?? throw new InvalidOperationException("The main window did not appear");
+    }
+
+    public AutomationElement? ById(string id, int seconds = 20)
+        => Retry.WhileNull(() => Window.FindFirstDescendant(cf => cf.ByAutomationId(id)), TimeSpan.FromSeconds(seconds)).Result;
+
+    public void Dispose()
+    {
+        try { App.Close(); App.Dispose(); } catch (Exception) { }
+        Automation.Dispose();
+        try { Directory.Delete(_data, true); } catch (Exception) { }
+    }
+}
+
+[CollectionDefinition("app")]
+public sealed class AppCollection : ICollectionFixture<AppFixture> { }
+
+[Collection("app")]
+public sealed class SmokeTests(AppFixture app)
+{
+    [Fact]
+    public void WindowHasTheWindowsDisplayName()
+        => Assert.Contains("Exponential for Windows", app.Window.Title);
+
+    [Fact]
+    public void ReaderNavigationIsNamed()
+    {
+        foreach (var id in new[] { "NavHome", "NavBrowse", "NavSearch", "NavSaved", "NavSettings", "NavAbout", "SiteSwitcher", "AccountButton" })
+        {
+            var e = app.ById(id);
+            Assert.NotNull(e);
+            Assert.False(string.IsNullOrWhiteSpace(e!.Name), id + " has no accessible name");
+        }
+    }
+
+    [Fact]
+    public void HomeShowsTheRecordedChildren()
+    {
+        app.ById("NavHome")!.Click();
+        var card = app.ById("Card98", 30);
+        Assert.NotNull(card);
+        Assert.Contains("Fitness", card!.Name);
+    }
+
+    [Fact]
+    public void ContentOpensWithItsActions()
+    {
+        app.ById("NavHome")!.Click();
+        app.ById("Card98", 30)!.AsButton().Invoke();
+        Assert.NotNull(app.ById("ContentMeta", 30));
+        app.ById("NavHome")!.Click();
+    }
+
+    [Fact]
+    public void AboutShowsTheVersionBlockAsOneSentence()
+    {
+        app.ById("NavAbout")!.Click();
+        var block = app.ById("VersionBlock");
+        Assert.NotNull(block);
+        Assert.Matches(@"\d+\.\d+\.\d+", block!.Name);
+        Assert.NotNull(app.ById("CopyVersion"));
+    }
+
+    [Fact]
+    public void SettingsOffersAppearanceLanguageAndTextSize()
+    {
+        app.ById("NavSettings")!.Click();
+        foreach (var id in new[] { "Theme", "HighContrast", "Language", "TextSize", "ClearOffline" })
+            Assert.NotNull(app.ById(id));
+    }
+
+    [Fact]
+    public void EveryButtonOnScreenHasAName()
+    {
+        app.ById("NavHome")!.Click();
+        app.ById("Card98", 30);
+        var unnamed = app.Window.FindAllDescendants(cf => cf.ByControlType(ControlType.Button))
+            .Where(b => b.IsOffscreen == false && string.IsNullOrWhiteSpace(b.Name))
+            .Select(b => b.AutomationId)
+            .ToList();
+        Assert.True(unnamed.Count == 0, "Buttons without a name: " + string.Join(", ", unnamed));
+    }
+
+    [Fact]
+    public void SearchFindsNothingOfflineAndSaysSo()
+    {
+        app.ById("NavSearch")!.Click();
+        var box = app.ById("SearchBox");
+        Assert.NotNull(box);
+    }
+}

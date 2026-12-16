@@ -1,0 +1,109 @@
+name: Windows (WinUI)
+
+# The native Windows app in apps/windows (spec 19): unit tests of the core, the app built unpackaged and walked through
+# UI Automation with the recorded answers, and the MSIX for the Microsoft Store. GitHub-hosted runners only.
+on:
+  push:
+    branches: [main]
+    paths: ['apps/windows/**', 'config/**', 'design/**', 'contract/**', 'l10n/**', 'LICENSE', '.github/workflows/windows-winui.yml']
+  pull_request:
+    paths: ['apps/windows/**', 'config/**', 'design/**', 'contract/**', 'l10n/**', 'LICENSE', '.github/workflows/windows-winui.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-winui-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+defaults:
+  run:
+    working-directory: apps/windows
+    shell: pwsh
+
+jobs:
+  core:
+    name: Core unit tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: dotnet test tests/Exponential.Core.Tests/Exponential.Core.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+  app:
+    name: App, UI smoke tests, MSIX (${{ matrix.platform }})
+    needs: core
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: x64
+            rid: win-x64
+            uitests: true
+          - platform: ARM64
+            rid: win-arm64
+            uitests: false
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build info (spec S2)
+        run: python tool/build_info.py
+      - name: Check the icon font covers every icon name
+        run: |
+          $names = (Get-Content ../../design/icons.json | ConvertFrom-Json).PSObject.Properties.Name | Where-Object { -not $_.StartsWith('$') }
+          $table = Get-Content src/Exponential.Windows/Icons/LucideGlyphs.g.cs -Raw
+          $missing = $names | Where-Object { $table -notmatch "\[`"$_`"\]" }
+          if ($missing) { Write-Error "Not in the icon font: $missing (run tool/gen_icons.py)"; exit 1 }
+
+      - name: Build unpackaged (${{ matrix.platform }})
+        run: dotnet build src/Exponential.Windows/Exponential.Windows.csproj -c Release -p:Platform=${{ matrix.platform }} -p:RuntimeIdentifier=${{ matrix.rid }} -p:WindowsPackageType=None
+
+      - name: UI Automation smoke tests (recorded answers, no live server)
+        if: matrix.uitests
+        env:
+          EXPONENTIAL_FIXTURES_DIR: ${{ github.workspace }}/contract/fixtures
+        run: |
+          $exe = Get-ChildItem -Recurse -Path src/Exponential.Windows/bin -Filter Exponential.exe | Where-Object { $_.FullName -match '${{ matrix.rid }}' } | Select-Object -First 1
+          if (-not $exe) { Write-Error 'Exponential.exe not found'; exit 1 }
+          $env:EXPONENTIAL_APP_EXE = $exe.FullName
+          dotnet test tests/Exponential.Windows.UITests/Exponential.Windows.UITests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Zip the unpackaged app
+        run: |
+          $dir = Get-ChildItem -Recurse -Path src/Exponential.Windows/bin -Filter Exponential.exe | Where-Object { $_.FullName -match '${{ matrix.rid }}' } | Select-Object -First 1
+          $version = (Get-Content src/Exponential.Windows/build_info.json | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path "$($dir.DirectoryName)\*" -DestinationPath "artifacts/exponential-windows-$version-${{ matrix.rid }}.zip"
+
+      - name: Store identity (only when the Partner Center secrets exist)
+        env:
+          IDENTITY_NAME: ${{ secrets.MSIX_WINUI_IDENTITY_NAME }}
+          PUBLISHER: ${{ secrets.MSIX_WINUI_PUBLISHER }}
+          PUBLISHER_NAME: ${{ secrets.MSIX_WINUI_PUBLISHER_NAME }}
+        run: python tool/apply_store_identity.py
+
+      - name: MSIX for the Microsoft Store (${{ matrix.platform }})
+        run: >
+          msbuild src/Exponential.Windows/Exponential.Windows.csproj /restore /m
+          /p:Configuration=Release /p:Platform=${{ matrix.platform }} /p:RuntimeIdentifier=${{ matrix.rid }}
+          /p:GenerateAppxPackageOnBuild=true /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageSigningEnabled=false
+          /p:AppxBundle=Never /p:AppxPackageDir=${{ github.workspace }}\apps\windows\artifacts\msix\
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exponential-windows-${{ matrix.rid }}
+          path: |
+            apps/windows/artifacts/*.zip
+            apps/windows/artifacts/msix/**/*.msix
+            apps/windows/artifacts/msix/**/*.msixupload
+          if-no-files-found: error

@@ -1,0 +1,42 @@
+{
+  "locale": "de-DE",
+  "name": "Exponential für Windows",
+  "short_title": "Exponential",
+  "short_description": "Jede Exponential-Website lesen, bearbeiten und verwalten: die native Windows-App mit Lese-, Redaktions- und Verwaltungsmodus.",
+  "keywords": [
+    "cms",
+    "inhalte",
+    "redaktion",
+    "editor",
+    "website",
+    "exponential",
+    "open source",
+    "verwaltung"
+  ],
+  "category_primary": "Produktivität",
+  "category_secondary": "Nachrichten + Wetter",
+  "support_url": "https://exponential.earth/support",
+  "website_url": "https://exponential.earth",
+  "privacy_url": "https://github.com/se7enxweb/exponential-app/blob/main/docs/privacy.md",
+  "copyright": "Copyright (C) 1998 - 2026 Exponential Foundation and 7x and contributors. GPL-2.0-or-later.",
+  "features": [
+    "Den Inhaltsbaum jeder Exponential-Website durchsuchen, mit Navigationspfad und Liste und Detail nebeneinander",
+    "Formatierter Text, Bilder mit Zoom, Dateien, Video, Links, Karten und verwandte Inhalte, nativ dargestellt",
+    "Suche während der Eingabe, mit Filtern und letzten Suchen",
+    "Lesezeichen, Links zum Teilen und Offline-Lesen",
+    "Inhalte erstellen und bearbeiten, mit einem Editor für jede Art von Feld und einer Live-Vorschau neben dem Formular",
+    "Entwürfe, Veröffentlichen mit Konfliktbehandlung, Bilder mit Alternativtext hochladen",
+    "Orte, Übersetzungen und Versionsverlauf mit Vergleich Feld für Feld",
+    "Verwaltung: Systemzustand, Freigaben, Benachrichtigungen, Benutzer, Cache, Systemstatus",
+    "Bildschirmsprachausgabe (Sprachausgabe/Narrator), Tastenkürzel, Text bis 200 %, helles, dunkles und Kontrastdesign",
+    "Englisch und Deutsch; freie Software, die keine Daten sammelt"
+  ],
+  "description": "Exponential für Windows ist die native Windows-App für Exponential-Websites, gebaut mit WinUI 3 für Windows 10 und 11. Eine App mit drei Modi, die aussieht und funktioniert wie Windows: Mica, Navigationsbereich, Tastenkürzel und der eigene Browser des Systems für die Anmeldung.\n\nLESEN\n• Den gesamten Inhaltsbaum einer Website durchsuchen; in einem breiten Fenster stehen Liste und Artikel nebeneinander\n• Formatierter Text, Bilder mit Zoom, Dateien, Video, Links, Karten und verwandte Inhalte, nativ dargestellt\n• Suche während der Eingabe, mit Filtern und letzten Suchen (überall mit /)\n• Lesezeichen und Links zum Teilen, die für alle funktionieren\n• Offline lesen: Alles Gelesene bleibt verfügbar, und Sie können Artikel dauerhaft behalten\n• Mehrere Websites, jede mit eigenem Konto und Speicher\n\nBEARBEITEN (Anmeldung mit Ihrem Konto der Website)\n• Inhalte überall dort erstellen, wo Sie dürfen: erst den Ort, dann die Art wählen\n• Ein Formular aus der Inhaltsklasse, mit einem passenden Editor für jede Art von Feld und einer Vorschau daneben\n• Entwürfe speichern (Strg+S) und veröffentlichen (Strg+Eingabe); hat jemand anderes zuerst veröffentlicht, entscheiden Sie\n• Mehrere Bilder auf einmal hochladen, mit Alternativtext\n• Orte, Übersetzungen und Versionsverlauf mit Vergleich Feld für Feld\n\nBETREIBEN (für die Administration)\n• Übersicht mit Systemzustand, wartenden Freigaben, ungelesenen Benachrichtigungen und Veröffentlichungsstatistik\n• Inhalte freigeben oder ablehnen, kommentieren\n• Benachrichtigungen, Benutzersuche, Cache leeren, Systemstatus mit einer Diagnose-Zusammenfassung zum Kopieren\n\nDie App bietet nur, was Ihre Website anbietet. Sie zeigt nie einen Bildschirm, der nicht funktionieren kann, und erklärt, wie die Administration eine Funktion einschalten kann.\n\nFÜR ALLE GEBAUT\n• Sprachausgabe und andere Bildschirmleser, vollständige Bedienung per Tastatur, Text bis 200 %, helles, dunkles und Kontrastdesign\n• Englisch und Deutsch\n• Ihr Passwort geben Sie nur auf der Anmeldeseite Ihrer Website in Ihrem Browser ein; die Tokens bleiben in der Windows-Anmeldeinformationsverwaltung\n\nFREIE SOFTWARE\nExponential ist freie Software unter der GNU General Public License v2.0 oder neuer. Die App sammelt keine Daten und enthält kein Tracking. Organisationen können sie mit einer einzigen Konfigurationsdatei an ihre Marke anpassen.\n\nBenötigt eine Website mit Exponential 6.0.15 oder neuer und eingeschalteter Content-API.",
+  "release_notes": "Erste Version der nativen Windows-App: Lese-, Redaktions- und Verwaltungsmodus, Offline-Lesen, Lesezeichen, mehrere Websites, Englisch und Deutsch.",
+  "privacy_answers": {
+    "collects_personal_data": false,
+    "note": "Es werden keine Daten erhoben. Anmelde-Tokens bleiben auf dem Gerät in der Windows-Anmeldeinformationsverwaltung."
+  },
+  "age_rating_note": "IARC-Fragebogen: keine über die App geteilten Inhalte von Nutzenden, keine Käufe, keine Werbung.",
+  "screenshots": "Aufnahmen durch den Inhaber aus dem CI-Build (1366x768 oder größer): Startseite, Durchsuchen mit Detailbereich, Inhalt, Editor mit Vorschau, Übersicht, Info; hell und dunkel."
+}

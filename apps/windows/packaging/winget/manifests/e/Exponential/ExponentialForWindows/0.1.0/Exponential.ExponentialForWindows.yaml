@@ -1,0 +1,6 @@
+# Prepared, not submitted (owner decision). Schema: https://aka.ms/winget-manifest.version.1.6.0.schema.json
+PackageIdentifier: Exponential.ExponentialForWindows
+PackageVersion: 0.1.0
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.6.0

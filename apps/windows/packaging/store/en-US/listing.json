@@ -1,0 +1,42 @@
+{
+  "locale": "en-US",
+  "name": "Exponential for Windows",
+  "short_title": "Exponential",
+  "short_description": "Read, edit and run any Exponential site: a native Windows app with reader, editor and admin modes.",
+  "keywords": [
+    "cms",
+    "content",
+    "publishing",
+    "editor",
+    "website",
+    "exponential",
+    "open source",
+    "admin"
+  ],
+  "category_primary": "Productivity",
+  "category_secondary": "News + weather",
+  "support_url": "https://exponential.earth/support",
+  "website_url": "https://exponential.earth",
+  "privacy_url": "https://github.com/se7enxweb/exponential-app/blob/main/docs/privacy.md",
+  "copyright": "Copyright (C) 1998 - 2026 Exponential Foundation and 7x and contributors. GPL-2.0-or-later.",
+  "features": [
+    "Browse the content tree of any Exponential site, with breadcrumbs and a list and detail view side by side",
+    "Rich text, images with zoom, files, video, links, maps and related content, rendered natively",
+    "Search as you type, with filters and recent searches",
+    "Bookmarks, share links and offline reading",
+    "Create and edit content with a field editor for each kind of field, and a live preview beside the form",
+    "Drafts, publishing with conflict handling, image uploads with alternative text",
+    "Locations, translations and version history with a field-by-field comparison",
+    "Admin dashboard: system health, approvals, notifications, users, cache, system status",
+    "Screen readers (Narrator), keyboard shortcuts, text up to 200 %, light, dark and contrast themes",
+    "English and German; free software that collects no data"
+  ],
+  "description": "Exponential for Windows is the native Windows app for Exponential sites, built with WinUI 3 for Windows 10 and 11. It is one app with three modes, and it looks and works like Windows: Mica, the navigation pane, keyboard shortcuts and the system's own sign-in browser.\n\nREAD\n• Browse the whole content tree of a site; on a wide window the list and the article sit side by side\n• Rich text, images with zoom, files, video, links, maps and related content, rendered natively\n• Search as you type, with filters and recent searches (press / anywhere)\n• Bookmarks and share links that work for everyone\n• Offline reading: everything you have read stays available, and you can pin articles to keep them\n• Several sites, each with its own account and storage\n\nEDIT (sign in with your site account)\n• Create content anywhere you are allowed to: choose a place, then a type\n• A form built from the content class, with a field editor for each kind of field, and a live preview beside it\n• Save drafts (Ctrl+S) and publish (Ctrl+Enter); when someone else published first, you choose what happens\n• Upload several images at once, with alternative text\n• Locations, translations and version history with a field-by-field comparison\n\nRUN (for administrators)\n• Dashboard with system health, waiting approvals, unread notifications and publishing statistics\n• Approve or reject content, comment\n• Notifications, user lookup, cache purge, system status with a diagnostic summary to copy\n\nThe app only offers what your site offers. It never shows a screen that cannot work, and it explains how an administrator can switch a feature on.\n\nBUILT FOR EVERYONE\n• Narrator and other screen readers, full keyboard operation, text up to 200 %, light, dark and contrast themes\n• English and German\n• Your password is entered only on your site's own sign-in page, in your browser; tokens are kept in the Windows Credential Locker\n\nFREE SOFTWARE\nExponential is free software under the GNU General Public License v2.0 or later. It collects no data and contains no tracking. Organizations can rebrand it with a single configuration file.\n\nRequires a site running Exponential 6.0.15 or later with its content API switched on.",
+  "release_notes": "First release of the native Windows app: reader, editor and admin modes, offline reading, bookmarks, several sites, English and German.",
+  "privacy_answers": {
+    "collects_personal_data": false,
+    "note": "Data not collected. Sign-in tokens stay on the device in the Windows Credential Locker."
+  },
+  "age_rating_note": "IARC questionnaire: no user-generated content shared through the app itself, no purchases, no ads.",
+  "screenshots": "Captured by the owner from the CI build (1366x768 or larger): Home, Browse with the detail pane, Content, Editor with preview, Dashboard, About; light and dark."
+}

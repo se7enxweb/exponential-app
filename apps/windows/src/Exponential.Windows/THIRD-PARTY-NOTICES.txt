@@ -1,0 +1,16 @@
+Exponential for Windows includes the following open-source components.
+
+Lucide icons (font subset) - ISC License
+Copyright (c) Lucide Icons and Contributors. Full text: Assets/Fonts/LUCIDE-LICENSE.txt
+
+AngleSharp - MIT License
+Copyright (c) 2013 - 2024 AngleSharp
+
+Windows App SDK (Microsoft.WindowsAppSDK), WinUI 3 - MIT License
+Copyright (c) Microsoft Corporation
+
+Microsoft .NET runtime and libraries - MIT License
+Copyright (c) .NET Foundation and Contributors
+
+C#/WinRT (Microsoft.Windows.CsWinRT) - MIT License
+Copyright (c) Microsoft Corporation

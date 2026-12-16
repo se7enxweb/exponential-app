@@ -1,0 +1,24 @@
+# Prepared, not submitted. The installer is the signed MSIX of a GitHub release; until the owner has a code signing
+# certificate (or the Store listing exists, see packaging/winget/README.md) the placeholders stay.
+PackageIdentifier: Exponential.ExponentialForWindows
+PackageVersion: 0.1.0
+MinimumOSVersion: 10.0.17763.0
+InstallerType: msix
+Scope: user
+UpgradeBehavior: install
+Protocols:
+  - earth.exponential.app.windows
+  - earth.exponential.app
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/se7enxweb/exponential-app/releases/download/windows-v0.1.0/exponential-windows-0.1.0-x64.msix
+    InstallerSha256: <SHA256 of the x64 MSIX>
+    SignatureSha256: <SHA256 of the MSIX signature (winget hash --msix)>
+    PackageFamilyName: <PackageFamilyName from Partner Center or the signing certificate>
+  - Architecture: arm64
+    InstallerUrl: https://github.com/se7enxweb/exponential-app/releases/download/windows-v0.1.0/exponential-windows-0.1.0-arm64.msix
+    InstallerSha256: <SHA256 of the ARM64 MSIX>
+    SignatureSha256: <SHA256 of the MSIX signature (winget hash --msix)>
+    PackageFamilyName: <PackageFamilyName from Partner Center or the signing certificate>
+ManifestType: installer
+ManifestVersion: 1.6.0

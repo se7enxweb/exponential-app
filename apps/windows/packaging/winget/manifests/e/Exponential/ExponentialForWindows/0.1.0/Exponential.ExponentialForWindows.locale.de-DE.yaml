@@ -1,0 +1,10 @@
+PackageIdentifier: Exponential.ExponentialForWindows
+PackageVersion: 0.1.0
+PackageLocale: de-DE
+Publisher: Exponential Foundation and 7x
+PackageName: Exponential für Windows
+License: GPL-2.0-or-later
+ShortDescription: Jede Exponential-Website lesen, bearbeiten und verwalten, nativ unter Windows.
+Description: Die native Windows-App für Exponential-Websites (WinUI 3) mit Lese-, Redaktions- und Verwaltungsmodus, Offline-Lesen, mehreren Websites, Englisch und Deutsch. Freie Software; sammelt keine Daten.
+ManifestType: locale
+ManifestVersion: 1.6.0
