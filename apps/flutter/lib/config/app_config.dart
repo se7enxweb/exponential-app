@@ -100,7 +100,7 @@ class AppConfig {
     this.websiteUrl = 'https://exponential.earth',
     this.docsUrl = 'https://doc.exponential.earth',
     this.headlessGuideUrl = 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md',
-    this.oauthGuideUrl = 'https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md',
+    this.oauthGuideUrl = 'https://doc.exponential.earth/exphelp/viewer/headless/authentication.md',
     this.flutterWebUrl = 'https://se7enxweb.github.io/exponential-app/',
     this.webAppUrl = 'https://se7enxweb.github.io/exponential-app/web/',
     this.webAppAboutUrl = 'https://se7enxweb.github.io/exponential-app/web/about',

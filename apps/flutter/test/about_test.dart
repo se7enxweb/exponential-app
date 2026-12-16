@@ -51,6 +51,7 @@ void main() {
     expect(c.webAppUrl, 'https://se7enxweb.github.io/exponential-app/web/');
     expect(c.webAppAboutUrl, 'https://se7enxweb.github.io/exponential-app/web/about');
     expect(c.headlessGuideUrl, 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md');
+    expect(c.oauthGuideUrl, 'https://doc.exponential.earth/exphelp/viewer/headless/authentication.md');
   });
 
   test('copyright line matches the kernel style', () {

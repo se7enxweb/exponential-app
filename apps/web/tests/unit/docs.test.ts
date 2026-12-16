@@ -9,7 +9,7 @@ describe('documentation links (spec S2)', () => {
     expect(docLinks(BUILT_IN_CONFIG).map((l) => l.url)).toEqual([
       'https://doc.exponential.earth',
       'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md',
-      'https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md',
+      'https://doc.exponential.earth/exphelp/viewer/headless/authentication.md',
       'https://ezpedia.exponential.earth',
       'https://exponential.earth',
     ]);

@@ -28,7 +28,7 @@
     "websiteUrl": "https://exponential.earth",
     "docsUrl": "https://doc.exponential.earth",
     "headlessGuideUrl": "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md",
-    "oauthGuideUrl": "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md",
+    "oauthGuideUrl": "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md",
     "flutterWebUrl": "https://se7enxweb.github.io/exponential-app/",
     "webAppUrl": "https://se7enxweb.github.io/exponential-app/web/",
     "webAppAboutUrl": "https://se7enxweb.github.io/exponential-app/web/about"

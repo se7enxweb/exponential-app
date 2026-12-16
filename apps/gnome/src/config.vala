@@ -35,7 +35,7 @@ namespace Exp {
         public string website_url = "https://exponential.earth";
         public string docs_url = "https://doc.exponential.earth";
         public string headless_guide_url = "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md";
-        public string oauth_guide_url = "https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/oauth-for-apps.md";
+        public string oauth_guide_url = "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md";
         public string flutter_web_url = "https://se7enxweb.github.io/exponential-app/";
         public string web_app_url = "https://se7enxweb.github.io/exponential-app/web/";
         public string web_app_about_url = "https://se7enxweb.github.io/exponential-app/web/about";

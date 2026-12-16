@@ -295,7 +295,8 @@
             "string",
             "null"
           ],
-          "format": "uri"
+          "format": "uri",
+          "default": "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md"
         },
         "flutterWebUrl": {
           "type": [

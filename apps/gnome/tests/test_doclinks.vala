@@ -53,6 +53,7 @@ void check_links (Exp.AppConfig cfg) {
         expect["about-try-flutter"] = "https://se7enxweb.github.io/exponential-app/";
         expect["about-try-web"] = "https://se7enxweb.github.io/exponential-app/web/";
         expect["about-headless"] = "https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md";
+        expect["about-oauth"] = "https://doc.exponential.earth/exphelp/viewer/headless/authentication.md";
         expect["about-ezpedia"] = "https://ezpedia.exponential.earth";
         expect.foreach ((name, url) => {
             var row = find_named (box, name) as Adw.ActionRow;
