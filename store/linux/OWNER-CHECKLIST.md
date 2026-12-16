@@ -76,6 +76,8 @@ yours. The Flutter app keeps its own listing (`store/flatpak`, `store/snap`, [st
 
 ## D. Every release
 
-17. Raise `apps/kde/VERSION` (and the GNOME version), the `<release>` of the metainfo files and the snap `version`
-    in the same commit, then tag (`v<version>` on main, permanent). Then the Flathub pull requests and
-    `snapcraft upload`.
+17. Raise `apps/kde/VERSION`, the `version` of `apps/gnome/meson.build`, the GNOME metainfo `<release>` and both snap
+    `version` fields to the same number in one commit, then push the tag `linux-v<version>` on main (the Linux tag
+    line; `v*` is the Flutter app). The workflow "Linux release" checks that every field matches the tag, builds
+    both Flatpak bundles and both snaps and creates one GitHub release with SHA256SUMS. A pushed tag and a created
+    release are permanent. Then the Flathub pull requests and `snapcraft upload`.
