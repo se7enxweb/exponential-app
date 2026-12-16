@@ -47,6 +47,15 @@ public sealed class AppFixture : IDisposable
             ?? throw new InvalidOperationException("The main window did not appear");
     }
 
+    /// <summary>Opens a navigation item through UI Automation (select), as a keyboard or screen reader user would.</summary>
+    public void Go(string navId)
+    {
+        var item = ById(navId) ?? throw new InvalidOperationException(navId + " not found");
+        if (item.Patterns.SelectionItem.IsSupported) item.Patterns.SelectionItem.Pattern.Select();
+        else if (item.Patterns.Invoke.IsSupported) item.Patterns.Invoke.Pattern.Invoke();
+        else item.Click();
+    }
+
     public AutomationElement? ById(string id, int seconds = 20)
         => Retry.WhileNull(() => Window.FindFirstDescendant(cf => cf.ByAutomationId(id)), TimeSpan.FromSeconds(seconds)).Result;
 
@@ -82,7 +91,7 @@ public sealed class SmokeTests(AppFixture app)
     [Fact]
     public void HomeShowsTheRecordedChildren()
     {
-        app.ById("NavHome")!.Click();
+        app.Go("NavHome");
         var card = app.ById("Card98", 30);
         Assert.NotNull(card);
         Assert.Contains("Fitness", card!.Name);
@@ -91,18 +100,18 @@ public sealed class SmokeTests(AppFixture app)
     [Fact]
     public void ContentOpensWithItsActions()
     {
-        app.ById("NavHome")!.Click();
+        app.Go("NavHome");
         app.ById("Card98", 30)!.AsButton().Invoke();
         var meta = app.ById("ContentMeta", 30);
         Assert.True(meta is not null, "No ContentMeta" + (app.App.HasExited ? " (the app has exited)" : ""));
         Assert.Contains("Landing page", meta!.Name);
-        app.ById("NavHome")!.Click();
+        app.Go("NavHome");
     }
 
     [Fact]
     public void AboutShowsTheVersionBlockAsOneSentence()
     {
-        app.ById("NavAbout")!.Click();
+        app.Go("NavAbout");
         var block = app.ById("VersionBlock");
         Assert.True(block is not null, "No VersionBlock" + (app.App.HasExited ? " (the app has exited)" : ""));
         Assert.Matches(@"\d+\.\d+\.\d+", block!.Name);
@@ -112,7 +121,7 @@ public sealed class SmokeTests(AppFixture app)
     [Fact]
     public void SettingsOffersAppearanceLanguageAndTextSize()
     {
-        app.ById("NavSettings")!.Click();
+        app.Go("NavSettings");
         var missing = new[] { "Theme", "HighContrast", "Language", "TextSize", "ClearOffline" }.Where(id => app.ById(id, 10) is null).ToList();
         Assert.True(missing.Count == 0, "Not found: " + string.Join(", ", missing) + (app.App.HasExited ? " (the app has exited)" : ""));
     }
@@ -120,7 +129,7 @@ public sealed class SmokeTests(AppFixture app)
     [Fact]
     public void EveryButtonOnScreenHasAName()
     {
-        app.ById("NavHome")!.Click();
+        app.Go("NavHome");
         app.ById("Card98", 30);
         var unnamed = app.Window.FindAllDescendants(cf => cf.ByControlType(ControlType.Button))
             .Where(b => !b.Properties.IsOffscreen.ValueOrDefault && string.IsNullOrWhiteSpace(b.Name))
@@ -132,7 +141,7 @@ public sealed class SmokeTests(AppFixture app)
     [Fact]
     public void SearchFindsNothingOfflineAndSaysSo()
     {
-        app.ById("NavSearch")!.Click();
+        app.Go("NavSearch");
         var box = app.ById("SearchBox");
         Assert.NotNull(box);
     }

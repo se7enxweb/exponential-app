@@ -50,7 +50,9 @@ public sealed class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         Navigator = new Navigator(this, _frame, app);
         try { AppWindow.SetIcon(Path.Combine(Platform.AppDirectory, "Assets", "app.ico")); } catch (Exception) { }
-        AppWindow.Resize(new global::Windows.Graphics.SizeInt32(1280, 860));
+        // 1280 x 860, never larger than the screen's work area
+        var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        AppWindow.Resize(new global::Windows.Graphics.SizeInt32(Math.Min(1280, work.Width), Math.Min(860, work.Height)));
         ApplyRequestedTheme();
         BuildShell();
         Content = _root;
@@ -96,6 +98,9 @@ public sealed class MainWindow : Window
         _nav.IsTitleBarAutoPaddingEnabled = false;
         _nav.ItemInvoked -= OnItemInvoked;
         _nav.ItemInvoked += OnItemInvoked;
+        // selection through UI Automation (Narrator, tests) arrives as a selection change, not an invoke
+        _nav.SelectionChanged -= OnSelectionChanged;
+        _nav.SelectionChanged += OnSelectionChanged;
         _nav.BackRequested -= OnBackRequested;
         _nav.BackRequested += OnBackRequested;
         AutomationProperties.SetName(_nav, s["winNavigation"]);
@@ -350,8 +355,10 @@ public sealed class MainWindow : Window
     {
         var s = _app.S;
         var site = _app.Current;
+        _syncingSelection = true;
         _nav.MenuItems.Clear();
         _nav.FooterMenuItems.Clear();
+        _syncingSelection = false;
         void Add(string label, string icon, string tag, string automationId)
         {
             var item = new NavigationViewItem { Content = label, Icon = Ui.Icon(icon), Tag = tag };
@@ -392,6 +399,16 @@ public sealed class MainWindow : Window
     void OnItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         if (args.InvokedItemContainer?.Tag is not string tag) return;
+        _currentTag = tag;
+        if (Route.ParsePath(tag) is { } route) Navigator.Navigate(route);
+    }
+
+    bool _syncingSelection;
+    string? _currentTag;
+
+    void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (_syncingSelection || args.SelectedItemContainer?.Tag is not string tag || tag == _currentTag) return;
         if (Route.ParsePath(tag) is { } route) Navigator.Navigate(route);
     }
 
@@ -401,8 +418,11 @@ public sealed class MainWindow : Window
     public void SyncSelection(string? tag)
     {
         _nav.IsBackEnabled = Navigator.CanGoBack;
+        _currentTag = tag;
         var all = _nav.MenuItems.Concat(_nav.FooterMenuItems).OfType<NavigationViewItem>();
+        _syncingSelection = true;
         _nav.SelectedItem = all.FirstOrDefault(i => i.Tag as string == tag);
+        _syncingSelection = false;
     }
 
     public void SetOffline(bool offline) => _offline.IsOpen = offline;
