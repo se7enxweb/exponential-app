@@ -284,6 +284,50 @@
           "format": "uri"
         }
       }
+    },
+    "windows": {
+      "type": "object",
+      "description": "The separate native Windows app (WinUI 3). Defaults: app.bundleId + '.windows', app.name + ' for Windows', app.urlScheme + '.windows', redirect by scheme, loopback 127.0.0.1:47913.",
+      "properties": {
+        "identity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+        },
+        "displayName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "deepLinkScheme": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9+.-]*$"
+        },
+        "oauthRedirect": {
+          "enum": [
+            "scheme",
+            "loopback"
+          ]
+        },
+        "loopbackHost": {
+          "enum": [
+            "127.0.0.1",
+            "[::1]"
+          ]
+        },
+        "loopbackPort": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
+        }
+      }
     }
   },
   "required": [

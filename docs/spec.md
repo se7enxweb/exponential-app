@@ -483,6 +483,10 @@ generates its theme from it; a white-label config overrides the brand group only
   bundled Inter); scale `display 34/41, title1 28/34, title2 22/28, title3 20/25, headline 17/22 semibold,
   body 17/24 (reading: 18/28 serif-optional), callout 16/21, subhead 15/20, footnote 13/18, caption 12/16`.
   All sizes scale with the user's text size.
+- **Platform-native apps** may use their platform's type ramp, such as the Fluent ramp on Windows or Dynamic Type
+  styles on Apple platforms, and its navigation patterns, such as WinUI `LeftMinimal` below 641 px, instead of the
+  sizes above. They must keep the token colors, the contrast rule, the touch-target minimums and text scaling to 200 %.
+  They list what they use under "Deviations from the spec" in their README (approved for the WinUI app, 2026-12-16).
 - **Spacing**: 4-point grid: `2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64`. Reading column max 720 px.
 - **Radius**: `sm 6, md 10, lg 16, full`. **Elevation**: 0–3, expressed as tonal surface + shadow in light, tonal only in dark.
 - **Motion**: 150 ms (micro), 250 ms (screen), standard easing; all motion respects "reduce motion".
@@ -589,6 +593,12 @@ The optional object `apple` names the separate native Apple app (SwiftUI, its ow
 still uses the shared redirect `{urlScheme}:/oauth/callback` and the same OAuth client. ASWebAuthenticationSession
 receives the redirect itself, so the native app does not register that scheme.
 
+The optional object `windows` names the separate native Windows app (WinUI 3, its own Partner Center product):
+`{"identity": null, "displayName": null, "deepLinkScheme": null, "oauthRedirect": "scheme", "loopbackHost": "127.0.0.1",
+"loopbackPort": 47913}`. Defaults for null or missing values: `app.bundleId + ".windows"`, `app.name + " for Windows"` and
+`app.urlScheme + ".windows"`. `oauthRedirect` is `scheme` (the shared `{urlScheme}:/oauth/callback`) or `loopback`
+(`http://<loopbackHost>:<loopbackPort>/oauth/callback`).
+
 Rules: unknown keys are ignored with a warning; missing keys take the defaults above; `modes.*: false` removes a
 mode completely (for a reader-only branded app); the build fails when `brand.primary` cannot be made accessible.
 
@@ -620,46 +630,47 @@ mode completely (for a reader-only branded app); the build fails when `brand.pri
 ## 17. Feature parity matrix
 
 Legend: **M** must for 1.0, **S** should for 1.0, **L** later, **–** not applicable. Columns are the platform
-apps; "Flutter" covers iOS, Android, macOS, Windows, Linux and web from one code base.
+apps; "Flutter" covers iOS, Android, macOS, Windows, Linux and web from one code base. Each native app keeps its
+own status in its README (`apps/<platform>/README.md`).
 
-| Feature | Flutter (all) | Apple (SwiftUI) | Android (Kotlin) | Web (TS) | Linux (GTK) |
-|---|---|---|---|---|---|
-| R1 Home, R2 Browse, R3 Content | M | M | M | M | M |
-| Rich text native renderer | M | M | M | M (DOM) | M |
-| Image gallery + zoom | M | M | M | M | S |
-| Media playback | S | M | M | M | S |
-| R4 Search (core) | M | M | M | M | M |
-| Search suggest/facets (set `search`) | S | S | S | S | L |
-| R5 Bookmarks (local) | M | M | M | M | M |
-| Bookmarks server sync (set) | S | S | S | S | L |
-| Offline cache (ETag, SWR) | M | M | M | M (Cache API) | M |
-| Pin for offline | M | M | M | S | S |
-| Share link | M | M | M | M (Web Share/copy) | M |
-| Multiple sites | M | M | M | M | M |
-| OAuth PKCE sign-in | M | M | M | M | M |
-| API key sign-in (advanced) | S | S | S | S | S |
-| E1–E3 drafts, edit, publish (Core editors) | M | M | M | M | S |
-| Extended field editors | S | S | S | S | L |
-| E4 image upload (camera on mobile) | M | M | M | M (file) | S |
-| E5 Locations | M | M | M | M | L |
-| E6 Translations | M | M | M | M | L |
-| E7 Versions + diff (set `editorial`) | M | S | S | M | L |
-| Edit locks (set `editorial`) | S | S | S | S | L |
-| A1 Dashboard | M | M | M | M | S |
-| A2 Approvals | M | M | M | M | L |
-| A3 Notifications (in-app) | M | M | M | M | S |
-| Push notifications | L (G7) | L (G7) | L (G7) | L (G7) | – |
-| A4 Users (read) | M | S | S | M | L |
-| A5 Cache purge | M | M | M | M | S |
-| A6 System/health | M | M | M | M | M |
-| Light/dark/high contrast | M | M | M | M | M |
-| Dynamic type to 200% | M | M | M | M | M |
-| EN + DE | M | M | M | M | M |
-| White-label config | M | M | M | M | M |
-| Deep links (custom scheme) | M | M | M | – (routes) | S |
-| Universal/App links (G9) | L | L | L | – | – |
-| Widgets / home screen | L | S | L | – | – |
-| S2 About (build info, license text, credits, support) | M | M | M | M | M |
+| Feature | Flutter (all) | Apple (SwiftUI) | Android (Kotlin) | Web (TS) | Linux (GTK) | Windows (WinUI) |
+|---|---|---|---|---|---|---|
+| R1 Home, R2 Browse, R3 Content | M | M | M | M | M | M |
+| Rich text native renderer | M | M | M | M (DOM) | M | M |
+| Image gallery + zoom | M | M | M | M | S | M |
+| Media playback | S | M | M | M | S | M |
+| R4 Search (core) | M | M | M | M | M | M |
+| Search suggest/facets (set `search`) | S | S | S | S | L | S |
+| R5 Bookmarks (local) | M | M | M | M | M | M |
+| Bookmarks server sync (set) | S | S | S | S | L | S |
+| Offline cache (ETag, SWR) | M | M | M | M (Cache API) | M | M |
+| Pin for offline | M | M | M | S | S | M |
+| Share link | M | M | M | M (Web Share/copy) | M | M |
+| Multiple sites | M | M | M | M | M | M |
+| OAuth PKCE sign-in | M | M | M | M | M | M |
+| API key sign-in (advanced) | S | S | S | S | S | S |
+| E1–E3 drafts, edit, publish (Core editors) | M | M | M | M | S | M |
+| Extended field editors | S | S | S | S | L | S |
+| E4 image upload (camera on mobile) | M | M | M | M (file) | S | M |
+| E5 Locations | M | M | M | M | L | M |
+| E6 Translations | M | M | M | M | L | M |
+| E7 Versions + diff (set `editorial`) | M | S | S | M | L | S |
+| Edit locks (set `editorial`) | S | S | S | S | L | S |
+| A1 Dashboard | M | M | M | M | S | M |
+| A2 Approvals | M | M | M | M | L | M |
+| A3 Notifications (in-app) | M | M | M | M | S | M |
+| Push notifications | L (G7) | L (G7) | L (G7) | L (G7) | – | L (G7) |
+| A4 Users (read) | M | S | S | M | L | S |
+| A5 Cache purge | M | M | M | M | S | M |
+| A6 System/health | M | M | M | M | M | M |
+| Light/dark/high contrast | M | M | M | M | M | M |
+| Dynamic type to 200% | M | M | M | M | M | M |
+| EN + DE | M | M | M | M | M | M |
+| White-label config | M | M | M | M | M | M |
+| Deep links (custom scheme) | M | M | M | – (routes) | S | M |
+| Universal/App links (G9) | L | L | L | – | – | L |
+| Widgets / home screen | L | S | L | – | – | L |
+| S2 About (build info, license text, credits, support) | M | M | M | M | M | M |
 
 ## 18. API gaps
 
@@ -722,7 +733,10 @@ Linux apps use `http://127.0.0.1:47913/oauth/callback` as a per-site opt-in. And
 scheme, a loopback and a web-origin redirect at once, so native, desktop-loopback and web each need their own
 `client_id`. Requested: several redirect URIs per client, and port-agnostic matching for `http://127.0.0.1` and
 `http://[::1]` per RFC 8252 7.3. Until then every app defaults to the custom scheme `{urlScheme}:/oauth/callback`
-(desktop: registered as a URL handler), so all native apps share one client registration. The web app needs a
+(desktop: registered as a URL handler), so all native apps share one client registration. Two apps installed side by side that both register the shared scheme (for example the WinUI and the Flutter Windows
+build) make the system ask which one opens the redirect. Each native app therefore also has its own deep-link scheme
+for everything else (`{urlScheme}.native`, `{urlScheme}.windows`), and the loopback redirect is the per-site way to
+avoid the question. The web app needs a
 second client registered with `{webOrigin}/oauth/callback`.
 
 ### G3 — "My drafts" across objects
@@ -817,7 +831,7 @@ introspection and use the shared documents of `contract/graphql/`. The anonymous
   (zip/dmg, unsigned until certificates exist), web zip; checksums `SHA256SUMS`.
 - Store metadata (names, descriptions, keywords, screenshots, privacy answers) per store in `store/` in EN and DE.
   Owner account steps: `store/OWNER-CHECKLIST.md`.
-- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; bundle/application id `earth.exponential.app`, Flathub id
+- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Windows native app (WinUI 3) `earth.exponential.app.windows`, display name "Exponential for Windows" / "Exponential für Windows", a separate Partner Center product from the Flutter "Exponential"; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; bundle/application id `earth.exponential.app`, Flathub id
   `earth.exponential.App`, Snap name `exponential-app`, Microsoft Store display name "Exponential".
 
 ## 21. Repository layout
