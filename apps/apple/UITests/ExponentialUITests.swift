@@ -26,6 +26,12 @@ final class ExponentialUITests: XCTestCase {
         #endif
     }
 
+    /// A text, or an element whose combined accessibility label (macOS rows) starts with it.
+    private func element(beginningWith text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", text, text)).firstMatch
+    }
+
     private func open(_ section: String) {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .phone {
@@ -53,7 +59,7 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "search field")
         field.click_or_tap()
         field.typeText("running")
-        let result = app.staticTexts["Bodyweight Circuit with Running Pyramid Workout"].firstMatch
+        let result = element(beginningWith: "Bodyweight Circuit with Running Pyramid Workout")
         XCTAssertTrue(result.waitForExistence(timeout: 20), "search result")
         result.click_or_tap()
         let title = app.descendants(matching: .any)["content.title"]
@@ -70,7 +76,7 @@ final class ExponentialUITests: XCTestCase {
     func testSettingsListsTheDemoSite() {
         launch()
         open("Settings")
-        XCTAssertTrue(app.staticTexts["Exponential Demo"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(element(beginningWith: "Exponential Demo").waitForExistence(timeout: 10), "the demo site in Settings")
     }
 
     /// S2: About from Settings (iOS) or the application menu (macOS), with version, copyright and the license text.
@@ -88,7 +94,8 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 10), "version block")
         let copyright = app.descendants(matching: .any)["about.copyright"].firstMatch
         XCTAssertTrue(copyright.waitForExistence(timeout: 5), "copyright")
-        XCTAssertTrue(copyright.label.hasPrefix("Copyright (C) 1998 - "), copyright.label)
+        let copyrightText = copyright.label.isEmpty ? (copyright.value as? String ?? "") : copyright.label
+        XCTAssertTrue(copyrightText.hasPrefix("Copyright (C) 1998 - "), "copyright line: \(copyrightText)")
         let license = app.descendants(matching: .any)["about.license"]
         XCTAssertTrue(license.waitForExistence(timeout: 5), "license link")
         let list = app.descendants(matching: .any)["about.list"].firstMatch
@@ -117,7 +124,7 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "search field")
         field.click_or_tap()
         field.typeText("running")
-        let result = app.staticTexts["Bodyweight Circuit with Running Pyramid Workout"].firstMatch
+        let result = element(beginningWith: "Bodyweight Circuit with Running Pyramid Workout")
         XCTAssertTrue(result.waitForExistence(timeout: 20), "search result")
         snapshot("02-search")
         result.click_or_tap()
