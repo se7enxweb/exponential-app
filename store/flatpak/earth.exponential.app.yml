@@ -27,7 +27,7 @@ modules:
     sources:
       - type: archive
         url: https://github.com/se7enxweb/exponential-app/releases/download/v0.1.0/exponential-app-0.1.0-linux-x64.tar.gz
-        sha256: FILL_FROM_SHA256SUMS
+        sha256: f02457ec37b6583ddec4407d95ede3a7566a833a73a23b353b02b57d439fe230
         dest: bundle
         strip-components: 0
       - type: file
