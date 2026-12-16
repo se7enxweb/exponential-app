@@ -313,7 +313,17 @@ public sealed class MainWindow : Window
         var available = site?.Capabilities.AvailableModes(_app.Config.Modes) ?? new[] { AppMode.Reader };
         var want = preferred ?? Mode;
         if (!available.Contains(want)) want = available[0];
+        // rebuild only when the modes or the language changed: clearing a live selector bar or menu is avoided
+        var signature = _app.S.Locale + ":" + string.Join(",", available);
+        if (signature == _modesSignature)
+        {
+            if (want != Mode) SetMode(want, navigate: false);
+            else BuildMenu();
+            return;
+        }
+        _modesSignature = signature;
         _syncingModes = true;
+        _modes.SelectedItem = null;
         _modes.Items.Clear();
         foreach (var mode in available)
         {
@@ -354,11 +364,19 @@ public sealed class MainWindow : Window
         if (navigate) Navigator.Navigate(DefaultRoute(mode));
     }
 
+    string? _modesSignature;
+    string? _menuSignature;
+
     void BuildMenu()
     {
         var s = _app.S;
         var site = _app.Current;
+        var signature = string.Join("|", s.Locale, Mode, site?.Site.Id,
+            string.Join(",", (site?.Capabilities.FeatureSets ?? new HashSet<string>()).OrderBy(x => x)));
+        if (signature == _menuSignature) return;
+        _menuSignature = signature;
         _syncingSelection = true;
+        _nav.SelectedItem = null;
         _nav.MenuItems.Clear();
         _nav.FooterMenuItems.Clear();
         _syncingSelection = false;
@@ -471,6 +489,8 @@ public sealed class MainWindow : Window
     /// <summary>Language, text size or high contrast changed: the shell is built again (spec 13, S1).</summary>
     public void Rebuild()
     {
+        _modesSignature = null;
+        _menuSignature = null;
         _app.ReloadStrings();
         Ui.TextScale = Math.Clamp(_app.Settings.Value.TextScale, 0.85, 2.0);
         App.Current?.ApplyTheme();
