@@ -55,6 +55,13 @@
             "null"
           ],
           "format": "uri"
+        },
+        "copyrightHolder": {
+          "type": "string"
+        },
+        "copyrightStartYear": {
+          "type": "integer",
+          "minimum": 1970
         }
       },
       "required": [
@@ -228,6 +235,53 @@
             "null"
           ],
           "pattern": "^[a-z][a-z0-9+.-]*$"
+        }
+      }
+    },
+    "support": {
+      "type": "object",
+      "properties": {
+        "forumUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "wikiUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "issuesUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "commercialUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "websiteUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "docsUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
         }
       }
     }

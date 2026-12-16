@@ -8,7 +8,9 @@
     "webOrigin": "https://app.exponential.earth",
     "supportUrl": "https://exponential.earth/support",
     "privacyUrl": "https://github.com/se7enxweb/exponential-app/blob/main/docs/privacy.md",
-    "sourceUrl": "https://github.com/se7enxweb/exponential-app"
+    "sourceUrl": "https://github.com/se7enxweb/exponential-app",
+    "copyrightHolder": "Exponential Foundation and 7x",
+    "copyrightStartYear": 1998
   },
   "brand": {
     "primary": "#F15A28",
@@ -18,17 +20,48 @@
     "appIcon": "assets/brand/app-icon.png",
     "fontFamily": null
   },
+  "support": {
+    "forumUrl": "https://share.exponential.earth",
+    "wikiUrl": "https://ezpedia.exponential.earth",
+    "issuesUrl": "https://github.com/se7enxweb/exponential-app/issues",
+    "commercialUrl": "https://se7enx.com",
+    "websiteUrl": "https://exponential.earth",
+    "docsUrl": "https://doc.exponential.earth"
+  },
   "sites": {
     "default": "demo",
     "allowUserSites": true,
     "list": [
-      { "id": "demo", "name": "Exponential Demo", "baseUrl": "https://demo.exponential.earth",
-        "siteaccess": null, "oauth": { "clientId": "exponential-app" } }
+      {
+        "id": "demo",
+        "name": "Exponential Demo",
+        "baseUrl": "https://demo.exponential.earth",
+        "siteaccess": null,
+        "oauth": {
+          "clientId": "exponential-app"
+        }
+      }
     ]
   },
-  "modes": { "reader": true, "editor": true, "admin": true },
-  "features": { "offline": true, "bookmarks": true, "share": true, "requireAltText": true },
-  "media": { "defaultParentLocationId": null, "imageAlias": "large", "thumbnailAlias": "small" },
-  "locales": ["en", "de"],
+  "modes": {
+    "reader": true,
+    "editor": true,
+    "admin": true
+  },
+  "features": {
+    "offline": true,
+    "bookmarks": true,
+    "share": true,
+    "requireAltText": true
+  },
+  "media": {
+    "defaultParentLocationId": null,
+    "imageAlias": "large",
+    "thumbnailAlias": "small"
+  },
+  "locales": [
+    "en",
+    "de"
+  ],
   "defaultLocale": "en"
 }
