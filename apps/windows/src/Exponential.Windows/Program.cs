@@ -15,6 +15,33 @@ public static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => WriteCrash(e.ExceptionObject as Exception);
+        try
+        {
+            return Run();
+        }
+        catch (Exception e)
+        {
+            WriteCrash(e);
+            throw;
+        }
+    }
+
+    /// <summary>A start that fails leaves its reason in the data folder (crash.txt): no logs leave the device.</summary>
+    internal static void WriteCrash(Exception? e)
+    {
+        try
+        {
+            var dir = Environment.GetEnvironmentVariable("EXPONENTIAL_DATA_DIR");
+            if (string.IsNullOrEmpty(dir)) dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Exponential");
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, "crash.txt"), DateTimeOffset.UtcNow.ToString("o") + " " + e + Environment.NewLine);
+        }
+        catch (Exception) { }
+    }
+
+    static int Run()
+    {
         WinRT.ComWrappersSupport.InitializeComWrappers();
         if (RedirectToRunningInstance()) return 0;
         Application.Start(p =>

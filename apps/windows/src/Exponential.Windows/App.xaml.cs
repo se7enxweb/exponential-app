@@ -32,6 +32,7 @@ public partial class App : Application
         {
             // never lose the window over one failed screen; the screen shows its own error
             e.Handled = true;
+            Program.WriteCrash(e.Exception);
             Window?.Toast(Ui.Message(e.Exception), Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error);
         };
     }

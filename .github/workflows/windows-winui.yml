@@ -78,6 +78,11 @@ jobs:
           $env:EXPONENTIAL_APP_EXE = $exe.FullName
           dotnet test tests/Exponential.Windows.UITests/Exponential.Windows.UITests.csproj -c Release --logger "console;verbosity=normal"
 
+      - name: Why the app stopped (on failure)
+        if: failure() && matrix.uitests
+        run: |
+          Get-WinEvent -LogName Application -MaxEvents 40 | Where-Object { $_.ProviderName -match '.NET Runtime|Application Error|Windows Error Reporting' } | Format-List TimeCreated, ProviderName, Message | Out-String -Width 400
+
       - name: Zip the unpackaged app
         run: |
           $dir = Get-ChildItem -Recurse -Path src/Exponential.Windows/bin -Filter Exponential.exe | Where-Object { $_.FullName -match '${{ matrix.rid }}' } | Select-Object -First 1

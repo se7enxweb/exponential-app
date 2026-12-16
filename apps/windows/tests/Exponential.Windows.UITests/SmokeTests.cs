@@ -29,8 +29,17 @@ public sealed class AppFixture : IDisposable
         var start = new ProcessStartInfo(exe) { UseShellExecute = false };
         start.Environment["EXPONENTIAL_DATA_DIR"] = _data;
         start.Environment["EXPONENTIAL_MEMORY_SECRETS"] = "1";
+        Console.WriteLine("data folder: " + _data);
+        Environment.SetEnvironmentVariable("EXPONENTIAL_LAST_DATA_DIR", _data);
         start.Environment["EXPONENTIAL_FIXTURES_DIR"] = Environment.GetEnvironmentVariable("EXPONENTIAL_FIXTURES_DIR") ?? "";
         App = Application.Launch(start);
+        Thread.Sleep(3000);
+        if (App.HasExited)
+        {
+            var crash = Path.Combine(_data, "crash.txt");
+            throw new InvalidOperationException($"The app exited at start with code {App.ExitCode}. "
+                + (File.Exists(crash) ? File.ReadAllText(crash) : "No crash.txt."));
+        }
         Window = Retry.WhileNull(() => App.GetMainWindow(Automation, TimeSpan.FromSeconds(5)), TimeSpan.FromSeconds(60)).Result
             ?? throw new InvalidOperationException("The main window did not appear");
     }
