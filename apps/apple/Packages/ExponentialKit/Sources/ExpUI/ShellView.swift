@@ -73,7 +73,7 @@ public struct RootView: View {
         .overlay(alignment: .bottom) { ToastView() }
         .onOpenURL { model.open($0) }
         .task { await model.refreshCapabilities() }
-        .onChange(of: model.pendingRoute) { _, route in handleGlobal(route) }
+        .onChange(of: model.pendingRoute, initial: true) { _, route in handleGlobal(route) }
         .sheet(item: $addSiteURL) { url in AddSiteView(initialAddress: url.value) }
         .sheet(isPresented: $showingAbout) {
             NavigationStack {
@@ -142,7 +142,7 @@ struct ShellView: View {
                 ProgressView()
             }
         }
-        .onChange(of: model.pendingRoute) { _, route in
+        .onChange(of: model.pendingRoute, initial: true) { _, route in
             guard let route else { return }
             switch route {
             case .addSite, .signIn, .about: return // RootView opens these
