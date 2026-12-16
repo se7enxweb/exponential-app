@@ -100,15 +100,20 @@ public partial class App : Application
     /// The design tokens as theme resources (light, dark; and the in-app high contrast option), the brand as the
     /// accent color, adjusted to meet 4.5:1 (spec 11). Called again when appearance settings change.
     /// </summary>
+    ResourceDictionary? _tokens;
+
     public void ApplyTheme()
     {
         var t = Services.Tokens;
         var highContrast = Services.Settings.Value.HighContrast;
         var light = highContrast ? HighContrast(false) : t.Light;
         var dark = highContrast ? HighContrast(true) : t.Dark;
-        Resources.ThemeDictionaries["Light"] = Dictionary(light);
-        Resources.ThemeDictionaries["Default"] = Dictionary(light);
-        Resources.ThemeDictionaries["Dark"] = Dictionary(dark);
+
+        // one merged dictionary holds the tokens; a change replaces it as a whole
+        var tokens = new ResourceDictionary();
+        tokens.ThemeDictionaries.Add("Light", Dictionary(light));
+        tokens.ThemeDictionaries.Add("Default", Dictionary(light));
+        tokens.ThemeDictionaries.Add("Dark", Dictionary(dark));
 
         // the brand as accent: dark shades for the light theme (white text on them), light shades for the dark theme
         var brand = Rgb.Parse(Services.Config.Brand.Primary);
@@ -120,15 +125,19 @@ public partial class App : Application
         var l1 = Accessible.Adjust(Rgb.Parse(t.Dark.GetValueOrDefault("primary", "#F7A489")), darkBg, 4.5);
         var l2 = Accessible.Adjust(l1, darkBg, 6.0);
         var l3 = Accessible.Adjust(l2, darkBg, 8.0);
-        Resources["SystemAccentColor"] = C(brand);
-        Resources["SystemAccentColorDark1"] = C(d1);
-        Resources["SystemAccentColorDark2"] = C(d2);
-        Resources["SystemAccentColorDark3"] = C(d3);
-        Resources["SystemAccentColorLight1"] = C(l1);
-        Resources["SystemAccentColorLight2"] = C(l2);
-        Resources["SystemAccentColorLight3"] = C(l3);
-        Resources["ControlContentThemeFontSize"] = 14 * Ui.TextScale;
-        Resources["ContentControlFontSize"] = 14 * Ui.TextScale;
+        tokens.Add("SystemAccentColor", C(brand));
+        tokens.Add("SystemAccentColorDark1", C(d1));
+        tokens.Add("SystemAccentColorDark2", C(d2));
+        tokens.Add("SystemAccentColorDark3", C(d3));
+        tokens.Add("SystemAccentColorLight1", C(l1));
+        tokens.Add("SystemAccentColorLight2", C(l2));
+        tokens.Add("SystemAccentColorLight3", C(l3));
+        tokens.Add("ControlContentThemeFontSize", 14 * Ui.TextScale);
+        tokens.Add("ContentControlFontSize", 14 * Ui.TextScale);
+
+        if (_tokens is not null) Resources.MergedDictionaries.Remove(_tokens);
+        Resources.MergedDictionaries.Add(tokens);
+        _tokens = tokens;
     }
 
     static ResourceDictionary Dictionary(IReadOnlyDictionary<string, string> colors)
@@ -139,11 +148,11 @@ public partial class App : Application
             Rgb rgb;
             try { rgb = Rgb.Parse(value); }
             catch (FormatException) { continue; }
-            d["Exp" + char.ToUpperInvariant(name[0]) + name[1..] + "Brush"] = new SolidColorBrush(C(rgb));
+            d.Add("Exp" + char.ToUpperInvariant(name[0]) + name[1..] + "Brush", new SolidColorBrush(C(rgb)));
         }
         var primary = colors.TryGetValue("primary", out var p) ? Rgb.Parse(p) : new Rgb(0xF1, 0x5A, 0x28);
-        d["ExpOnPrimaryBrush"] = new SolidColorBrush(C(Accessible.OnColor(primary)));
-        if (!colors.ContainsKey("primaryText")) d["ExpPrimaryTextBrush"] = new SolidColorBrush(C(primary));
+        d.Add("ExpOnPrimaryBrush", new SolidColorBrush(C(Accessible.OnColor(primary))));
+        if (!colors.ContainsKey("primaryText")) d.Add("ExpPrimaryTextBrush", new SolidColorBrush(C(primary)));
         return d;
     }
 
