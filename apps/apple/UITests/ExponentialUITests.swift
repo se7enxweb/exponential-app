@@ -10,7 +10,7 @@ final class ExponentialUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES"]
     }
 
     /// Launches the app; on macOS a window is opened with File, New Window when the launch under XCTest leaves none
@@ -100,13 +100,13 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["help.help_headless_guide_link"].firstMatch.exists, "headless guide in About")
         let copyright = app.descendants(matching: .any)["about.copyright"].firstMatch
         let aboutList = app.descendants(matching: .any)["about.list"].firstMatch
+        #if os(iOS)
         for _ in 0..<8 where !copyright.exists || !copyright.isHittable {
-            #if os(iOS)
             app.swipeUp()
-            #else
-            aboutList.scroll(byDeltaX: 0, deltaY: -200)
-            #endif
         }
+        #else
+        _ = aboutList
+        #endif
         XCTAssertTrue(copyright.waitForExistence(timeout: 5), "copyright")
         let copyrightText = copyright.label.isEmpty ? (copyright.value as? String ?? "") : copyright.label
         XCTAssertTrue(copyrightText.hasPrefix("Copyright (C) 1998 - "), "copyright line: \(copyrightText)")
@@ -126,6 +126,9 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(text.waitForExistence(timeout: 10), "license text")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'GNU GENERAL PUBLIC LICENSE' OR value CONTAINS 'GNU GENERAL PUBLIC LICENSE'")).firstMatch.exists,
                       "GPL text shown")
+        #if os(macOS)
+        app.typeKey("w", modifierFlags: .command) // close the About window, so the next test starts with the main window only
+        #endif
     }
 
     /// Spec 3.3: a deep link of the app's own scheme opens its screen (handed over at launch, as onOpenURL does).
@@ -139,6 +142,9 @@ final class ExponentialUITests: XCTestCase {
         app.launchArguments += ["-open-url", "earth.exponential.app.native:/about"]
         launch()
         XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 20), "S2 from /about")
+        #if os(macOS)
+        app.typeKey("w", modifierFlags: .command)
+        #endif
     }
 
     #if os(macOS)
