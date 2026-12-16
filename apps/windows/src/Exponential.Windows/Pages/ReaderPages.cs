@@ -9,6 +9,7 @@ using Exponential.Windows.Services;
 using Exponential.Windows.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
@@ -239,7 +240,7 @@ public sealed class BrowsePage : ExpPage
         }
         items.Add((location.LocationId ?? _locationId, location.Name));
         bar.ItemsSource = items.Select(i => i.Name).ToList();
-        bar.ItemClicked += (_, args) =>
+        bar.ItemClicked += (sender_, args) =>
         {
             if (args.Index < items.Count - 1) Shell.Navigator.Navigate(new Route.Browse(items[args.Index].Id));
         };
@@ -303,7 +304,7 @@ public sealed class BrowsePage : ExpPage
 /// R3 Content: fields through their renderers, children of a container below, and the actions Share, Bookmark,
 /// Open in browser, Save offline, Language, and for editors Edit, Versions, Locations, Translations (spec R3).
 /// </summary>
-public sealed class ContentPage : ExpPage
+public sealed class ContentReaderPage : ExpPage
 {
     protected override double BodyMaxWidth => 760;
 
@@ -405,7 +406,7 @@ public sealed class ContentPage : ExpPage
             foreach (var l in item.Languages)
             {
                 var mi = new RadioMenuFlyoutItem { Text = l, IsChecked = l == item.Language, GroupName = "lang" };
-                mi.Click += async (_, _) =>
+                mi.Click += async (sender_, args_) =>
                 {
                     try
                     {
@@ -512,15 +513,15 @@ public sealed class SearchPage : ExpPage
         _box.PlaceholderText = S["searchHint"];
         AutomationProperties.SetName(_box, S["searchHint"]);
         AutomationProperties.SetAutomationId(_box, "SearchBox");
-        _box.TextChanged += (_, args) =>
+        _box.TextChanged += (sender_, args) =>
         {
             if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
             _debounce.Stop();
             _debounce.Start();
             if (site.SetIsOn("search") && _box.Text.Trim().Length >= 2) _ = SuggestAsync(site);
         };
-        _box.QuerySubmitted += (_, args) => { _debounce.Stop(); _ = RunAsync(site, args.ChosenSuggestion as string ?? args.QueryText, remember: true); };
-        _debounce.Tick += (_, _) => { _debounce.Stop(); _ = RunAsync(site, _box.Text, remember: false); };
+        _box.QuerySubmitted += (sender_, args) => { _debounce.Stop(); _ = RunAsync(site, args.ChosenSuggestion as string ?? args.QueryText, remember: true); };
+        _debounce.Tick += (sender_, args_) => { _debounce.Stop(); _ = RunAsync(site, _box.Text, remember: false); };
         Body.Children.Add(_box);
         Body.Children.Add(_filters);
         Body.Children.Add(_results);
@@ -533,12 +534,12 @@ public sealed class SearchPage : ExpPage
         {
             var classes = (await site.Api.ListClassesAsync(Cancellation)).Value;
             var all = new ToggleButton2(S["searchAllClasses"], _classes.Count == 0);
-            all.Button.Click += (_, _) => { _classes.Clear(); RebuildFilterStates(); _ = RunAsync(site, _box.Text, false); };
+            all.Button.Click += (sender_, args_) => { _classes.Clear(); RebuildFilterStates(); _ = RunAsync(site, _box.Text, false); };
             _filters.Children.Add(all.Button);
             foreach (var cls in classes.OrderBy(c => c.Name, StringComparer.CurrentCulture).Take(30))
             {
                 var chip = new ToggleButton2(cls.Name, _classes.Contains(cls.Identifier)) { Tag = cls.Identifier };
-                chip.Button.Click += (_, _) =>
+                chip.Button.Click += (sender_, args_) =>
                 {
                     if (!_classes.Remove(cls.Identifier)) _classes.Add(cls.Identifier);
                     RebuildFilterStates();

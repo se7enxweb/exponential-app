@@ -6,6 +6,7 @@ using Exponential.Windows.Services;
 using Exponential.Windows.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Exponential.Windows.Pages;
@@ -80,7 +81,7 @@ public static class SiteDialogs
                 deferral.Complete();
             }
         };
-        box.TextChanged += (_, _) =>
+        box.TextChanged += (sender_, args_) =>
         {
             if (found is null) return;
             found = null;

@@ -6,6 +6,7 @@ using Exponential.Windows.Pages;
 using Exponential.Windows.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
@@ -102,7 +103,7 @@ public static class FieldEditors
             case "date":
             {
                 var dp = new CalendarDatePicker { Date = v.Seconds is { } sec ? DateTimeOffset.FromUnixTimeSeconds(sec).ToLocalTime() : null, MinHeight = Ui.Target };
-                dp.DateChanged += (_, args) =>
+                dp.DateChanged += (sender_, args) =>
                 {
                     v.Seconds = args.NewDate is { } d ? new DateTimeOffset(d.Date, TimeSpan.Zero).ToUnixTimeSeconds() : null;
                     ctx.Changed();

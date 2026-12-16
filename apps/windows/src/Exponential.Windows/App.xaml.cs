@@ -28,7 +28,7 @@ public partial class App : Application
         Services = new AppServices();
         Ui.TextScale = Math.Clamp(Services.Settings.Value.TextScale, 0.85, 2.0);
         ApplyTheme();
-        UnhandledException += (_, e) =>
+        UnhandledException += (sender_, e) =>
         {
             // never lose the window over one failed screen; the screen shows its own error
             e.Handled = true;

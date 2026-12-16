@@ -41,7 +41,7 @@ public sealed class Navigator(MainWindow window, Frame frame, AppServices app)
         {
             Route.Home => (typeof(HomePage), "/"),
             Route.Browse => (typeof(BrowsePage), "/browse"),
-            Route.Content or Route.Location or Route.AliasPath => (typeof(ContentPage), (string?)null),
+            Route.Content or Route.Location or Route.AliasPath => (typeof(ContentReaderPage), (string?)null),
             Route.Search => (typeof(SearchPage), "/search"),
             Route.Saved => (typeof(SavedPage), "/saved"),
             Route.Drafts => (typeof(DraftsPage), "/edit/drafts"),

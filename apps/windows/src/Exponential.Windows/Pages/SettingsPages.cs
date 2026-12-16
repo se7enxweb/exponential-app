@@ -5,6 +5,7 @@ using Exponential.Windows.Services;
 using Exponential.Windows.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Exponential.Windows.Pages;
@@ -68,13 +69,13 @@ public sealed class SettingsPage : ExpPage
                     }));
             var loopback = new ToggleSwitch { Header = S["winLoopback"], IsOn = stored.UseLoopbackRedirect };
             AutomationProperties.SetHelpText(loopback, S.Get("winLoopbackHelp", ("uri", Services.Config.LoopbackRedirectUri)));
-            loopback.Toggled += (_, _) =>
+            loopback.Toggled += (sender_, args_) =>
             {
                 Services.Settings.Update(x => { if (x.Sites.FirstOrDefault(s => s.Id == stored.Id) is { } e) e.UseLoopbackRedirect = loopback.IsOn; });
                 Services.ForgetContext(stored.Id);
             };
             var clientId = new TextBox { Header = S["winClientId"], Text = stored.ClientId ?? "exponential-app", Width = 260 };
-            clientId.LostFocus += (_, _) =>
+            clientId.LostFocus += (sender_, args_) =>
             {
                 var value = clientId.Text.Trim();
                 Services.Settings.Update(x => { if (x.Sites.FirstOrDefault(s => s.Id == stored.Id) is { } e) e.ClientId = value.Length == 0 ? null : value; });
@@ -143,7 +144,7 @@ public sealed class SettingsPage : ExpPage
         var theme = new RadioButtons { Header = S["settingsAppearance"], MaxColumns = 3 };
         foreach (var (key, label) in new[] { ("system", S["settingsThemeSystem"]), ("light", S["settingsThemeLight"]), ("dark", S["settingsThemeDark"]) })
             theme.Items.Add(new RadioButton { Content = label, Tag = key, IsChecked = settings.Theme == key });
-        theme.SelectionChanged += (_, _) =>
+        theme.SelectionChanged += (sender_, args_) =>
         {
             if (theme.SelectedItem is RadioButton { Tag: string key })
             {
@@ -163,7 +164,7 @@ public sealed class SettingsPage : ExpPage
         var language = new ComboBox { Header = S["settingsLanguage"], MinWidth = 240 };
         foreach (var (key, label) in new[] { ("system", S["settingsLanguageSystem"]), ("en", "English"), ("de", "Deutsch") })
             language.Items.Add(new ComboBoxItem { Content = label, Tag = key, IsSelected = settings.Language == key });
-        language.SelectionChanged += (_, _) =>
+        language.SelectionChanged += (sender_, args_) =>
         {
             if (language.SelectedItem is ComboBoxItem { Tag: string key } && key != Services.Settings.Value.Language)
             {
@@ -197,7 +198,7 @@ public sealed class SettingsPage : ExpPage
         var limit = new ComboBox { Header = S["winOfflineLimit"], MinWidth = 200 };
         foreach (var mb in steps)
             limit.Items.Add(new ComboBoxItem { Content = Ui.Bytes(mb * 1024 * 1024), Tag = mb, IsSelected = settings.OfflineLimitBytes == mb * 1024 * 1024 });
-        limit.SelectionChanged += (_, _) =>
+        limit.SelectionChanged += (sender_, args_) =>
         {
             if (limit.SelectedItem is ComboBoxItem { Tag: long mb }) Services.SetLimit(mb * 1024 * 1024);
         };

@@ -4,6 +4,7 @@ using Exponential.Windows.Services;
 using Exponential.Windows.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Exponential.Windows.Pages;
@@ -88,8 +89,8 @@ public static class Pickers
             }
         }
 
-        up.Click += (_, _) => { if (up.Tag is int parent) _ = ShowAsync(parent); };
-        search.QuerySubmitted += async (_, args) =>
+        up.Click += (sender_, args_) => { if (up.Tag is int parent) _ = ShowAsync(parent); };
+        search.QuerySubmitted += async (sender_, args) =>
         {
             if (args.QueryText.Trim().Length < 2) return;
             list.Children.Clear();
