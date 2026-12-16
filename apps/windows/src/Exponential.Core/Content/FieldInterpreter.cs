@@ -14,7 +14,7 @@ namespace Exponential.Core.Content;
 public abstract record FieldValue
 {
     public sealed record Text(string Value) : FieldValue;
-    public sealed record RichText(string Html, string Text) : FieldValue;
+    public sealed record RichText(string Html, string PlainText) : FieldValue;
     public sealed record Image(string Url, string? Alt, int? Width, int? Height, IReadOnlyDictionary<string, string> Variations) : FieldValue
     {
         /// <summary>The variation of an alias, else the original.</summary>

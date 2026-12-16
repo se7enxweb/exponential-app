@@ -70,7 +70,7 @@ public sealed record ContentItem(int Id, string RemoteId, string ClassIdentifier
             if (FieldInterpreter.ReaderHiddenFields.Contains(key) && key != "teaser_intro") continue;
             var text = FieldInterpreter.Interpret(value) switch
             {
-                FieldValue.RichText r => r.Text,
+                FieldValue.RichText r => r.PlainText,
                 FieldValue.Text t when t.Value != Name && t.Value.Length > 40 => t.Value,
                 _ => null,
             };

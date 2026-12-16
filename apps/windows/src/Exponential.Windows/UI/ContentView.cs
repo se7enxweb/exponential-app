@@ -84,7 +84,7 @@ public static class ContentView
         switch (field)
         {
             case FieldValue.RichText r:
-                return string.IsNullOrWhiteSpace(r.Html) ? Ui.Text(r.Text, "reading", selectable: true) : RichTextView.Render(r.Html, site, openLink);
+                return string.IsNullOrWhiteSpace(r.Html) ? Ui.Text(r.PlainText, "reading", selectable: true) : RichTextView.Render(r.Html, site, openLink);
             case FieldValue.Text t:
                 return Ui.Text(t.Value, "reading", selectable: true);
             case FieldValue.Image img:
