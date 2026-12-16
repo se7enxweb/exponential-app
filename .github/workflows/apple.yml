@@ -30,11 +30,8 @@ jobs:
     container: swift:6.1
     steps:
       - uses: actions/checkout@v4
-      - name: Shared contract and white-label configuration are in sync
-        run: |
-          scripts/sync-contract.sh --check
-          apt-get update -qq && apt-get install -y -qq python3 >/dev/null
-          python3 scripts/apply-config.py --check
+      - name: Shared GraphQL documents are in sync
+        run: scripts/sync-contract.sh --check
       - name: Test
         working-directory: apps/apple/Packages/ExponentialKit
         run: swift test --parallel
@@ -46,6 +43,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Select Xcode
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: White-label configuration is in sync
+        run: python3 scripts/apply-config.py --check
       - name: swift test (macOS)
         working-directory: apps/apple/Packages/ExponentialKit
         run: swift test --parallel
