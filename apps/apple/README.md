@@ -60,9 +60,14 @@ copied into the app bundle and read at start; nothing in the code changes.
 | Offline cache (ETag, stale answers when offline, LRU, pin) | done |
 | Multiple sites, add-site check (spec section 7), OAuth PKCE sign-in, API key sign-in | done |
 | Share link, open in browser, deep links (`earth.exponential.app.native:/browse/97` ...) | done |
+| S2 About (build info, bundled GPL text, credits, components, support; macOS app menu) | done |
+| E1 drafts on the device with autosave, E2 create, E3 form with the Core field editors, save, publish, conflict, discard | done |
+| E4 image upload (several at once, alternative text required) | done |
+| E5 hide, reveal, move, trash from the reading view | done; add location: later |
+| E6 Translations, E7 Versions and diff, edit locks | later (E7 needs the `editorial` set) |
+| A1 Dashboard, A2 Approvals, A3 Notifications, A4 Users, A5 Cache, A6 System | done; each shows how to switch its feature set on when it is off |
 | Light/dark, Dynamic Type, VoiceOver labels and headings, EN + DE | done |
-| Editor (E1–E7) and Admin (A1–A6) | next waves; hidden until built (spec section 15) |
-| Media playback, search facets, server bookmarks, widgets | later |
+| Media playback, search facets, server bookmarks, push (G7), widgets | later |
 
 ## Deviations from the spec
 
@@ -73,6 +78,12 @@ copied into the app bundle and read at start; nothing in the code changes.
   answer `GET /classes` with 403, so Reader shows humanised field identifiers and the order of the answer, not the
   class's field names (reported to the spec as part of gap G6).
 - **Mac Catalyst**: not built; the native macOS target is the Mac app.
+- **Rich text editing** uses a plain-text markup (`## heading`, `**bold**`, `*italic*`, `[link](url)`, `- list`,
+  `1. list`, `> quote`) with a toolbar and a live preview through the reading renderer, sent as simple HTML; a
+  WYSIWYG editor needs the attributed-text editing of iOS 26 / macOS 26 and follows when those are the minimum.
+- **Editing an existing object** starts from its published version (the core contract reads no drafts; gap G1
+  "Read a draft"); a draft the app saved earlier is resumed from the device.
+- **Fields are not grouped by category**: the class contract has no category (gap G6).
 
 ## License
 

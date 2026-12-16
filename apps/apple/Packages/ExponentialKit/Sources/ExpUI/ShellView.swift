@@ -6,7 +6,8 @@ import ExpCore
 
 /// The destinations of the shell (spec 3.1) for the modes this build implements.
 public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
-    case home, browse, search, saved, drafts, create, media, settings
+    case home, browse, search, saved, drafts, create, media
+    case dashboard, approvals, notifications, users, cache, system, settings
 
     public var id: String { rawValue }
 
@@ -22,6 +23,12 @@ public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
         case .drafts: return "doc.badge.ellipsis"
         case .create: return "plus.square"
         case .media: return "photo.stack"
+        case .dashboard: return "square.grid.2x2"
+        case .approvals: return "checkmark.seal"
+        case .notifications: return "bell"
+        case .users: return "person.2"
+        case .cache: return "internaldrive"
+        case .system: return "cpu"
         case .settings: return "gearshape"
         }
     }
@@ -33,7 +40,7 @@ public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
         case .editor:
             return [.drafts, .create, .media]
         case .admin:
-            return []
+            return [.dashboard, .approvals, .notifications, .users, .cache, .system]
         }
     }
 }
@@ -190,6 +197,12 @@ struct ShellView: View {
         case .drafts: DraftsView(services: services)
         case .create: CreateContentView(services: services)
         case .media: MediaUploadView(services: services)
+        case .dashboard: AdminDashboardView(services: services) { self.section = $0 }
+        case .approvals: ApprovalsView(services: services)
+        case .notifications: NotificationsView(services: services)
+        case .users: UsersView(services: services)
+        case .cache: CacheView(services: services)
+        case .system: SystemView(services: services)
         case .settings: SettingsView(authenticator: authenticator)
         }
     }
@@ -208,6 +221,15 @@ struct ShellView: View {
         case .settings: section = .settings
         case .drafts: section = .drafts
         case .newContent: section = .create
+        case .admin(let screen):
+            switch screen {
+            case nil: section = .dashboard
+            case .approvals?: section = .approvals
+            case .notifications?: section = .notifications
+            case .users?: section = .users
+            case .cache?: section = .cache
+            case .system?: section = .system
+            }
         default: break
         }
     }

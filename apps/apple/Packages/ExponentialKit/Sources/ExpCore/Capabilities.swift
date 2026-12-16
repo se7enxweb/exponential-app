@@ -28,10 +28,10 @@ public struct OperationsClient: Sendable {
         return try await send(request, retried: retried, idempotent: true)
     }
 
-    /// A mutation operation (POST with a JSON body); never retried.
-    public func post(_ path: String, body: [String: JSONValue] = [:]) async throws -> JSONValue {
+    /// A mutation operation (POST, PUT or DELETE with a JSON body); never retried.
+    public func post(_ path: String, body: [String: JSONValue] = [:], method: String = "POST") async throws -> JSONValue {
         var request = URLRequest(url: site.operationURL(path))
-        request.httpMethod = "POST"
+        request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(JSONValue.dictionary(body))
         return try await send(request, retried: false, idempotent: false)

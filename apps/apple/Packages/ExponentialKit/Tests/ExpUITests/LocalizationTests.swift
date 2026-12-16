@@ -55,7 +55,7 @@ final class LocalizationTests: XCTestCase {
             }
         }
         // keys built at run time
-        for section in ["home", "browse", "search", "saved", "drafts", "create", "media", "settings"] { used.insert("nav_\(section)_tab") }
+        for section in ["home", "browse", "search", "saved", "drafts", "create", "media", "dashboard", "approvals", "notifications", "users", "cache", "system", "settings"] { used.insert("nav_\(section)_tab") }
         for mode in ["reader", "editor", "admin"] { used.insert("mode_\(mode)_name") }
         for sort in ["location", "name", "published"] { used.insert("browse_sort_\(sort)_option") }
         for tool in ["heading", "bold", "italic", "link", "bullets", "numbers", "quote"] { used.insert("editor_rt_\(tool)") }

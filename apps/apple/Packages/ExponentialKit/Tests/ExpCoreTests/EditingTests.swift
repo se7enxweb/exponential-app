@@ -127,3 +127,53 @@ final class ContentWriterTests: XCTestCase {
         XCTAssertEqual(body["variables"]?["trash"], .bool(true))
     }
 }
+
+final class AdminServiceTests: XCTestCase {
+    func service(_ transport: StubTransport) -> AdminService {
+        let session = SessionManager(secrets: InMemorySecretStore(), config: .exponential, transport: transport)
+        return AdminService(operations: OperationsClient(site: demoSite, session: session, transport: transport))
+    }
+
+    func testPathsAndMethods() async throws {
+        let transport = StubTransport([
+            .success(.init(status: 200, body: Data(#"{"items":[{"id":3,"read":false}],"total":1,"unread":1}"#.utf8))),
+            .success(.init(status: 200, body: Data(#"{"changed":1}"#.utf8))),
+            .success(.init(status: 200, body: Data(#"{"id":1,"state":"approved"}"#.utf8))),
+            .success(.init(status: 200, body: Data(#"{"purged":["ez-all"]}"#.utf8))),
+        ])
+        let admin = service(transport)
+        let list = try await admin.notifications(unreadOnly: true)
+        XCTAssertEqual(AdminService.items(list).count, 1)
+        XCTAssertEqual(transport.requests[0].url?.path, "/api/content/v1/notifications/notifications")
+        XCTAssertTrue(transport.requests[0].url?.query?.contains("state=unread") == true)
+        _ = try await admin.dismiss(3)
+        XCTAssertEqual(transport.requests[1].httpMethod, "DELETE")
+        _ = try await admin.approve(item: 1, comment: "Fine")
+        XCTAssertEqual(transport.requests[2].url?.path, "/api/content/v1/editorial/approvals/1/approve")
+        let sent = try JSONDecoder().decode(JSONValue.self, from: XCTUnwrap(transport.requests[2].httpBody))
+        XCTAssertEqual(sent["comment"], .string("Fine"))
+        _ = try await admin.purge(tags: [], all: true)
+        let purge = try JSONDecoder().decode(JSONValue.self, from: XCTUnwrap(transport.requests[3].httpBody))
+        XCTAssertEqual(purge["all"], .bool(true))
+    }
+
+    func testSetOffIsReportedAsDisabledOrNotFound() async {
+        let transport = StubTransport(json: #"{"error_message":"Not Found"}"#, status: 404)
+        do {
+            _ = try await service(transport).cacheStatus()
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? AppError, .notFound)
+        }
+    }
+
+    func testHelpers() {
+        let health: JSONValue = .dictionary(["status": .string("ok"), "php": .string("8.5"),
+                                             "checks": .array([.dictionary(["name": .string("database"), "ok": .bool(true)])])])
+        XCTAssertEqual(AdminService.healthIsOK(health), true)
+        XCTAssertEqual(AdminService.healthIsOK(.dictionary(["checks": .array([.dictionary(["ok": .bool(false)])])])), false)
+        XCTAssertEqual(AdminService.publishedTotal(.dictionary(["days": .array([.dictionary(["count": .int(2)]), .dictionary(["count": .int(3)])])])), 5)
+        let summary = AdminService.diagnosticSummary(site: demoSite, version: nil, health: health, sets: ["health", "cache"])
+        XCTAssertEqual(summary, "Site: demo.exponential.earth\nFeature sets: cache, health\nPHP: 8.5\nCheck database: ok")
+    }
+}

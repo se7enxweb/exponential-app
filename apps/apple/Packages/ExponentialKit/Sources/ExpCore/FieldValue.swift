@@ -158,7 +158,7 @@ public enum FieldInterpreter {
         return Array(parts[n..<(2 * n)])
     }
 
-    static func parseISODate(_ s: String) -> Date? {
+    public static func parseISODate(_ s: String) -> Date? {
         guard s.count >= 10, s.count <= 35, s.first?.isNumber == true, s.contains("-") else { return nil }
         let full = ISO8601DateFormatter()
         if let d = full.date(from: s) { return d }
@@ -169,7 +169,7 @@ public enum FieldInterpreter {
         return s.count == 10 ? day.date(from: s) : nil
     }
 
-    static func describe(_ value: JSONValue) -> String {
+    public static func describe(_ value: JSONValue) -> String {
         switch value {
         case .string(let s): return s
         case .int(let i): return String(i)

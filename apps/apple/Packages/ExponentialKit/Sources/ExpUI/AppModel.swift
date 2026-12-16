@@ -191,7 +191,7 @@ public final class AppModel {
 
     /// Modes this build implements; the others stay hidden until their screens exist (spec section 15: never a
     /// broken screen).
-    public static let implementedModes: Set<AppMode> = [.reader, .editor]
+    public static let implementedModes: Set<AppMode> = [.reader, .editor, .admin]
 
     public var availableModes: [AppMode] {
         let fromSite = currentCapabilities?.availableModes(config: config.modes) ?? (config.modes.reader ? [.reader] : [])
