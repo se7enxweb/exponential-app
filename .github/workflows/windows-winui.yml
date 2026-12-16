@@ -76,6 +76,15 @@ jobs:
       - name: Build unpackaged (${{ matrix.platform }})
         run: dotnet build src/Exponential.Windows/Exponential.Windows.csproj -c Release -p:Platform=${{ matrix.platform }} -p:RuntimeIdentifier=${{ matrix.rid }} -p:WindowsPackageType=None
 
+      - name: Crash dumps of the app (Windows Error Reporting)
+        if: matrix.uitests
+        run: |
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\Exponential.exe'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpFolder -PropertyType ExpandString -Value "$env:RUNNER_TEMP\dumps" -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpType -PropertyType DWord -Value 2 -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpCount -PropertyType DWord -Value 3 -Force | Out-Null
+
       - name: UI Automation smoke tests (recorded answers, no live server)
         if: matrix.uitests
         env:
@@ -89,6 +98,12 @@ jobs:
       - name: Why the app stopped (on failure)
         if: failure() && matrix.uitests
         run: |
+          $dumps = Get-ChildItem "$env:RUNNER_TEMP\dumps" -Filter *.dmp -ErrorAction SilentlyContinue
+          $cdb = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe' -ErrorAction SilentlyContinue
+          Write-Host "dumps: $($dumps.Count), cdb: $($null -ne $cdb)"
+          foreach ($d in ($dumps | Select-Object -First 1)) {
+            if ($cdb) { & $cdb.FullName -z $d.FullName -c ".symfix; .reload; !analyze -v; .ecxr; kb 40; ~*kb 12; q" 2>&1 | Select-String -Pattern 'STACK_TEXT|FAULTING|EXCEPTION_CODE|ExceptionCode|BUCKET|^\s*[0-9a-f]{2} [0-9a-f`]+ ' | Select-Object -First 120 | ForEach-Object { $_.Line } }
+          }
           Get-WinEvent -LogName Application -MaxEvents 40 | Where-Object { $_.ProviderName -match '.NET Runtime|Application Error|Windows Error Reporting' } | Format-List TimeCreated, ProviderName, Message | Out-String -Width 400
 
       - name: Zip the unpackaged app
@@ -111,6 +126,13 @@ jobs:
           /p:Configuration=Release /p:Platform=${{ matrix.platform }} /p:RuntimeIdentifier=${{ matrix.rid }}
           /p:GenerateAppxPackageOnBuild=true /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageSigningEnabled=false
           /p:AppxBundle=Never /p:AppxPackageDir=${{ github.workspace }}\apps\windows\artifacts\msix\
+
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.uitests
+        with:
+          name: crash-dumps-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dumps
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
