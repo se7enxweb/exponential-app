@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The GNOME app as a snap (strict confinement, gnome extension). The paths are relative to the repository root;
+# build there: cp apps/gnome/packaging/snap/snapcraft.yaml snapcraft.yaml && snapcraft pack
+name: exponential-app-gnome
+title: Exponential
+base: core24
+version: '0.1.0'
+summary: Read, edit and run your Exponential sites
+description: |
+  The free app for every Exponential site. Browse a site's content tree, read articles with their images and
+  media, search, keep bookmarks and read offline, on as many sites as you like.
+
+  Sign in with your site account to create and edit content, upload images, and see the health, notifications
+  and cache of the site. The app shows only what your account allows. No analytics, no tracking.
+license: GPL-2.0-or-later
+grade: devel
+confinement: strict
+contact: https://github.com/se7enxweb/exponential-app/issues
+issues: https://github.com/se7enxweb/exponential-app/issues
+source-code: https://github.com/se7enxweb/exponential-app
+website: https://exponential.earth
+icon: apps/gnome/data/icons/app.svg
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  exponential-app-gnome:
+    command: usr/bin/exponential-app-gnome
+    desktop: usr/share/applications/earth.exponential.AppGnome.desktop
+    common-id: earth.exponential.AppGnome
+    extensions: [gnome]
+    plugs:
+      - network
+      - home
+      - password-manager-service
+
+parts:
+  exponential-app-gnome:
+    plugin: meson
+    source: .
+    source-subdir: apps/gnome
+    meson-parameters:
+      - --prefix=/usr
+      - --buildtype=release
+      - -Dtests=false
+    build-packages:
+      - valac
+      - libsoup-3.0-dev
+      - libjson-glib-dev
+      - libsqlite3-dev
+      - libsecret-1-dev
+      - desktop-file-utils
+      - appstream
+      - gettext
+      - git
+      - python3
+    stage-packages:
+      - libsecret-1-0
+    override-pull: |
+      craftctl default
+      git clone --depth 1 --branch v0.0.1 https://github.com/se7enxweb/exponentialcms-client-vala.git \
+        apps/gnome/subprojects/exponentialcms-client
+    parse-info: [usr/share/metainfo/earth.exponential.AppGnome.metainfo.xml]

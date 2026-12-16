@@ -127,6 +127,7 @@ white-label config) and verified https links when a site publishes them.
 |---|---|
 | `/` | R1 Home of the current site |
 | `/s/{siteId}` | switch to site, then R1 |
+| `/browse` | R2 at the site's root location |
 | `/browse/{locationId}` | R2 |
 | `/content/{contentId}` | R3 (main location) |
 | `/location/{locationId}` | R3 at that location |
@@ -135,11 +136,16 @@ white-label config) and verified https links when a site publishes them.
 | `/saved` | R5 |
 | `/edit/drafts` | E1 |
 | `/edit/new?parent={locationId}&class={identifier}` | E2/E3 |
-| `/edit/{contentId}/{version}?language=` | E3 |
+| `/edit/media` | E4 |
+| `/edit/{contentId}/{version}?language=` | E3 on that version (a draft) |
+| `/edit/{contentId}/current?language=` | E3 starting from the published version (a new draft on the first save) |
 | `/edit/{contentId}/versions` | E7 |
+| `/edit/{contentId}/locations` · `/edit/{contentId}/translations` | E5 · E6. A platform may show E5, E6 and E7 as tabs of one object screen. Then all three routes open that screen, and each selects its own tab. |
 | `/admin` · `/admin/approvals` · `/admin/notifications` · `/admin/users` · `/admin/cache` · `/admin/system` | A1–A6 |
 | `/settings` | S1 |
+| `/signin` | the sign-in sheet of section 6 for the current site (over R1 when it is not open on another screen) |
 | `/about` | S2 |
+| `/add-site?url=<site>` | checks the site (section 7) and offers to add it. This is the link that Setup > App Connect of a site shows (extension `exp_app_connect`). |
 | `/oauth/callback` | sign-in redirect target (section 6) |
 
 **Share links** are the site's own public URL (`Content.url`, the absolute URL alias), never an app-only link, so a
@@ -482,11 +488,19 @@ generates its theme from it; a white-label config overrides the brand group only
 - **Motion**: 150 ms (micro), 250 ms (screen), standard easing; all motion respects "reduce motion".
 - **Icons**: one open set everywhere: **Lucide** (ISC license) at 24 px, 1.75 stroke; mapping of the app's
   semantic icon names (`home, browse, search, saved, edit, drafts, create, media, location, translate, versions,
-  dashboard, approvals, notifications, users, cache, system, settings, share, bookmark, offline, publish, discard,
-  preview, lock, warning, error, success, info, site, signin, signout`) to Lucide glyphs in `design/icons.json`.
+  dashboard, approvals, notifications, users, cache, system, settings, share, bookmark, bookmarked, offline, download,
+  publish, discard, preview, hide, lock, warning, error, success, info, site, signin, signout, openExternal, chevron,
+  close, back, themeLight, themeDark, themeSystem`) to Lucide glyphs in `design/icons.json`.
   Platforms may use the native equivalent (SF Symbols) when the mapping lists one.
-- **App icon**: the Exponential mark on the brand primary; sources in `design/brand/` (SVG master, platform sizes
-  generated). White-label replaces them.
+- **Brand masters** in `design/brand/`. They are the real Exponential mark (two squares, the front one in the orange
+  brand `#F15A28`), not a placeholder:
+  - `mark.svg` is for light backgrounds, transparent. `mark-dark.svg` is for dark backgrounds, transparent, with light outlines.
+  - `app-icon.svg` is the mark on white, the launcher and store icon. `app-icon-dark.svg` is the mark on `#0E1116`.
+  - `logo.svg` and `logo-dark.svg` are the mark with the word "Exponential".
+  - PNG sizes are in `design/brand/png/`: `mark-<size>.png`, `mark-dark-<size>.png`, `app-icon-<size>.png` and
+    `app-icon-dark-<size>.png` for 16, 32, 48, 64, 128, 180, 192, 256, 512 and 1024. `tool/brand_png.sh` renders them
+    from the SVGs.
+  White-label replaces the whole folder.
 
 ## 12. Accessibility
 
@@ -755,7 +769,12 @@ shows, or the field left out.
 ### G12 — Browser apps on another origin (CORS)
 `/api/content/v1` and `/api/graphql` of the demo site answer without `Access-Control-Allow-Origin` for a foreign
 origin, so a web build hosted elsewhere (GitHub Pages) cannot read the site. Each site that wants a hosted web app
-lists its origin in `rest.ini [CORSSettings]`, or the web build is served from the site's own origin.
+lists its origin in `rest.ini [CorsSettings] AllowedOrigins[]` (the exact origin, with `Cors=enabled`), or serves the
+web build from its own origin. The site must also list `ExposedHeaders[]=ETag`, `X-Request-Id`, `Retry-After` and
+`X-Exponential-Schema`, which are empty by default, or the web app cannot read them. Keep `AllowCredentials`
+disabled: the app sends a bearer token, never cookies. CORS covers everything that `index_rest.php` answers: the content
+API, GraphQL, the token endpoint and the OAuth metadata, with the OPTIONS preflight. The kernel guide is
+`doc/eng-us/headless/oauth-for-apps.md`, "Browser apps: CORS". The extension `exp_app_connect` writes these values.
 
 ### G13 — Generated client defect: `resolvePath` (Dart 0.0.2)
 In `exponentialcms_client` 0.0.2 the parameter `path` of `ContentApi.resolvePath` is shadowed by the local route
@@ -798,7 +817,7 @@ introspection and use the shared documents of `contract/graphql/`. The anonymous
   (zip/dmg, unsigned until certificates exist), web zip; checksums `SHA256SUMS`.
 - Store metadata (names, descriptions, keywords, screenshots, privacy answers) per store in `store/` in EN and DE.
   Owner account steps: `store/OWNER-CHECKLIST.md`.
-- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; bundle/application id `earth.exponential.app`, Flathub id
+- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; bundle/application id `earth.exponential.app`, Flathub id
   `earth.exponential.App`, Snap name `exponential-app`, Microsoft Store display name "Exponential".
 
 ## 21. Repository layout

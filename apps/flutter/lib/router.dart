@@ -9,6 +9,7 @@ import 'features/editor/edit_screen.dart';
 import 'features/editor/editor_screens.dart';
 import 'features/reader/reader_screens.dart';
 import 'features/settings/about_screen.dart';
+import 'features/settings/add_site_screen.dart';
 import 'features/settings/settings_screens.dart';
 import 'widgets/common.dart';
 
@@ -228,9 +229,9 @@ GoRouter buildRouter(AppState app) {
     refreshListenable: app,
     redirect: (context, state) {
       final loc = state.matchedLocation;
+      if (loc == '/add-site' || loc == '/about') return null;
       if (app.site == null && loc != '/welcome') return '/welcome';
       if (app.site != null && loc == '/welcome') return '/';
-      if (loc == '/about') return null;
       if ((loc.startsWith('/edit') && !app.caps.canEdit) || (loc.startsWith('/admin') && !app.caps.canAdmin)) {
         if (app.caps.loaded) return '/';
       }
@@ -239,6 +240,14 @@ GoRouter buildRouter(AppState app) {
     routes: [
       GoRoute(path: '/welcome', builder: (_, __) => const NoSiteScreen()),
       GoRoute(path: '/about', builder: (_, __) => const AboutScreen()),
+      GoRoute(
+        path: '/signin',
+        builder: (context, _) => Scaffold(
+          appBar: AppBar(title: Text(context.l10n.actionSignIn)),
+          body: SafeArea(child: SingleChildScrollView(child: SignInPanel(onDone: () => context.go('/')))),
+        ),
+      ),
+      GoRoute(path: '/add-site', builder: (_, s) => AddSiteScreen(url: s.uri.queryParameters['url'] ?? '')),
       GoRoute(path: '/oauth/callback', redirect: (_, __) => '/'),
       GoRoute(path: '/content/:id', builder: (_, s) => ContentScreen(contentId: _int(s.pathParameters['id']))),
       GoRoute(path: '/location/:id', builder: (_, s) => ContentScreen(locationId: _int(s.pathParameters['id']))),

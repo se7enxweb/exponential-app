@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Exponential">
   <title>Exponential</title>
-  <rect width="1024" height="1024" fill="#ffffff"/>
   <g transform="translate(152 152) scale(15.3)">
     <rect fill="#fff" x="2" y="2" width="31.85" height="32.89"/>
     <path fill="#231f20" d="M31.85,4v28.89H4V4h27.85M35.85,0H0v36.89h35.85V0Z"/>

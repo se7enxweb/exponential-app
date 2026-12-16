@@ -1,0 +1,13 @@
+/build/
+/build-shots/
+/build-flatpak/
+/build-host/
+/_build/
+/.flatpak-builder/
+/repo/
+/subprojects/exponentialcms-client/
+/subprojects/packagecache/
+*.snap
+/build-*.log
+__pycache__/
+/po/*.pot

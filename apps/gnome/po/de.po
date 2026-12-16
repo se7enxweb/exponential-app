@@ -1,0 +1,1712 @@
+# German translation of the Exponential GNOME app.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: exponential-app\n"
+"Report-Msgid-Bugs-To: https://github.com/se7enxweb/exponential-app/issues\n"
+"PO-Revision-Date: 2026-12-16 12:00+0000\n"
+"Last-Translator: The Exponential Project\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/app.desktop.in:2
+msgid "@APP_NAME@"
+msgstr "@APP_NAME@"
+
+#: data/app.desktop.in:3
+msgid "Content Manager"
+msgstr "Inhaltsverwaltung"
+
+#: data/app.desktop.in:4
+msgid "Read, edit and run the content of Exponential sites"
+msgstr "Inhalte von Exponential-Sites lesen, bearbeiten und verwalten"
+
+#. Translators: search terms, separated and ended by semicolons; do not translate "Exponential"
+#: data/app.desktop.in:11
+msgid "Exponential;CMS;content;website;publish;editor;"
+msgstr "Exponential;CMS;Inhalt;Website;veröffentlichen;Redaktion;"
+
+#: data/app.metainfo.xml.in:8
+msgid "Read, edit and run your Exponential sites"
+msgstr "Ihre Exponential-Sites lesen, bearbeiten und verwalten"
+
+#: data/app.metainfo.xml.in:13
+msgid "The free app for every Exponential site. Browse a site’s content tree, read articles with their images and media, search, keep bookmarks and read offline — on as many sites as you like."
+msgstr "Die freie App für jede Exponential-Site. Durchsuchen Sie den Inhaltsbaum einer Site, lesen Sie Artikel mit Bildern und Medien, suchen Sie, setzen Sie Lesezeichen und lesen Sie offline – auf so vielen Sites, wie Sie möchten."
+
+#: data/app.metainfo.xml.in:17
+msgid "Sign in with your site account to do more:"
+msgstr "Melden Sie sich mit Ihrem Konto der Site an, um mehr zu tun:"
+
+#: data/app.metainfo.xml.in:19
+msgid "Create and edit content with a form for every field of its class, save drafts and publish"
+msgstr "Inhalte mit einem Formular für jedes Feld ihrer Klasse erstellen und bearbeiten, Entwürfe speichern und veröffentlichen"
+
+#: data/app.metainfo.xml.in:20
+msgid "Upload images with a description for people who cannot see them"
+msgstr "Bilder mit einer Beschreibung für Menschen hochladen, die sie nicht sehen können"
+
+#: data/app.metainfo.xml.in:21
+msgid "See the health of the system, your notifications and the cache, and purge it"
+msgstr "Den Zustand des Systems, Ihre Benachrichtigungen und den Cache sehen und ihn leeren"
+
+#: data/app.metainfo.xml.in:23
+msgid "The app shows only what your account on the site allows, and nothing the site does not offer. It collects no data: no analytics, no tracking."
+msgstr "Die App zeigt nur, was Ihr Konto auf der Site erlaubt, und nichts, was die Site nicht anbietet. Sie sammelt keine Daten: keine Analyse, kein Tracking."
+
+#: data/app.metainfo.xml.in:45 src/ui/admin.vala:435
+msgid "Exponential"
+msgstr "Exponential"
+
+#: data/app.metainfo.xml.in:46
+msgid "CMS"
+msgstr "CMS"
+
+#: data/app.metainfo.xml.in:47
+msgid "content"
+msgstr "Inhalt"
+
+#: data/app.metainfo.xml.in:48
+msgid "website"
+msgstr "Website"
+
+#: data/app.metainfo.xml.in:49
+msgid "publish"
+msgstr "veröffentlichen"
+
+#: data/app.metainfo.xml.in:68
+msgid "A site’s home page with its content"
+msgstr "Die Startseite einer Site mit ihren Inhalten"
+
+#: data/app.metainfo.xml.in:72
+msgid "An article with rich text and images"
+msgstr "Ein Artikel mit formatiertem Text und Bildern"
+
+#: data/app.metainfo.xml.in:76
+msgid "Editing content with a form for every field"
+msgstr "Inhalte mit einem Formular für jedes Feld bearbeiten"
+
+#: data/app.metainfo.xml.in:80
+msgid "The system status of a site in dark style"
+msgstr "Der Systemstatus einer Site im dunklen Stil"
+
+#: data/app.metainfo.xml.in:88
+msgid "The first version of the GNOME app: reader, editor and admin modes, sign-in with OAuth and PKCE, offline reading, English and German."
+msgstr "Die erste Version der GNOME-App: Lesen, Bearbeiten und Verwalten, Anmeldung mit OAuth und PKCE, Offline-Lesen, Englisch und Deutsch."
+
+#: src/application.vala:45
+msgid "%d waiting draft was saved."
+msgid_plural "%d waiting drafts were saved."
+msgstr[0] "%d wartender Entwurf wurde gespeichert."
+msgstr[1] "%d wartende Entwürfe wurden gespeichert."
+
+#: src/auth.vala:63
+msgid "You are signed in. You can close this window and return to the app."
+msgstr "Sie sind angemeldet. Sie können dieses Fenster schließen und zur App zurückkehren."
+
+#: src/auth.vala:92
+msgid "The site did not allow the sign-in. Your account may need the permission to use apps (OAuth / Authorize)."
+msgstr "Die Site hat die Anmeldung nicht erlaubt. Ihr Konto braucht eventuell die Berechtigung, Apps zu verwenden (OAuth / Authorize)."
+
+#: src/auth.vala:93
+msgid "The sign-in was refused: %s"
+msgstr "Die Anmeldung wurde abgelehnt: %s"
+
+#: src/auth.vala:97
+msgid "The sign-in answer did not match the request and was ignored."
+msgstr "Die Antwort der Anmeldung passte nicht zur Anfrage und wurde ignoriert."
+
+#: src/auth.vala:102
+msgid "The site sent no sign-in code."
+msgstr "Die Site hat keinen Anmeldecode gesendet."
+
+#: src/auth.vala:114
+msgid "The site of the sign-in is no longer open."
+msgstr "Die Site der Anmeldung ist nicht mehr geöffnet."
+
+#: src/errors.vala:107
+msgid "The site cannot be reached. Check your connection and try again."
+msgstr "Die Site ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+
+#: src/errors.vala:108
+msgid "Your sign-in has expired. Please sign in again."
+msgstr "Ihre Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an."
+
+#: src/errors.vala:109
+msgid "You don’t have permission to do this."
+msgstr "Sie haben keine Berechtigung dafür."
+
+#: src/errors.vala:110
+msgid "Not found or not visible to you."
+msgstr "Nicht gefunden oder für Sie nicht sichtbar."
+
+#: src/errors.vala:113
+msgid "Too many requests. Try again in %d second."
+msgid_plural "Too many requests. Try again in %d seconds."
+msgstr[0] "Zu viele Anfragen. Versuchen Sie es in %d Sekunde erneut."
+msgstr[1] "Zu viele Anfragen. Versuchen Sie es in %d Sekunden erneut."
+
+#: src/errors.vala:114
+msgid "Too many requests. Try again in a moment."
+msgstr "Zu viele Anfragen. Versuchen Sie es gleich erneut."
+
+#: src/errors.vala:115
+msgid "The site did not accept the input."
+msgstr "Die Site hat die Eingabe nicht angenommen."
+
+#: src/errors.vala:116
+msgid "Someone published a newer version."
+msgstr "Jemand hat eine neuere Version veröffentlicht."
+
+#: src/errors.vala:117
+msgid "This feature is switched off on this site."
+msgstr "Diese Funktion ist auf dieser Site ausgeschaltet."
+
+#: src/errors.vala:120
+msgid "The site had a problem (request %s)."
+msgstr "Die Site hatte ein Problem (Anfrage %s)."
+
+#: src/errors.vala:121
+msgid "The site had a problem."
+msgstr "Die Site hatte ein Problem."
+
+#: src/errors.vala:122
+msgid "This address is not an Exponential site."
+msgstr "Diese Adresse ist keine Exponential-Site."
+
+#: src/errors.vala:123
+msgid "This site runs a version of Exponential that is too old for the app (6.0.15 or later is needed)."
+msgstr "Diese Site verwendet eine Exponential-Version, die für die App zu alt ist (6.0.15 oder neuer ist nötig)."
+
+#: src/errors.vala:124
+msgid "Something went wrong."
+msgstr "Etwas ist schiefgegangen."
+
+#: src/fieldvalue.vala:137 src/ui/editors.vala:49
+msgid "This field is required."
+msgstr "Dieses Feld ist erforderlich."
+
+#: src/fieldvalue.vala:140
+msgid "Enter a whole number."
+msgstr "Geben Sie eine ganze Zahl ein."
+
+#: src/fieldvalue.vala:142
+msgid "Enter a number."
+msgstr "Geben Sie eine Zahl ein."
+
+#: src/fieldvalue.vala:144
+msgid "Enter a valid e-mail address."
+msgstr "Geben Sie eine gültige E-Mail-Adresse ein."
+
+#: src/http.vala:422
+msgid "This is not a web address."
+msgstr "Das ist keine Webadresse."
+
+#: src/secrets.vala:76
+msgid "Exponential sign-in for %s"
+msgstr "Exponential-Anmeldung für %s"
+
+#: src/workspace.vala:181
+msgid "You were signed out of %s."
+msgstr "Sie wurden von %s abgemeldet."
+
+#: src/workspace.vala:280
+msgid "The browser could not be opened: %s"
+msgstr "Der Browser konnte nicht geöffnet werden: %s"
+
+#: src/workspace.vala:289
+msgid "Signed in as %s."
+msgstr "Angemeldet als %s."
+
+#: src/workspace.vala:289
+msgid "Signed in."
+msgstr "Angemeldet."
+
+#: src/workspace.vala:311
+msgid "The site did not accept the key."
+msgstr "Die Site hat den Schlüssel nicht angenommen."
+
+#: src/ui/about.vala:50
+msgid "Development build"
+msgstr "Entwicklungsversion"
+
+#: src/ui/about.vala:63 src/ui/dialogs.vala:304
+msgid "About %s"
+msgstr "Über %s"
+
+#: src/ui/about.vala:79
+msgid "Built on the Exponential App"
+msgstr "Gebaut auf der Exponential App"
+
+#. 2. version
+#: src/ui/about.vala:88 src/ui/about.vala:98
+msgid "Version"
+msgstr "Version"
+
+#: src/ui/about.vala:91 src/ui/about.vala:92
+msgid "Copy Version"
+msgstr "Version kopieren"
+
+#: src/ui/about.vala:95
+msgid "Version copied."
+msgstr "Version kopiert."
+
+#: src/ui/about.vala:99
+msgid "Branch Version"
+msgstr "Zweigversion"
+
+#: src/ui/about.vala:100
+msgid "Release"
+msgstr "Veröffentlichung"
+
+#: src/ui/about.vala:101
+msgid "Release Date"
+msgstr "Veröffentlichungsdatum"
+
+#: src/ui/about.vala:101
+msgid "Build Date"
+msgstr "Erstellungsdatum"
+
+#. 3. copyright, 4. license
+#: src/ui/about.vala:107
+msgid "Copyright and License"
+msgstr "Copyright und Lizenz"
+
+#: src/ui/about.vala:108
+msgid "Copyright"
+msgstr "Copyright"
+
+#: src/ui/about.vala:108
+msgid "Copyright (C) %d - %d %s and contributors"
+msgstr "Copyright (C) %d - %d %s und Mitwirkende"
+
+#: src/ui/about.vala:110 src/ui/about.vala:198
+msgid "License"
+msgstr "Lizenz"
+
+#: src/ui/about.vala:111
+msgid "GNU General Public License v2.0 or later (GPL-2.0-or-later)"
+msgstr "GNU General Public License v2.0 oder neuer (GPL-2.0-or-later)"
+
+#. 5. credits
+#: src/ui/about.vala:120
+msgid "Credits"
+msgstr "Mitwirkende"
+
+#: src/ui/about.vala:121
+msgid "Development and maintenance"
+msgstr "Entwicklung und Pflege"
+
+#: src/ui/about.vala:122
+msgid "Contributors"
+msgstr "Beitragende"
+
+#: src/ui/about.vala:123
+msgid "The Exponential Community"
+msgstr "Die Exponential-Gemeinschaft"
+
+#: src/ui/about.vala:123
+msgid "Everyone who builds, tests and translates Exponential"
+msgstr "Alle, die Exponential bauen, testen und übersetzen"
+
+#: src/ui/about.vala:125
+msgid "Open-Source Components"
+msgstr "Open-Source-Komponenten"
+
+#. 6. support
+#: src/ui/about.vala:138
+msgid "Support"
+msgstr "Hilfe"
+
+#: src/ui/about.vala:139
+msgid "Forum"
+msgstr "Forum"
+
+#: src/ui/about.vala:140
+msgid "eZpedia"
+msgstr "eZpedia"
+
+#: src/ui/about.vala:141
+msgid "Report an Issue"
+msgstr "Ein Problem melden"
+
+#: src/ui/about.vala:142
+msgid "Commercial Support by 7x"
+msgstr "Kommerzielle Unterstützung durch 7x"
+
+#. 7. extending, 8. build your own
+#: src/ui/about.vala:147
+msgid "Extending"
+msgstr "Erweitern"
+
+#: src/ui/about.vala:148
+msgid "White-Label Configuration"
+msgstr "White-Label-Konfiguration"
+
+#: src/ui/about.vala:149
+msgid "A Field Editor for a Datatype"
+msgstr "Ein Feldeditor für einen Datentyp"
+
+#: src/ui/about.vala:149
+msgid "src/ui/editors.vala (Editors.create), spec section 9"
+msgstr "src/ui/editors.vala (Editors.create), Spezifikation Abschnitt 9"
+
+#: src/ui/about.vala:150
+msgid "Client Libraries"
+msgstr "Client-Bibliotheken"
+
+#: src/ui/about.vala:153
+msgid "Build Your Own"
+msgstr "Eigene App bauen"
+
+#: src/ui/about.vala:154
+msgid "Clone the repository, edit config/app.config.json, run python3 apps/flutter/tool/rebrand.py, then build with the commands of apps/gnome/README.md (meson setup build -Dapp_config=…). Store steps: store/OWNER-CHECKLIST.md."
+msgstr "Klonen Sie das Repository, bearbeiten Sie config/app.config.json, führen Sie python3 apps/flutter/tool/rebrand.py aus und bauen Sie mit den Befehlen aus apps/gnome/README.md (meson setup build -Dapp_config=…). Schritte für die Stores: store/OWNER-CHECKLIST.md."
+
+#: src/ui/about.vala:155
+msgid "Source Code"
+msgstr "Quellcode"
+
+#. 9. links
+#: src/ui/about.vala:160
+msgid "Links"
+msgstr "Links"
+
+#: src/ui/about.vala:161
+msgid "Website"
+msgstr "Website"
+
+#: src/ui/about.vala:162
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: src/ui/about.vala:163
+msgid "Privacy"
+msgstr "Datenschutz"
+
+#: src/ui/about.vala:189
+msgid "Link, opens %s in the browser"
+msgstr "Link, öffnet %s im Browser"
+
+#: src/ui/about.vala:205
+msgid "License text"
+msgstr "Lizenztext"
+
+#: src/ui/admin.vala:10
+msgid "Not Switched On"
+msgstr "Nicht eingeschaltet"
+
+#: src/ui/admin.vala:11
+msgid "%s needs the feature set “%s” of the site’s API. An administrator switches it on with:\n\n[ApiOperationSettings]\nEnabledSetList[]=%s"
+msgstr "%s braucht den Funktionssatz „%s“ der API der Site. Eine Administratorin oder ein Administrator schaltet ihn so ein:\n\n[ApiOperationSettings]\nEnabledSetList[]=%s"
+
+#: src/ui/admin.vala:33 src/ui/dialogs.vala:397 src/ui/reader.vala:64
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: src/ui/admin.vala:93 src/ui/admin.vala:98
+msgid "System Health"
+msgstr "Systemzustand"
+
+#: src/ui/admin.vala:94 src/ui/admin.vala:453
+msgid "Healthy"
+msgstr "In Ordnung"
+
+#: src/ui/admin.vala:94
+msgid "Needs Attention"
+msgstr "Braucht Aufmerksamkeit"
+
+#: src/ui/admin.vala:95
+msgid "%d check failed"
+msgid_plural "%d checks failed"
+msgstr[0] "%d Prüfung fehlgeschlagen"
+msgstr[1] "%d Prüfungen fehlgeschlagen"
+
+#: src/ui/admin.vala:95
+msgid "All checks passed"
+msgstr "Alle Prüfungen bestanden"
+
+#: src/ui/admin.vala:104
+msgid "Unread Notifications"
+msgstr "Ungelesene Benachrichtigungen"
+
+#: src/ui/admin.vala:111
+msgid "Published This Week"
+msgstr "Diese Woche veröffentlicht"
+
+#: src/ui/admin.vala:121
+msgid "Most Read"
+msgstr "Meistgelesen"
+
+#: src/ui/admin.vala:134 src/ui/admin.vala:304
+msgid "HTTP Cache"
+msgstr "HTTP-Cache"
+
+#: src/ui/admin.vala:134
+msgid "Off"
+msgstr "Aus"
+
+#: src/ui/admin.vala:134
+msgid "hit rate"
+msgstr "Trefferquote"
+
+#: src/ui/admin.vala:141
+msgid "Nothing to Show"
+msgstr "Nichts anzuzeigen"
+
+#: src/ui/admin.vala:142
+msgid "The site offers none of the operations of the dashboard (health, notifications, analytics, cache)."
+msgstr "Die Site bietet keine der Operationen der Übersicht an (Zustand, Benachrichtigungen, Statistik, Cache)."
+
+#: src/ui/admin.vala:176
+msgid "_Unread"
+msgstr "_Ungelesen"
+
+#: src/ui/admin.vala:177
+msgid "Show unread only"
+msgstr "Nur ungelesene anzeigen"
+
+#: src/ui/admin.vala:180
+msgid "Mark _All Read"
+msgstr "_Alle als gelesen markieren"
+
+#: src/ui/admin.vala:189 src/ui/window.vala:20
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: src/ui/admin.vala:201
+msgid "No Notifications"
+msgstr "Keine Benachrichtigungen"
+
+#: src/ui/admin.vala:201
+msgid "Everything is read."
+msgstr "Alles ist gelesen."
+
+#: src/ui/admin.vala:201
+msgid "Notifications of the site appear here."
+msgstr "Benachrichtigungen der Site erscheinen hier."
+
+#: src/ui/admin.vala:221
+msgid "Unread"
+msgstr "Ungelesen"
+
+#: src/ui/admin.vala:236
+msgid "Mark as Unread"
+msgstr "Als ungelesen markieren"
+
+#: src/ui/admin.vala:236
+msgid "Mark as Read"
+msgstr "Als gelesen markieren"
+
+#: src/ui/admin.vala:243
+msgid "Dismiss"
+msgstr "Verwerfen"
+
+#: src/ui/admin.vala:290
+msgid "The cache screen"
+msgstr "Die Cache-Ansicht"
+
+#: src/ui/admin.vala:304
+msgid "API Response Cache"
+msgstr "Antwort-Cache der API"
+
+#: src/ui/admin.vala:310 src/ui/render.vala:234
+msgid "Yes"
+msgstr "Ja"
+
+#: src/ui/admin.vala:310 src/ui/render.vala:234
+msgid "No"
+msgstr "Nein"
+
+#: src/ui/admin.vala:325 src/ui/admin.vala:329
+msgid "Purge"
+msgstr "Leeren"
+
+#: src/ui/admin.vala:327
+msgid "Whole Site"
+msgstr "Gesamte Site"
+
+#: src/ui/admin.vala:328
+msgid "Every cached page and answer of the site"
+msgstr "Alle zwischengespeicherten Seiten und Antworten der Site"
+
+#: src/ui/admin.vala:332
+msgid "Purge the whole cache of %s?"
+msgstr "Den gesamten Cache von %s leeren?"
+
+#: src/ui/admin.vala:336
+msgid "One Subtree"
+msgstr "Ein Teilbaum"
+
+#: src/ui/admin.vala:337
+msgid "A location and everything below it"
+msgstr "Ein Ort und alles darunter"
+
+#: src/ui/admin.vala:338
+msgid "Choose…"
+msgstr "Auswählen …"
+
+#: src/ui/admin.vala:341
+msgid "Subtree"
+msgstr "Teilbaum"
+
+#: src/ui/admin.vala:342
+msgid "Purge the cache of “%s” and everything below it?"
+msgstr "Den Cache von „%s“ und allem darunter leeren?"
+
+#: src/ui/admin.vala:348
+msgid "Cache Tags (separated by spaces)"
+msgstr "Cache-Tags (durch Leerzeichen getrennt)"
+
+#: src/ui/admin.vala:353
+msgid "Purge the cache tags %s?"
+msgstr "Die Cache-Tags %s leeren?"
+
+#: src/ui/admin.vala:363
+msgid "The role-aware HTTP cache and the API’s response cache are emptied. Pages are built again on their next visit."
+msgstr "Der rollenabhängige HTTP-Cache und der Antwort-Cache der API werden geleert. Seiten werden beim nächsten Aufruf neu erstellt."
+
+#: src/ui/admin.vala:364
+msgid "Exactly the cached entries of these tags are purged: %s."
+msgstr "Genau die zwischengespeicherten Einträge dieser Tags werden geleert: %s."
+
+#: src/ui/admin.vala:365 src/ui/dialogs.vala:27 src/ui/dialogs.vala:369
+#: src/ui/editor.vala:214 src/ui/editor.vala:676 src/ui/richtexteditor.vala:117
+#: src/ui/window.vala:452
+msgid "_Cancel"
+msgstr "_Abbrechen"
+
+#: src/ui/admin.vala:366
+msgid "_Purge"
+msgstr "_Leeren"
+
+#: src/ui/admin.vala:385
+msgid "Cache purged."
+msgstr "Cache geleert."
+
+#: src/ui/admin.vala:400 src/ui/admin.vala:401
+msgid "Copy Diagnostic Summary"
+msgstr "Diagnose-Zusammenfassung kopieren"
+
+#: src/ui/admin.vala:404
+msgid "Diagnostic summary copied."
+msgstr "Diagnose-Zusammenfassung kopiert."
+
+#: src/ui/admin.vala:431
+msgid "Site"
+msgstr "Site"
+
+#: src/ui/admin.vala:432 src/ui/dialogs.vala:40 src/ui/richtexteditor.vala:114
+msgid "Address"
+msgstr "Adresse"
+
+#: src/ui/admin.vala:436
+msgid "API Version"
+msgstr "API-Version"
+
+#: src/ui/admin.vala:437
+msgid "Schema Hash"
+msgstr "Schema-Hash"
+
+#: src/ui/admin.vala:438
+msgid "Schema of This App"
+msgstr "Schema dieser App"
+
+#: src/ui/admin.vala:439
+msgid "Content Classes"
+msgstr "Inhaltsklassen"
+
+#: src/ui/admin.vala:441
+msgid "Siteaccess"
+msgstr "Siteaccess"
+
+#: src/ui/admin.vala:442
+msgid "Languages"
+msgstr "Sprachen"
+
+#: src/ui/admin.vala:443
+msgid "GraphQL"
+msgstr "GraphQL"
+
+#: src/ui/admin.vala:443
+msgid "On"
+msgstr "Ein"
+
+#: src/ui/admin.vala:443
+msgid "Off or not reachable"
+msgstr "Aus oder nicht erreichbar"
+
+#: src/ui/admin.vala:446
+msgid "Feature Sets"
+msgstr "Funktionssätze"
+
+#: src/ui/admin.vala:446 src/ui/editors.vala:387
+msgid "None"
+msgstr "Keine"
+
+#: src/ui/admin.vala:452 src/ui/admin.vala:473 src/ui/admin.vala:479
+msgid "Health"
+msgstr "Zustand"
+
+#: src/ui/admin.vala:453
+msgid "Needs attention"
+msgstr "Braucht Aufmerksamkeit"
+
+#: src/ui/admin.vala:461 src/ui/admin.vala:464
+msgid "OK"
+msgstr "OK"
+
+#: src/ui/admin.vala:461 src/ui/admin.vala:464 src/ui/editor.vala:893
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: src/ui/admin.vala:469
+msgid "Kernel"
+msgstr "Kernel"
+
+#: src/ui/admin.vala:480
+msgid "The detailed health status needs the feature set “health” (EnabledSetList[]=health) and the policy setup/system_info."
+msgstr "Der ausführliche Zustand braucht den Funktionssatz „health“ (EnabledSetList[]=health) und die Richtlinie setup/system_info."
+
+#: src/ui/dialogs.vala:21 src/ui/dialogs.vala:255
+msgid "Add Site"
+msgstr "Site hinzufügen"
+
+#: src/ui/dialogs.vala:30
+msgid "_Add"
+msgstr "_Hinzufügen"
+
+#: src/ui/dialogs.vala:38
+msgid "The address of an Exponential site (6.0.15 or later) with its content API switched on."
+msgstr "Die Adresse einer Exponential-Site (6.0.15 oder neuer) mit eingeschalteter Content-API."
+
+#: src/ui/dialogs.vala:50 src/ui/editor.vala:821 src/ui/reader.vala:203
+msgid "Name"
+msgstr "Name"
+
+#: src/ui/dialogs.vala:53
+msgid "OAuth Client ID"
+msgstr "OAuth-Client-ID"
+
+#: src/ui/dialogs.vala:62
+msgid "C_heck Address"
+msgstr "Adresse _prüfen"
+
+#: src/ui/dialogs.vala:86
+msgid "Only https:// addresses are accepted."
+msgstr "Nur https://-Adressen werden angenommen."
+
+#: src/ui/dialogs.vala:93
+msgid "Checking…"
+msgstr "Wird geprüft …"
+
+#: src/ui/dialogs.vala:103
+msgid "Exponential %s, API version %s. Check the name and add the site."
+msgstr "Exponential %s, API-Version %s. Prüfen Sie den Namen und fügen Sie die Site hinzu."
+
+#. ---- General ----
+#: src/ui/dialogs.vala:145 src/ui/dialogs.vala:396
+msgid "General"
+msgstr "Allgemein"
+
+#: src/ui/dialogs.vala:148
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+#: src/ui/dialogs.vala:150
+msgid "Style"
+msgstr "Stil"
+
+#: src/ui/dialogs.vala:151 src/ui/dialogs.vala:186
+msgid "Follow System"
+msgstr "Wie das System"
+
+#: src/ui/dialogs.vala:151
+msgid "Light"
+msgstr "Hell"
+
+#: src/ui/dialogs.vala:151
+msgid "Dark"
+msgstr "Dunkel"
+
+#: src/ui/dialogs.vala:160
+msgid "High Contrast"
+msgstr "Hoher Kontrast"
+
+#: src/ui/dialogs.vala:161
+msgid "Stronger borders and text colors in the app"
+msgstr "Stärkere Rahmen und Textfarben in der App"
+
+#: src/ui/dialogs.vala:170
+msgid "Text Size"
+msgstr "Textgröße"
+
+#: src/ui/dialogs.vala:171
+msgid "Percent of the system text size"
+msgstr "Prozent der Textgröße des Systems"
+
+#: src/ui/dialogs.vala:182 src/ui/editor.vala:273 src/ui/editor.vala:275
+msgid "Language"
+msgstr "Sprache"
+
+#: src/ui/dialogs.vala:184
+msgid "Language of the App"
+msgstr "Sprache der App"
+
+#: src/ui/dialogs.vala:185
+msgid "Takes effect when the app starts again"
+msgstr "Wirkt beim nächsten Start der App"
+
+#: src/ui/dialogs.vala:196
+msgid "Data and Offline"
+msgstr "Daten und Offline"
+
+#: src/ui/dialogs.vala:198
+msgid "Data Saver"
+msgstr "Datensparmodus"
+
+#: src/ui/dialogs.vala:199
+msgid "Do not load images over the network"
+msgstr "Keine Bilder über das Netzwerk laden"
+
+#: src/ui/dialogs.vala:208
+msgid "Offline Storage Limit"
+msgstr "Grenze des Offline-Speichers"
+
+#: src/ui/dialogs.vala:229
+msgid "Storage Used"
+msgstr "Belegter Speicher"
+
+#: src/ui/dialogs.vala:230
+msgid "Clear"
+msgstr "Leeren"
+
+#: src/ui/dialogs.vala:232
+msgid "Remove saved answers and images; content saved for offline stays"
+msgstr "Gespeicherte Antworten und Bilder entfernen; für offline gespeicherte Inhalte bleiben"
+
+#: src/ui/dialogs.vala:237
+msgid "Offline storage cleared."
+msgstr "Offline-Speicher geleert."
+
+#. ---- Sites and account ----
+#: src/ui/dialogs.vala:247 src/ui/dialogs.vala:250
+msgid "Sites"
+msgstr "Sites"
+
+#: src/ui/dialogs.vala:251
+msgid "The first site opens when the app starts without one."
+msgstr "Die erste Site wird geöffnet, wenn die App ohne Site startet."
+
+#: src/ui/dialogs.vala:267
+msgid "Account on %s"
+msgstr "Konto bei %s"
+
+#: src/ui/dialogs.vala:270 src/ui/window.vala:420
+msgid "Signed in"
+msgstr "Angemeldet"
+
+#: src/ui/dialogs.vala:270
+msgid "Not signed in"
+msgstr "Nicht angemeldet"
+
+#: src/ui/dialogs.vala:271
+msgid "Reading works without signing in"
+msgstr "Lesen geht auch ohne Anmeldung"
+
+#: src/ui/dialogs.vala:272 src/ui/window.vala:427 src/ui/window.vala:430
+msgid "Sign Out"
+msgstr "Abmelden"
+
+#: src/ui/dialogs.vala:272
+msgid "Sign In"
+msgstr "Anmelden"
+
+#: src/ui/dialogs.vala:282
+msgid "Personal API Key (Advanced)"
+msgstr "Persönlicher API-Schlüssel (für Fortgeschrittene)"
+
+#: src/ui/dialogs.vala:288
+msgid "The key is used for this site."
+msgstr "Der Schlüssel wird für diese Site verwendet."
+
+#: src/ui/dialogs.vala:293
+msgid "Sign-in Return Address"
+msgstr "Rücksprungadresse der Anmeldung"
+
+#: src/ui/dialogs.vala:296
+msgid "The site administrator registers this address for the app’s OAuth client."
+msgstr "Die Administration der Site registriert diese Adresse für den OAuth-Client der App."
+
+#: src/ui/dialogs.vala:318
+msgid "%s (saved for offline: %s; images: %s) of %s"
+msgstr "%s (für offline gespeichert: %s; Bilder: %s) von %s"
+
+#: src/ui/dialogs.vala:332 src/ui/dialogs.vala:333
+msgid "Open now"
+msgstr "Jetzt geöffnet"
+
+#: src/ui/dialogs.vala:341 src/ui/editors.vala:478
+msgid "Move Up"
+msgstr "Nach oben"
+
+#: src/ui/dialogs.vala:353
+msgid "Remove Site"
+msgstr "Site entfernen"
+
+#: src/ui/dialogs.vala:354
+msgid "Remove site %s"
+msgstr "Site %s entfernen"
+
+#: src/ui/dialogs.vala:367
+msgid "Remove %s?"
+msgstr "%s entfernen?"
+
+#: src/ui/dialogs.vala:368
+msgid "Its sign-in, bookmarks, drafts and offline content are removed from this device."
+msgstr "Anmeldung, Lesezeichen, Entwürfe und Offline-Inhalte werden von diesem Gerät entfernt."
+
+#: src/ui/dialogs.vala:370
+msgid "_Remove"
+msgstr "_Entfernen"
+
+#: src/ui/dialogs.vala:391 src/ui/dialogs.vala:398
+msgid "Keyboard Shortcuts"
+msgstr "Tastenkürzel"
+
+#: src/ui/dialogs.vala:397 src/ui/reader.vala:570 src/ui/window.vala:14
+msgid "Search"
+msgstr "Suchen"
+
+#: src/ui/dialogs.vala:398
+msgid "Back"
+msgstr "Zurück"
+
+#: src/ui/dialogs.vala:398
+msgid "Preferences"
+msgstr "Einstellungen"
+
+#: src/ui/dialogs.vala:399
+msgid "Quit"
+msgstr "Beenden"
+
+#: src/ui/dialogs.vala:401 src/ui/reader.vala:339 src/ui/reader.vala:346
+#: src/ui/reader.vala:415
+msgid "Content"
+msgstr "Inhalt"
+
+#: src/ui/dialogs.vala:401 src/ui/reader.vala:354 src/ui/reader.vala:355
+msgid "Bookmark"
+msgstr "Lesezeichen"
+
+#: src/ui/dialogs.vala:402
+msgid "Editing"
+msgstr "Bearbeiten"
+
+#: src/ui/dialogs.vala:403
+msgid "Save Draft"
+msgstr "Entwurf speichern"
+
+#: src/ui/dialogs.vala:403
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: src/ui/dialogs.vala:404 src/ui/richtexteditor.vala:34
+msgid "Bold"
+msgstr "Fett"
+
+#: src/ui/dialogs.vala:404 src/ui/richtexteditor.vala:35
+msgid "Italic"
+msgstr "Kursiv"
+
+#: src/ui/dialogs.vala:404 src/ui/richtexteditor.vala:36
+#: src/ui/richtexteditor.vala:110
+msgid "Link"
+msgstr "Link"
+
+#: src/ui/editor.vala:146 src/ui/window.vala:17
+msgid "Create"
+msgstr "Erstellen"
+
+#: src/ui/editor.vala:154
+msgid "No Drafts"
+msgstr "Keine Entwürfe"
+
+#: src/ui/editor.vala:155
+msgid "Drafts you create or edit in the app appear here."
+msgstr "Entwürfe, die Sie in der App erstellen oder bearbeiten, erscheinen hier."
+
+#: src/ui/editor.vala:164
+msgid "Untitled"
+msgstr "Ohne Titel"
+
+#: src/ui/editor.vala:166
+msgid "main language"
+msgstr "Hauptsprache"
+
+#: src/ui/editor.vala:171 src/ui/editor.vala:172
+msgid "Waiting for a connection to save"
+msgstr "Wartet auf eine Verbindung zum Speichern"
+
+#: src/ui/editor.vala:175
+msgid "On this device"
+msgstr "Auf diesem Gerät"
+
+#: src/ui/editor.vala:184
+msgid "Discard Draft"
+msgstr "Entwurf verwerfen"
+
+#: src/ui/editor.vala:185
+msgid "Discard draft %s"
+msgstr "Entwurf %s verwerfen"
+
+#: src/ui/editor.vala:194
+msgid "_Send Waiting Saves"
+msgstr "Wartende Speicherungen _senden"
+
+#: src/ui/editor.vala:208
+msgid "%d draft saved."
+msgid_plural "%d drafts saved."
+msgstr[0] "%d Entwurf gespeichert."
+msgstr[1] "%d Entwürfe gespeichert."
+
+#: src/ui/editor.vala:213 src/ui/editor.vala:675
+msgid "Discard Draft?"
+msgstr "Entwurf verwerfen?"
+
+#: src/ui/editor.vala:213 src/ui/editor.vala:675
+msgid "The changes of this draft are lost."
+msgstr "Die Änderungen dieses Entwurfs gehen verloren."
+
+#: src/ui/editor.vala:215 src/ui/editor.vala:677
+msgid "_Discard"
+msgstr "_Verwerfen"
+
+#: src/ui/editor.vala:253
+msgid "Where"
+msgstr "Wo"
+
+#: src/ui/editor.vala:255 src/ui/editor.vala:260
+msgid "Parent Location"
+msgstr "Übergeordneter Ort"
+
+#: src/ui/editor.vala:256
+msgid "Choose where the new content goes"
+msgstr "Wählen Sie, wohin der neue Inhalt kommt"
+
+#: src/ui/editor.vala:267 src/ui/editor.vala:306
+msgid "What"
+msgstr "Was"
+
+#: src/ui/editor.vala:268
+msgid "Choose a location first."
+msgstr "Wählen Sie zuerst einen Ort."
+
+#: src/ui/editor.vala:320
+msgid "You may not create content here."
+msgstr "Sie dürfen hier keine Inhalte erstellen."
+
+#: src/ui/editor.vala:375 src/ui/editor.vala:396 src/ui/window.vala:144
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: src/ui/editor.vala:402
+msgid "_Save Draft"
+msgstr "Entwurf _speichern"
+
+#: src/ui/editor.vala:404
+msgid "_Publish"
+msgstr "_Veröffentlichen"
+
+#: src/ui/editor.vala:409 src/ui/reader.vala:360
+msgid "More"
+msgstr "Mehr"
+
+#: src/ui/editor.vala:411
+msgid "Pre_view"
+msgstr "_Vorschau"
+
+#: src/ui/editor.vala:412
+msgid "_Discard Draft"
+msgstr "Entwurf _verwerfen"
+
+#: src/ui/editor.vala:473
+msgid "The Form Cannot Be Shown"
+msgstr "Das Formular kann nicht angezeigt werden"
+
+#: src/ui/editor.vala:473
+msgid "The content class “%s” is not in the site’s API."
+msgstr "Die Inhaltsklasse „%s“ ist nicht in der API der Site."
+
+#: src/ui/editor.vala:476
+msgid "Edit “%s”"
+msgstr "„%s“ bearbeiten"
+
+#: src/ui/editor.vala:476
+msgid "New %s"
+msgstr "Neu: %s"
+
+#: src/ui/editor.vala:479
+msgid "Language: %s"
+msgstr "Sprache: %s"
+
+#: src/ui/editor.vala:554
+msgid "Please check the marked fields."
+msgstr "Bitte prüfen Sie die markierten Felder."
+
+#: src/ui/editor.vala:579
+msgid "Published."
+msgstr "Veröffentlicht."
+
+#: src/ui/editor.vala:585
+msgid "Sent for approval."
+msgstr "Zur Freigabe gesendet."
+
+#: src/ui/editor.vala:588
+msgid "The site cancelled the publication (a workflow stopped it)."
+msgstr "Die Site hat die Veröffentlichung abgebrochen (ein Workflow hat sie angehalten)."
+
+#: src/ui/editor.vala:592
+msgid "Draft saved."
+msgstr "Entwurf gespeichert."
+
+#: src/ui/editor.vala:616
+msgid "Offline. The draft is saved on this device and will be sent when you are online."
+msgstr "Offline. Der Entwurf ist auf diesem Gerät gespeichert und wird gesendet, sobald Sie online sind."
+
+#: src/ui/editor.vala:623
+msgid "Someone Published a Newer Version"
+msgstr "Jemand hat eine neuere Version veröffentlicht"
+
+#: src/ui/editor.vala:624
+msgid "Reload to see the newer version (your form is kept on this device), or publish yours anyway."
+msgstr "Laden Sie neu, um die neuere Version zu sehen (Ihr Formular bleibt auf diesem Gerät), oder veröffentlichen Sie Ihre trotzdem."
+
+#: src/ui/editor.vala:625
+msgid "_Reload"
+msgstr "_Neu laden"
+
+#: src/ui/editor.vala:626
+msgid "Publish _Anyway"
+msgstr "_Trotzdem veröffentlichen"
+
+#: src/ui/editor.vala:640
+msgid "Preview"
+msgstr "Vorschau"
+
+#: src/ui/editor.vala:651
+msgid "This preview shows the form as it will be sent. The site renders the published page with its own design."
+msgstr "Diese Vorschau zeigt das Formular so, wie es gesendet wird. Die Site stellt die veröffentlichte Seite in ihrem eigenen Design dar."
+
+#: src/ui/editor.vala:695
+msgid "Draft discarded."
+msgstr "Entwurf verworfen."
+
+#: src/ui/editor.vala:725 src/ui/editor.vala:726 src/ui/editor.vala:776
+msgid "Add Images"
+msgstr "Bilder hinzufügen"
+
+#: src/ui/editor.vala:729
+msgid "_Upload"
+msgstr "_Hochladen"
+
+#: src/ui/editor.vala:739 src/ui/editor.vala:743
+msgid "Folder"
+msgstr "Ordner"
+
+#: src/ui/editor.vala:760
+msgid "_Add Images…"
+msgstr "Bilder _hinzufügen …"
+
+#: src/ui/editor.vala:765
+msgid "Upload Images"
+msgstr "Bilder hochladen"
+
+#: src/ui/editor.vala:765
+msgid "Choose images from your files. Each one gets a name and a description for people who cannot see it."
+msgstr "Wählen Sie Bilder aus Ihren Dateien. Jedes erhält einen Namen und eine Beschreibung für Menschen, die es nicht sehen können."
+
+#: src/ui/editor.vala:770
+msgid "Choose a folder"
+msgstr "Ordner wählen"
+
+#: src/ui/editor.vala:778 src/ui/editors.vala:333 src/ui/render.vala:131
+msgid "Images"
+msgstr "Bilder"
+
+#: src/ui/editor.vala:817 src/ui/editors.vala:492 src/ui/reader.vala:792
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/ui/editor.vala:827
+msgid "Alternative Text (required)"
+msgstr "Alternativtext (erforderlich)"
+
+#: src/ui/editor.vala:827 src/ui/editors.vala:319
+msgid "Alternative Text"
+msgstr "Alternativtext"
+
+#: src/ui/editor.vala:830
+msgid "Decorative"
+msgstr "Dekorativ"
+
+#: src/ui/editor.vala:831
+msgid "The image adds no information; screen readers skip it"
+msgstr "Das Bild enthält keine Information; Bildschirmleser überspringen es"
+
+#: src/ui/editor.vala:836
+msgid "Upload progress of %s"
+msgstr "Fortschritt beim Hochladen von %s"
+
+#: src/ui/editor.vala:846
+msgid "Choose a folder first."
+msgstr "Wählen Sie zuerst einen Ordner."
+
+#: src/ui/editor.vala:852
+msgid "Describe each image, or mark it as decorative."
+msgstr "Beschreiben Sie jedes Bild oder markieren Sie es als dekorativ."
+
+#: src/ui/editor.vala:864
+msgid "%d image uploaded."
+msgid_plural "%d images uploaded."
+msgstr[0] "%d Bild hochgeladen."
+msgstr[1] "%d Bilder hochgeladen."
+
+#: src/ui/editor.vala:870
+msgid "Uploading…"
+msgstr "Wird hochgeladen …"
+
+#: src/ui/editor.vala:882
+msgid "Sent for approval"
+msgstr "Zur Freigabe gesendet"
+
+#: src/ui/editor.vala:882
+msgid "Uploaded"
+msgstr "Hochgeladen"
+
+#: src/ui/editor.vala:890
+msgid "Waiting to retry"
+msgstr "Wartet auf erneuten Versuch"
+
+#: src/ui/editors.vala:55
+msgid "%s (required)"
+msgstr "%s (erforderlich)"
+
+#: src/ui/editors.vala:141
+msgid "Hour"
+msgstr "Stunde"
+
+#: src/ui/editors.vala:143
+msgid "Minute"
+msgstr "Minute"
+
+#: src/ui/editors.vala:152
+msgid "Time zone: %s"
+msgstr "Zeitzone: %s"
+
+#: src/ui/editors.vala:154
+msgid "_Clear"
+msgstr "_Leeren"
+
+#: src/ui/editors.vala:164
+msgid "Choose"
+msgstr "Auswählen"
+
+#: src/ui/editors.vala:165
+msgid "Choose %s"
+msgstr "%s auswählen"
+
+#: src/ui/editors.vala:173
+msgid "Not set"
+msgstr "Nicht gesetzt"
+
+#: src/ui/editors.vala:244
+msgid "Link Text"
+msgstr "Linktext"
+
+#: src/ui/editors.vala:265 src/ui/richtexteditor.vala:131
+msgid "Enter an address that starts with https://, http://, mailto: or tel:."
+msgstr "Geben Sie eine Adresse ein, die mit https://, http://, mailto: oder tel: beginnt."
+
+#: src/ui/editors.vala:288 src/ui/editors.vala:308
+msgid "No file"
+msgstr "Keine Datei"
+
+#: src/ui/editors.vala:297 src/ui/editors.vala:440
+msgid "C_hoose…"
+msgstr "_Auswählen …"
+
+#: src/ui/editors.vala:299
+msgid "Choose a file for %s"
+msgstr "Datei für %s auswählen"
+
+#: src/ui/editors.vala:305
+msgid "Remove the new file"
+msgstr "Die neue Datei entfernen"
+
+#: src/ui/editors.vala:320
+msgid "Describe the image for people who cannot see it."
+msgstr "Beschreiben Sie das Bild für Menschen, die es nicht sehen können."
+
+#: src/ui/editors.vala:330
+msgid "Choose a File for %s"
+msgstr "Datei für %s auswählen"
+
+#: src/ui/editors.vala:370
+msgid "Describe the image (alternative text)."
+msgstr "Beschreiben Sie das Bild (Alternativtext)."
+
+#: src/ui/editors.vala:415
+msgid "%s (separated by commas)"
+msgstr "%s (durch Kommas getrennt)"
+
+#: src/ui/editors.vala:440
+msgid "_Add…"
+msgstr "_Hinzufügen …"
+
+#: src/ui/editors.vala:441
+msgid "Choose content for %s"
+msgstr "Inhalt für %s auswählen"
+
+#: src/ui/editors.vala:464
+msgid "Nothing chosen"
+msgstr "Nichts ausgewählt"
+
+#: src/ui/editors.vala:485
+msgid "Move Down"
+msgstr "Nach unten"
+
+#: src/ui/editors.vala:493
+msgid "Remove %s"
+msgstr "%s entfernen"
+
+#: src/ui/editors.vala:543
+msgid "Not editable in the app"
+msgstr "In der App nicht bearbeitbar"
+
+#: src/ui/editors.vala:545
+msgid "Edit on the Website"
+msgstr "Auf der Website bearbeiten"
+
+#: src/ui/editors.vala:601
+msgid "Choose Content"
+msgstr "Inhalt auswählen"
+
+#: src/ui/editors.vala:608 src/ui/editors.vala:611
+msgid "Search by name"
+msgstr "Nach Namen suchen"
+
+#: src/ui/editors.vala:678
+msgid "_Choose This Location"
+msgstr "Diesen Ort _wählen"
+
+#: src/ui/page.vala:29
+msgid "Loading"
+msgstr "Wird geladen"
+
+#: src/ui/page.vala:73
+msgid "_Try Again"
+msgstr "_Erneut versuchen"
+
+#: src/ui/page.vala:79 src/ui/window.vala:439
+msgid "_Sign In"
+msgstr "_Anmelden"
+
+#: src/ui/page.vala:86
+msgid "_Copy Request ID"
+msgstr "Anfrage-ID _kopieren"
+
+#: src/ui/page.vala:90
+msgid "Request ID copied."
+msgstr "Anfrage-ID kopiert."
+
+#: src/ui/page.vala:101 src/ui/reader.vala:821
+msgid "Offline"
+msgstr "Offline"
+
+#: src/ui/page.vala:101
+msgid "Something Went Wrong"
+msgstr "Etwas ist schiefgegangen"
+
+#: src/ui/reader.vala:27
+msgid "Hidden"
+msgstr "Verborgen"
+
+#: src/ui/reader.vala:48
+msgid "_Add Site"
+msgstr "Site _hinzufügen"
+
+#: src/ui/reader.vala:53
+msgid "Welcome to %s"
+msgstr "Willkommen bei %s"
+
+#: src/ui/reader.vala:54
+msgid "Read, edit and run the content of any Exponential site. Add the address of a site to begin."
+msgstr "Inhalte jeder Exponential-Site lesen, bearbeiten und verwalten. Fügen Sie die Adresse einer Site hinzu, um zu beginnen."
+
+#: src/ui/reader.vala:144 src/ui/reader.vala:315 src/ui/reader.vala:483
+msgid "Nothing published here yet."
+msgstr "Hier ist noch nichts veröffentlicht."
+
+#: src/ui/reader.vala:203
+msgid "Default Order"
+msgstr "Standardreihenfolge"
+
+#: src/ui/reader.vala:203
+msgid "Newest First"
+msgstr "Neueste zuerst"
+
+#: src/ui/reader.vala:205 src/ui/reader.vala:206
+msgid "Sort"
+msgstr "Sortieren"
+
+#: src/ui/reader.vala:215
+msgid "Breadcrumb"
+msgstr "Pfad"
+
+#: src/ui/reader.vala:283
+msgid "Current: %s"
+msgstr "Aktuell: %s"
+
+#: src/ui/reader.vala:315
+msgid "Empty"
+msgstr "Leer"
+
+#: src/ui/reader.vala:434
+msgid "%u language"
+msgid_plural "%u languages"
+msgstr[0] "%u Sprache"
+msgstr[1] "%u Sprachen"
+
+#: src/ui/reader.vala:463
+msgid "Contents"
+msgstr "Inhalte"
+
+#: src/ui/reader.vala:489
+msgid "_Copy Link"
+msgstr "Link _kopieren"
+
+#: src/ui/reader.vala:490
+msgid "Open in _Browser"
+msgstr "Im _Browser öffnen"
+
+#: src/ui/reader.vala:491
+msgid "Save for _Offline"
+msgstr "Für _offline speichern"
+
+#: src/ui/reader.vala:500
+msgid "_Language"
+msgstr "_Sprache"
+
+#: src/ui/reader.vala:504
+msgid "_Edit"
+msgstr "_Bearbeiten"
+
+#: src/ui/reader.vala:517
+msgid "Bookmarked."
+msgstr "Lesezeichen gesetzt."
+
+#: src/ui/reader.vala:517
+msgid "Bookmark removed."
+msgstr "Lesezeichen entfernt."
+
+#: src/ui/reader.vala:523
+msgid "This content has no public address."
+msgstr "Dieser Inhalt hat keine öffentliche Adresse."
+
+#: src/ui/reader.vala:525
+msgid "Link copied."
+msgstr "Link kopiert."
+
+#: src/ui/reader.vala:546
+msgid "Saved for offline reading."
+msgstr "Zum Offline-Lesen gespeichert."
+
+#: src/ui/reader.vala:568
+msgid "Search %s"
+msgstr "%s durchsuchen"
+
+#: src/ui/reader.vala:587
+msgid "Filter by class"
+msgstr "Nach Klasse filtern"
+
+#: src/ui/reader.vala:634
+msgid "Recent Searches"
+msgstr "Letzte Suchen"
+
+#: src/ui/reader.vala:638
+msgid "C_lear"
+msgstr "_Leeren"
+
+#: src/ui/reader.vala:704
+msgid "Offline – searching saved content only"
+msgstr "Offline – nur gespeicherte Inhalte werden durchsucht"
+
+#: src/ui/reader.vala:710
+msgid "No results for “%s”."
+msgstr "Keine Ergebnisse für „%s“."
+
+#: src/ui/reader.vala:712
+msgid "No results"
+msgstr "Keine Ergebnisse"
+
+#: src/ui/reader.vala:717
+msgid "%u result"
+msgid_plural "%u results"
+msgstr[0] "%u Ergebnis"
+msgstr[1] "%u Ergebnisse"
+
+#: src/ui/reader.vala:754
+msgid "Remove Bookmark"
+msgstr "Lesezeichen entfernen"
+
+#: src/ui/reader.vala:755
+msgid "Remove bookmark %s"
+msgstr "Lesezeichen %s entfernen"
+
+#: src/ui/reader.vala:768
+msgid "No Bookmarks"
+msgstr "Keine Lesezeichen"
+
+#: src/ui/reader.vala:769
+msgid "Bookmark content to find it here again."
+msgstr "Setzen Sie Lesezeichen, um Inhalte hier wiederzufinden."
+
+#: src/ui/reader.vala:772
+msgid "Bookmarks"
+msgstr "Lesezeichen"
+
+#: src/ui/reader.vala:809
+msgid "Nothing Saved for Offline"
+msgstr "Nichts für offline gespeichert"
+
+#: src/ui/reader.vala:810
+msgid "Use “Save for Offline” on a content to read it without a connection."
+msgstr "Verwenden Sie „Für offline speichern“ bei einem Inhalt, um ihn ohne Verbindung zu lesen."
+
+#: src/ui/reader.vala:814
+msgid "_Refresh All"
+msgstr "Alle _aktualisieren"
+
+#: src/ui/reader.vala:838
+msgid "%d item refreshed."
+msgid_plural "%d items refreshed."
+msgstr[0] "%d Eintrag aktualisiert."
+msgstr[1] "%d Einträge aktualisiert."
+
+#: src/ui/render.vala:138 src/ui/render.vala:139
+msgid "Original Size"
+msgstr "Originalgröße"
+
+#: src/ui/render.vala:293 src/ui/render.vala:294
+msgid "View Image"
+msgstr "Bild ansehen"
+
+#: src/ui/render.vala:310
+msgid "File"
+msgstr "Datei"
+
+#: src/ui/render.vala:317
+msgid "Open"
+msgstr "Öffnen"
+
+#: src/ui/render.vala:318
+msgid "Open %s"
+msgstr "%s öffnen"
+
+#: src/ui/render.vala:386
+msgid "Search for “%s”"
+msgstr "Nach „%s“ suchen"
+
+#: src/ui/render.vala:401
+msgid "Open in Maps"
+msgstr "In Karten öffnen"
+
+#: src/ui/richtexteditor.vala:23
+msgid "Formatting"
+msgstr "Formatierung"
+
+#: src/ui/richtexteditor.vala:38
+msgid "Paragraph"
+msgstr "Absatz"
+
+#: src/ui/richtexteditor.vala:38
+msgid "Heading 2"
+msgstr "Überschrift 2"
+
+#: src/ui/richtexteditor.vala:38
+msgid "Heading 3"
+msgstr "Überschrift 3"
+
+#: src/ui/richtexteditor.vala:38
+msgid "Heading 4"
+msgstr "Überschrift 4"
+
+#: src/ui/richtexteditor.vala:39 src/ui/richtexteditor.vala:40
+msgid "Paragraph Style"
+msgstr "Absatzformat"
+
+#: src/ui/richtexteditor.vala:46
+msgid "Bulleted List"
+msgstr "Aufzählung"
+
+#: src/ui/richtexteditor.vala:47
+msgid "Numbered List"
+msgstr "Nummerierte Liste"
+
+#: src/ui/richtexteditor.vala:48
+msgid "Quote"
+msgstr "Zitat"
+
+#: src/ui/richtexteditor.vala:107
+msgid "Select the text of the link first."
+msgstr "Markieren Sie zuerst den Text des Links."
+
+#: src/ui/richtexteditor.vala:118
+msgid "_Remove Link"
+msgstr "Link _entfernen"
+
+#: src/ui/richtexteditor.vala:119
+msgid "_Apply"
+msgstr "_Anwenden"
+
+#: src/ui/util.vala:155
+msgid "Updated just now"
+msgstr "Gerade aktualisiert"
+
+#: src/ui/util.vala:157
+msgid "Updated %d minute ago"
+msgid_plural "Updated %d minutes ago"
+msgstr[0] "Vor %d Minute aktualisiert"
+msgstr[1] "Vor %d Minuten aktualisiert"
+
+#: src/ui/util.vala:159
+msgid "Updated %d hour ago"
+msgid_plural "Updated %d hours ago"
+msgstr[0] "Vor %d Stunde aktualisiert"
+msgstr[1] "Vor %d Stunden aktualisiert"
+
+#: src/ui/util.vala:161
+msgid "Updated %d day ago"
+msgid_plural "Updated %d days ago"
+msgstr[0] "Vor %d Tag aktualisiert"
+msgstr[1] "Vor %d Tagen aktualisiert"
+
+#: src/ui/window.vala:12
+msgid "Home"
+msgstr "Start"
+
+#: src/ui/window.vala:13
+msgid "Browse"
+msgstr "Durchsuchen"
+
+#: src/ui/window.vala:15
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: src/ui/window.vala:16
+msgid "My Drafts"
+msgstr "Meine Entwürfe"
+
+#: src/ui/window.vala:18
+msgid "Media"
+msgstr "Medien"
+
+#: src/ui/window.vala:19
+msgid "Dashboard"
+msgstr "Übersicht"
+
+#: src/ui/window.vala:21
+msgid "Cache"
+msgstr "Cache"
+
+#: src/ui/window.vala:22
+msgid "System"
+msgstr "System"
+
+#: src/ui/window.vala:113 src/ui/window.vala:114
+msgid "Switch Site"
+msgstr "Site wechseln"
+
+#: src/ui/window.vala:118
+msgid "_Preferences"
+msgstr "_Einstellungen"
+
+#: src/ui/window.vala:119
+msgid "_Keyboard Shortcuts"
+msgstr "_Tastenkürzel"
+
+#: src/ui/window.vala:120
+msgid "_About %s"
+msgstr "_Info zu %s"
+
+#: src/ui/window.vala:126
+msgid "Main Menu"
+msgstr "Hauptmenü"
+
+#: src/ui/window.vala:133
+msgid "Destinations"
+msgstr "Ziele"
+
+#: src/ui/window.vala:144
+msgid "Read"
+msgstr "Lesen"
+
+#: src/ui/window.vala:144
+msgid "Administer"
+msgstr "Verwalten"
+
+#. ---- content ----
+#: src/ui/window.vala:161
+msgid "Offline – showing saved content"
+msgstr "Offline – gespeicherte Inhalte werden angezeigt"
+
+#: src/ui/window.vala:162
+msgid "_Retry"
+msgstr "_Erneut versuchen"
+
+#: src/ui/window.vala:311
+msgid "%d unread notification"
+msgid_plural "%d unread notifications"
+msgstr[0] "%d ungelesene Benachrichtigung"
+msgstr[1] "%d ungelesene Benachrichtigungen"
+
+#: src/ui/window.vala:409
+msgid "_Add Site…"
+msgstr "Site _hinzufügen …"
+
+#: src/ui/window.vala:410
+msgid "_Manage Sites…"
+msgstr "Sites _verwalten …"
+
+#: src/ui/window.vala:423
+msgid "Personal API key"
+msgstr "Persönlicher API-Schlüssel"
+
+#: src/ui/window.vala:443
+msgid "Sign in to edit and administer this site"
+msgstr "Melden Sie sich an, um diese Site zu bearbeiten und zu verwalten"
+
+#: src/ui/window.vala:450
+msgid "Sign Out?"
+msgstr "Abmelden?"
+
+#: src/ui/window.vala:451
+msgid "Your sign-in and the content saved with it for %s are removed from this device. Reading stays possible."
+msgstr "Ihre Anmeldung und die damit gespeicherten Inhalte für %s werden von diesem Gerät entfernt. Lesen bleibt möglich."
+
+#: src/ui/window.vala:453
+msgid "_Sign Out"
+msgstr "_Abmelden"
+
+#: src/ui/window.vala:494
+msgid "This screen is not available in this version of the app."
+msgstr "Diese Ansicht gibt es in dieser Version der App nicht."
+
+#: src/ui/window.vala:497
+msgid "The link could not be opened."
+msgstr "Der Link konnte nicht geöffnet werden."

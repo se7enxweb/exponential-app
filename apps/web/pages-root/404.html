@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- GitHub Pages serves this file for every missing path of the project site. A deep link into an app that routes in
+     the browser (/exponential-app/web/location/139) is sent to that app's start page with the path in "__path", and
+     the app restores it. Other apps add their folder to APPS. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Not found</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        var APPS = ['/exponential-app/web/'];
+        var l = window.location;
+        for (var i = 0; i < APPS.length; i++) {
+          if (l.pathname.indexOf(APPS[i]) === 0) {
+            var rest = l.pathname.slice(APPS[i].length - 1) + l.search + l.hash;
+            l.replace(APPS[i] + '?__path=' + encodeURIComponent(rest));
+            return;
+          }
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <h1>Not found</h1>
+    <p><a href="/exponential-app/web/">Open the Exponential web app</a></p>
+  </body>
+</html>

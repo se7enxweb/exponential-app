@@ -117,8 +117,6 @@ jobs:
           (cd build/web && zip -qr ../../../../dist/exponential-app-${{ needs.version.outputs.version }}-web.zip .)
       - uses: actions/upload-artifact@v4
         with: { name: web, path: dist/* }
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: apps/flutter/build/web }
 
   linux:
     needs: [check, version]
@@ -207,21 +205,6 @@ jobs:
         with: { channel: stable, cache: true }
       - run: flutter build ios --release --no-codesign --build-name=${{ needs.version.outputs.version }} --build-number=${{ needs.version.outputs.build }} --dart-define=APP_VERSION=${{ needs.version.outputs.version }}
 
-  pages:
-    name: Deploy web demo
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-    needs: web
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
-
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -238,7 +221,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: dist, merge-multiple: true }
       - working-directory: dist
-        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+        run: |
+          # the Pages artifact (artifact.tar) is not a release asset
+          find . -maxdepth 1 -name 'artifact.tar' -delete
+          sha256sum * > SHA256SUMS && cat SHA256SUMS
       - name: Create the release (never replaces an existing one)
         working-directory: .
         env:

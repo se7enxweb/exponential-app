@@ -1,0 +1,32 @@
+/* Exponential: design tokens of design/tokens.json as libadwaita styles (spec 11). The accent comes from the
+   white-label brand at run time (Application.apply_brand). Spacing on the 4-point grid; radius sm 6, md 10, lg 16. */
+
+.exp-reading { font-size: 1.06em; line-height: 1.55; }
+.exp-richtext .title-2, .exp-richtext .title-3, .exp-richtext .title-4 { margin-top: 8px; }
+.exp-pre { padding: 12px; }
+.exp-quote { border-left: 4px solid alpha(currentColor, 0.25); padding-left: 12px; }
+.exp-thumb { border-radius: 6px; }
+.exp-hero { border-radius: 16px; }
+.exp-image { padding: 0; border-radius: 10px; }
+.exp-card { padding: 0; border-radius: 10px; }
+.exp-card > box { min-height: 48px; }
+.exp-chip { min-height: 32px; padding-left: 12px; padding-right: 12px; }
+.exp-tag {
+  font-size: 0.8em;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: alpha(currentColor, 0.1);
+}
+.exp-badge {
+  font-size: 0.8em;
+  font-weight: 700;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: @accent_bg_color;
+  color: @accent_fg_color;
+}
+.exp-sidebar-heading { margin: 12px 12px 4px 12px; font-size: 0.85em; }
+.exp-stamp { margin: 4px; }
+.exp-field { margin-bottom: 4px; }

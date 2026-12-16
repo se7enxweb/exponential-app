@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The GNOME app (apps/gnome): build and tests in a container, the Flatpak, and the snap.
+name: Linux GNOME
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/gnome/**'
+      - 'config/**'
+      - 'design/**'
+      - 'contract/**'
+      - '.github/workflows/linux-gnome.yml'
+  pull_request:
+    paths:
+      - 'apps/gnome/**'
+      - 'config/**'
+      - 'design/**'
+      - 'contract/**'
+      - '.github/workflows/linux-gnome.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-gnome-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-test:
+    name: Build and test (Fedora, GTK 4, libadwaita)
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:43
+    steps:
+      - name: Dependencies
+        run: |
+          dnf -y install --setopt=install_weak_deps=False meson ninja-build gcc vala gtk4-devel libadwaita-devel \
+            libsecret-devel libsoup3-devel json-glib-devel sqlite-devel gettext desktop-file-utils appstream \
+            libappstream-glib glib2-devel git python3
+      - uses: actions/checkout@v4
+      - name: Build and test
+        working-directory: apps/gnome
+        run: build-aux/container-build.sh build
+      - name: Translations are complete
+        working-directory: apps/gnome
+        run: |
+          meson compile -C build exponential-app-gnome-pot
+          msgmerge --quiet --update po/de.po po/exponential-app-gnome.pot
+          msgfmt --check --statistics -o /dev/null po/de.po 2>&1 | tee stats.txt
+          if grep -Eq 'untranslated|fuzzy' stats.txt; then echo "::error::po/de.po is incomplete"; exit 1; fi
+      - name: Test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gnome-testlog
+          path: apps/gnome/build/meson-logs/
+
+  flatpak:
+    name: Flatpak
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      # The image ships the SDK in a lower overlay layer; updating it to a newer build then fails with
+      # "Invalid cross-device link". Copying the installation up into the writable layer first avoids it.
+      - name: Writable Flatpak installation
+        run: |
+          mv /var/lib/flatpak /var/lib/flatpak.image
+          cp -a /var/lib/flatpak.image /var/lib/flatpak
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: exponential-gnome.flatpak
+          manifest-path: apps/gnome/packaging/flatpak/earth.exponential.AppGnome.json
+          cache-key: flatpak-gnome-${{ github.sha }}
+
+  snap:
+    name: Snap
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The snap is built from the repository root
+        run: cp apps/gnome/packaging/snap/snapcraft.yaml snapcraft.yaml
+      - uses: snapcore/action-build@v1
+        id: build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exponential-gnome-snap
+          path: ${{ steps.build.outputs.snap }}

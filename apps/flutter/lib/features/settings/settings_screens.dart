@@ -226,16 +226,20 @@ Future<void> showSignIn(BuildContext context) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => const _SignInSheet(),
+      builder: (_) => const SignInPanel(),
     );
 
-class _SignInSheet extends StatefulWidget {
-  const _SignInSheet();
+/// The sign-in panel: the bottom sheet of every screen, and the page of the route /signin.
+class SignInPanel extends StatefulWidget {
+  const SignInPanel({super.key, this.onDone});
+
+  /// Called after a sign-in instead of closing the sheet.
+  final VoidCallback? onDone;
   @override
-  State<_SignInSheet> createState() => _SignInSheetState();
+  State<SignInPanel> createState() => _SignInPanelState();
 }
 
-class _SignInSheetState extends State<_SignInSheet> {
+class _SignInPanelState extends State<SignInPanel> {
   bool _key = false;
   bool _busy = false;
   final _k = TextEditingController();
@@ -250,7 +254,12 @@ class _SignInSheetState extends State<_SignInSheet> {
     setState(() => _busy = true);
     try {
       await f();
-      if (mounted) Navigator.pop(context);
+      if (!mounted) return;
+      if (widget.onDone != null) {
+        widget.onDone!();
+      } else {
+        Navigator.pop(context);
+      }
     } catch (e) {
       if (mounted) showError(context, e is ApiError ? e : ApiError(ApiErrorKind.unknown, message: '$e'));
     } finally {

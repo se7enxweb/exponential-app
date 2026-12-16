@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>@APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name translate="no">@APP_NAME@</name>
+  <summary>Read, edit and run your Exponential sites</summary>
+  <developer id="earth.exponential">
+    <name translate="no">The Exponential Project</name>
+  </developer>
+  <description>
+    <p>
+      The free app for every Exponential site. Browse a site’s content tree, read articles with their images and
+      media, search, keep bookmarks and read offline — on as many sites as you like.
+    </p>
+    <p>Sign in with your site account to do more:</p>
+    <ul>
+      <li>Create and edit content with a form for every field of its class, save drafts and publish</li>
+      <li>Upload images with a description for people who cannot see them</li>
+      <li>See the health of the system, your notifications and the cache, and purge it</li>
+    </ul>
+    <p>
+      The app shows only what your account on the site allows, and nothing the site does not offer. It collects no
+      data: no analytics, no tracking.
+    </p>
+  </description>
+  <launchable type="desktop-id">@APP_ID@.desktop</launchable>
+  <icon type="stock">@APP_ID@</icon>
+  <url type="homepage">https://exponential.earth</url>
+  <url type="bugtracker">https://github.com/se7enxweb/exponential-app/issues</url>
+  <url type="vcs-browser">https://github.com/se7enxweb/exponential-app</url>
+  <url type="help">https://exponential.earth/support</url>
+  <url type="contribute">https://github.com/se7enxweb/exponential-app</url>
+  <url type="translate">https://github.com/se7enxweb/exponential-app/tree/main/apps/gnome/po</url>
+  <translation type="gettext">exponential-app-gnome</translation>
+  <provides>
+    <binary>exponential-app-gnome</binary>
+  </provides>
+  <categories>
+    <category>Network</category>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>Exponential</keyword>
+    <keyword>CMS</keyword>
+    <keyword>content</keyword>
+    <keyword>website</keyword>
+    <keyword>publish</keyword>
+  </keywords>
+  <branding>
+    <color type="primary" scheme_preference="light">#fbd3c2</color>
+    <color type="primary" scheme_preference="dark">#8f2f0b</color>
+  </branding>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <recommends>
+    <internet>always</internet>
+  </recommends>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A site’s home page with its content</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/gnome-home.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>An article with rich text and images</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/gnome-content.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Editing content with a form for every field</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/gnome-edit.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The system status of a site in dark style</caption>
+      <image>https://raw.githubusercontent.com/se7enxweb/exponential-app/main/store/linux/screenshots/gnome-system-dark.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.1.0" date="2026-12-16" type="development">
+      <description>
+        <p>The first version of the GNOME app: reader, editor and admin modes, sign-in with OAuth and PKCE, offline reading, English and German.</p>
+      </description>
+    </release>
+  </releases>
+</component>
