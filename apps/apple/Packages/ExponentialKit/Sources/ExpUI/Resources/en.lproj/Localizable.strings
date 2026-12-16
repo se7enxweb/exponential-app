@@ -239,8 +239,13 @@
 "nav_site_switcher_label" = "Site: %@. Switch site";
 "nav_system_tab" = "System";
 "nav_users_tab" = "Users";
+"object_add_location_action" = "Add a Location…";
+"object_locations_tab" = "Locations";
+"object_main_location_badge" = "Main location";
+"object_tab_label" = "Show";
 "picker_choose_here" = "Choose “%@”";
 "picker_content_title" = "Choose Content";
+"route_draft_not_on_device_toast" = "That draft is not on this device; editing starts from the published version.";
 "saved_bookmarks_empty_message" = "Bookmark content to find it here again.";
 "saved_bookmarks_empty_title" = "No Bookmarks";
 "saved_bookmarks_segment" = "Bookmarks";

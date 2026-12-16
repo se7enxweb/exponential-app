@@ -108,6 +108,17 @@ final class ExponentialUITests: XCTestCase {
                       "GPL text shown")
     }
 
+    #if os(iOS)
+    /// Spec 3.3: a deep link of the app's own scheme opens its screen.
+    func testDeepLinksOpenTheirScreens() {
+        launch()
+        app.open(URL(string: "earth.exponential.app.native:/location/105")!)
+        XCTAssertTrue(app.descendants(matching: .any)["content.title"].waitForExistence(timeout: 20), "R3 from /location/105")
+        app.open(URL(string: "earth.exponential.app.native:/about")!)
+        XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 10), "S2 from /about")
+    }
+    #endif
+
     /// Screenshots for the store listing (fastlane/screenshots); kept as attachments of the test run.
     func testScreenshots() {
         launch()

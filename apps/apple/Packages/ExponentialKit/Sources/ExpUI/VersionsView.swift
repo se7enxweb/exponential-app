@@ -11,6 +11,7 @@ struct VersionsView: View {
     @Environment(\.dismiss) private var dismiss
     let services: SiteServices
     let content: ContentItem
+    var embedded = false
     @State private var versions: [APIJSON] = []
     @State private var error: AppError?
     @State private var selected: Set<Int> = []
@@ -20,7 +21,7 @@ struct VersionsView: View {
     private var setOn: Bool { model.currentCapabilities?.featureSets.contains("editorial") ?? false }
 
     var body: some View {
-        NavigationStack {
+        wrap {
             Group {
                 if !setOn {
                     FeatureSetOffView(featureSet: "editorial")
@@ -96,11 +97,23 @@ struct VersionsView: View {
                 }
             }
             .navigationTitle(L10n.t("versions_title"))
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.t("common_close_button")) { dismiss() } } }
         }
         #if os(macOS)
-        .frame(minWidth: 520, minHeight: 560)
+        .frame(minWidth: embedded ? nil : 520, minHeight: embedded ? nil : 560)
         #endif
+    }
+
+    /// In a sheet with its own stack and Close button; embedded as a tab of the object screen without them.
+    @ViewBuilder
+    private func wrap<Inner: View>(@ViewBuilder _ inner: () -> Inner) -> some View {
+        if embedded {
+            inner()
+        } else {
+            NavigationStack {
+                inner()
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.t("common_close_button")) { dismiss() } } }
+            }
+        }
     }
 
     private func toggle(_ number: Int) {

@@ -48,7 +48,12 @@ public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
 /// The root of the app: the welcome screen until there is a site, then the shell.
 public struct RootView: View {
     @Environment(AppModel.self) private var model
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
     let authenticator: WebAuthenticating
+    @State private var addSiteURL: IdentifiedString?
+    @State private var showingAbout = false
 
     public init(authenticator: WebAuthenticating) {
         self.authenticator = authenticator
@@ -68,7 +73,44 @@ public struct RootView: View {
         .overlay(alignment: .bottom) { ToastView() }
         .onOpenURL { model.open($0) }
         .task { await model.refreshCapabilities() }
+        .onChange(of: model.pendingRoute) { _, route in handleGlobal(route) }
+        .sheet(item: $addSiteURL) { url in AddSiteView(initialAddress: url.value) }
+        .sheet(isPresented: $showingAbout) {
+            NavigationStack {
+                AboutView(config: model.config)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.t("common_close_button")) { showingAbout = false } } }
+            }
+        }
     }
+
+    /// The routes that are not a place in the shell: add a site, sign in, about (spec 3.3). They work before any
+    /// site exists, too.
+    private func handleGlobal(_ route: Route?) {
+        switch route {
+        case .addSite(let url)?:
+            model.pendingRoute = nil
+            if model.canAddSites { addSiteURL = IdentifiedString(value: url ?? "") }
+        case .signIn?:
+            model.pendingRoute = nil
+            if let site = model.currentSite, !model.isSignedIn(site) {
+                Task { await model.signIn(site: site, using: authenticator) }
+            }
+        case .about?:
+            model.pendingRoute = nil
+            #if os(macOS)
+            openWindow(id: "about")
+            #else
+            showingAbout = true
+            #endif
+        default:
+            break
+        }
+    }
+}
+
+struct IdentifiedString: Identifiable {
+    let value: String
+    var id: String { value }
 }
 
 struct ShellView: View {
@@ -102,7 +144,15 @@ struct ShellView: View {
         }
         .onChange(of: model.pendingRoute) { _, route in
             guard let route else { return }
-            show(route)
+            switch route {
+            case .addSite, .signIn, .about: return // RootView opens these
+            default: break
+            }
+            if route.mode == .editor && !model.canEdit {
+                model.toast = L10n.t("error_unauthorized_message")
+            } else {
+                show(route)
+            }
             model.pendingRoute = nil
         }
         .onChange(of: model.state.currentSiteID) {
@@ -171,6 +221,7 @@ struct ShellView: View {
                 .navigationDestination(for: EditorDestination.self) { destination in
                     switch destination {
                     case .draft(let id): ContentEditorView(services: services, draftID: id)
+                    case .object(let id, let tab): ObjectView(services: services, contentID: id, tab: tab)
                     }
                 }
                 .toolbar {
@@ -209,7 +260,7 @@ struct ShellView: View {
         case .home: section = .home
         case .browse(let id):
             section = .browse
-            if id != model.currentSite?.rootLocationID { append(ReaderDestination.location(id), to: .browse) }
+            if let id, id != model.currentSite?.rootLocationID { append(ReaderDestination.location(id), to: .browse) }
         case .content(let id): section = .home; append(ReaderDestination.content(id), to: .home)
         case .location(let id): section = .home; append(ReaderDestination.location(id), to: .home)
         case .path(let p): section = .home; append(ReaderDestination.path(p), to: .home)
@@ -218,6 +269,23 @@ struct ShellView: View {
         case .settings: section = .settings
         case .drafts: section = .drafts
         case .newContent: section = .create
+        case .media: section = .media
+        case .object(let id, let tab):
+            section = .drafts
+            append(EditorDestination.object(id, tab), to: .drafts)
+        case .editCurrent(let id, let language):
+            section = .drafts
+            Task { if let draft = await model.draftForEditing(contentID: id, language: language) { append(EditorDestination.draft(draft), to: .drafts) } }
+        case .edit(let id, let version, let language):
+            // A draft the app saved is resumed; the core contract reads no server drafts (gap G1), so another
+            // version opens from the published content and the app says so.
+            section = .drafts
+            if let local = model.currentDrafts.first(where: { $0.contentID == id && $0.serverVersion == version }) {
+                append(EditorDestination.draft(local.id), to: .drafts)
+            } else {
+                model.toast = L10n.t("route_draft_not_on_device_toast")
+                Task { if let draft = await model.draftForEditing(contentID: id, language: language) { append(EditorDestination.draft(draft), to: .drafts) } }
+            }
         case .admin(let screen):
             switch screen {
             case nil: section = .dashboard

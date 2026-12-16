@@ -9,6 +9,7 @@ import ExpCore
 /// Where Editor mode navigates inside a stack.
 public enum EditorDestination: Hashable {
     case draft(UUID)
+    case object(Int, Route.ObjectTab)
 }
 
 // MARK: - E1 My drafts
@@ -765,11 +766,12 @@ struct TranslationsView: View {
     let services: SiteServices
     let content: ContentItem
     let open: (UUID) -> Void
+    var embedded = false
 
     private var translations: [(code: String, name: String)] { model.currentCapabilities?.translations ?? [] }
 
     var body: some View {
-        NavigationStack {
+        wrap {
             List {
                 Section(L10n.t("translations_existing_heading")) {
                     ForEach(content.languages, id: \.self) { code in
@@ -796,8 +798,18 @@ struct TranslationsView: View {
                 }
             }
             .navigationTitle(L10n.t("translations_title"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L10n.t("common_close_button")) { dismiss() } }
+        }
+    }
+
+    /// In a sheet with its own stack and Close button; embedded as a tab of the object screen without them.
+    @ViewBuilder
+    private func wrap<Inner: View>(@ViewBuilder _ inner: () -> Inner) -> some View {
+        if embedded {
+            inner()
+        } else {
+            NavigationStack {
+                inner()
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.t("common_close_button")) { dismiss() } } }
             }
         }
     }
@@ -812,7 +824,7 @@ struct TranslationsView: View {
                                name: content.name)
         draft.isTranslation = true
         model.saveDraft(draft)
-        dismiss()
+        if !embedded { dismiss() }
         open(draft.id)
     }
 }

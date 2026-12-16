@@ -65,12 +65,12 @@ copied into the app bundle and read at start; nothing in the code changes.
 | R4 Search (core, debounced, recent searches), R5 Bookmarks (local) and offline list | done |
 | Offline cache (ETag, stale answers when offline, LRU, pin) | done |
 | Multiple sites, add-site check (spec section 7), OAuth PKCE sign-in, API key sign-in | done |
-| Share link, open in browser, deep links (`earth.exponential.app.native:/browse/97` ...) | done |
+| Share link, open in browser, deep links of spec 3.3 (`earth.exponential.app.native:/browse/97`, `/signin`, `/add-site?url=`, `/edit/{id}/current`, `/edit/{id}/locations` ...) | done |
 | S2 About (build info, bundled GPL text, credits, components, support; macOS app menu) | done |
 | E1 drafts on the device with autosave, E2 create, E3 form with the Core field editors, save, publish, conflict, discard | done |
 | E4 image upload (several at once, alternative text required) | done |
-| E5 hide, reveal, move, trash from the reading view | done; add location: later |
-| E6 Translations, E7 Versions and diff, edit locks | later (E7 needs the `editorial` set) |
+| E5 locations (all of them, hide, reveal, move, trash, add), E6, E7 as tabs of one object screen | done |
+| Edit locks, scheduling | later (need the `editorial` set) |
 | A1 Dashboard, A2 Approvals, A3 Notifications, A4 Users, A5 Cache, A6 System | done; each shows how to switch its feature set on when it is off |
 | Light/dark, Dynamic Type, VoiceOver labels and headings, EN + DE | done |
 | Media playback, search facets, server bookmarks, push (G7), widgets | later |

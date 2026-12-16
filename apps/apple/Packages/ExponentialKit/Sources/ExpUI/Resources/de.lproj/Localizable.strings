@@ -239,8 +239,13 @@
 "nav_site_switcher_label" = "Site: %@. Site wechseln";
 "nav_system_tab" = "System";
 "nav_users_tab" = "Benutzer";
+"object_add_location_action" = "Ort hinzufügen…";
+"object_locations_tab" = "Orte";
+"object_main_location_badge" = "Hauptort";
+"object_tab_label" = "Anzeigen";
 "picker_choose_here" = "„%@“ wählen";
 "picker_content_title" = "Inhalt wählen";
+"route_draft_not_on_device_toast" = "Dieser Entwurf ist nicht auf diesem Gerät; die Bearbeitung beginnt bei der veröffentlichten Version.";
 "saved_bookmarks_empty_message" = "Merken Sie sich Inhalte, um sie hier wiederzufinden.";
 "saved_bookmarks_empty_title" = "Keine Lesezeichen";
 "saved_bookmarks_segment" = "Lesezeichen";
