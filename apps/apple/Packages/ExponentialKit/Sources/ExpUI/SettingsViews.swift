@@ -26,6 +26,7 @@ public struct SettingsView: View {
                     SiteRow(site: site, isCurrent: site.id == model.state.currentSiteID, isSignedIn: model.isSignedIn(site))
                         .contentShape(Rectangle())
                         .onTapGesture { model.selectSite(site.id) }
+                        .accessibilityIdentifier("settings.site.\(site.id)")
                         .accessibilityAddTraits(site.id == model.state.currentSiteID ? [.isSelected, .isButton] : .isButton)
                         .swipeActions {
                             if !site.isPreset || model.canAddSites {

@@ -89,6 +89,7 @@ public struct SearchView: View {
                     NavigationLink(value: ReaderDestination.location(item.location.id)) {
                         ContentRow(item: item, thumbnailAlias: model.config.media.thumbnailAlias)
                     }
+                    .accessibilityIdentifier("search.row.\(item.location.id)")
                     .onAppear {
                         if item.location.id == search.results.last?.location.id {
                             Task { await search.loadMore(reader: services.reader) }

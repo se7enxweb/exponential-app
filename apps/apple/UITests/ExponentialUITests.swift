@@ -26,12 +26,6 @@ final class ExponentialUITests: XCTestCase {
         #endif
     }
 
-    /// A text, or an element whose combined accessibility label (macOS rows) starts with it.
-    private func element(beginningWith text: String) -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", text, text)).firstMatch
-    }
-
     private func open(_ section: String) {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .phone {
@@ -59,7 +53,7 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "search field")
         field.click_or_tap()
         field.typeText("running")
-        let result = element(beginningWith: "Bodyweight Circuit with Running Pyramid Workout")
+        let result = app.descendants(matching: .any)["search.row.105"].firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 20), "search result")
         result.click_or_tap()
         let title = app.descendants(matching: .any)["content.title"]
@@ -76,7 +70,7 @@ final class ExponentialUITests: XCTestCase {
     func testSettingsListsTheDemoSite() {
         launch()
         open("Settings")
-        XCTAssertTrue(element(beginningWith: "Exponential Demo").waitForExistence(timeout: 10), "the demo site in Settings")
+        XCTAssertTrue(app.descendants(matching: .any)["settings.site.demo"].firstMatch.waitForExistence(timeout: 10), "the demo site in Settings")
     }
 
     /// S2: About from Settings (iOS) or the application menu (macOS), with version, copyright and the license text.
@@ -124,7 +118,7 @@ final class ExponentialUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "search field")
         field.click_or_tap()
         field.typeText("running")
-        let result = element(beginningWith: "Bodyweight Circuit with Running Pyramid Workout")
+        let result = app.descendants(matching: .any)["search.row.105"].firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 20), "search result")
         snapshot("02-search")
         result.click_or_tap()
