@@ -109,6 +109,8 @@ test.describe('settings', () => {
   test('settings page is accessible', async ({ page }) => {
     await page.goto('/settings');
     await expect(page.getByRole('heading', { name: 'Sites' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Help & documentation' })).toBeVisible();
+    await expect(page.locator('#help').getByRole('link', { name: /doc\.exponential\.earth — Documentation/ })).toHaveAttribute('href', 'https://doc.exponential.earth');
     await expectAccessible(page, 'settings');
   });
 });
@@ -143,6 +145,13 @@ test.describe('about (S2)', () => {
     await page.getByText('Show the license text').click();
     await expect(page.locator('.license-text')).toContainText('GNU GENERAL PUBLIC LICENSE');
     await expect(page.getByRole('link', { name: /Forum/ })).toHaveAttribute('href', 'https://share.exponential.earth');
+    await expect(page.getByRole('heading', { name: 'Documentation' })).toBeVisible();
+    await expect(page.locator('main').getByRole('link', { name: /doc\.exponential\.earth — Documentation/ })).toHaveAttribute('href', 'https://doc.exponential.earth');
+    await expect(page.getByRole('link', { name: /Headless API guide/ })).toHaveAttribute('href', 'https://doc.exponential.earth/exphelp/viewer/headless/headless-contract.md');
+    await expect(page.getByRole('link', { name: 'eZpedia, the community wiki' })).toHaveAttribute('href', 'https://ezpedia.exponential.earth');
+    await expect(page.getByRole('heading', { name: 'Try it online' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Exponential for the web/ })).toHaveAttribute('href', 'https://se7enxweb.github.io/exponential-app/web/');
+    await expect(page.getByRole('link', { name: /Exponential App \(Flutter/ })).toHaveAttribute('href', 'https://se7enxweb.github.io/exponential-app/');
     await expectAccessible(page, 'about');
   });
 });

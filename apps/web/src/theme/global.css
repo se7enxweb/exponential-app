@@ -544,3 +544,10 @@ h1, h2, h3, .card-title, .list-text strong { overflow-wrap: anywhere; }
 /* the heading the app focuses after navigation is not a control: no focus ring */
 h1[tabindex="-1"]:focus { outline: none; }
 .hero-plain { min-height: clamp(10rem, 22vw, 14rem); }
+.docs-card { display: flex; align-items: center; gap: var(--exp-space-lg); padding: var(--exp-space-lg) var(--exp-space-xl); border: 2px solid var(--exp-color-primary); border-radius: var(--exp-radius-lg); background: var(--exp-primary-soft); color: var(--exp-color-text-primary); text-decoration: none; }
+.docs-card > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.docs-card strong { font-size: var(--exp-text-headline-size); overflow-wrap: anywhere; }
+.docs-card:hover { background: color-mix(in oklab, var(--exp-color-primary) 18%, transparent); }
+.docs-card .icon { color: var(--exp-color-primary); }
+.settings-item a, .bullets a { overflow-wrap: anywhere; }
+.bullets a { display: inline-block; padding-block: 0.3rem; min-height: 1.5rem; }

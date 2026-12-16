@@ -27,3 +27,18 @@ test('search works across origins', async ({ page }) => {
   await page.goto('./search?q=diet');
   await expect(page.getByRole('list', { name: 'Search results' }).locator('.list-row').first()).toBeVisible({ timeout: 20_000 });
 });
+
+test('the hosted About page links doc.exponential.earth and the online demos', async ({ page }) => {
+  await page.goto('./about');
+  await expect(page.getByRole('heading', { name: 'Documentation' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('main').getByRole('link', { name: /doc\.exponential\.earth — Documentation/ })).toHaveAttribute('href', 'https://doc.exponential.earth');
+  await expect(page.getByRole('heading', { name: 'Try it online' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Exponential for the web/ })).toHaveAttribute('href', 'https://se7enxweb.github.io/exponential-app/web/');
+});
+
+test('the routes people link to answer 200, not the 404 fallback', async ({ request }) => {
+  for (const route of ['about', 'search', 'browse', 'about/', 'search/', 'browse/']) {
+    const response = await request.get(`./${route}`, { maxRedirects: 0 });
+    expect(response.status(), route).toBe(200);
+  }
+});
