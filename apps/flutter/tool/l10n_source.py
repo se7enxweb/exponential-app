@@ -256,6 +256,18 @@ S = {
  "aboutWebsite": ("Exponential website", "Exponential-Website"),
  "aboutDocs": ("Documentation", "Dokumentation"),
  "aboutOpenLink": ("Opens in your browser", "Öffnet sich im Browser"),
+ "aboutDocumentation": ("Documentation", "Dokumentation"),
+ "aboutDocsMain": ("doc.exponential.earth — Documentation", "doc.exponential.earth — Dokumentation"),
+ "aboutHeadlessGuide": ("Headless contract guide", "Leitfaden zum Headless-Vertrag"),
+ "aboutOauthGuide": ("OAuth for apps guide", "Leitfaden OAuth für Apps"),
+ "aboutEzpedia": ("eZpedia", "eZpedia"),
+ "aboutTryOnline": ("Try it online", "Online ausprobieren"),
+ "aboutFlutterWeb": ("Flutter web app", "Flutter-Web-App"),
+ "aboutWebApp": ("Web app", "Web-App"),
+ "aboutWebAppAbout": ("About the web app", "Über die Web-App"),
+ "helpAndDocs": ("Help & documentation", "Hilfe & Dokumentation"),
+ "menuDocumentation": ("{name} Documentation", "{name}-Dokumentation", {"name": {"type": "String"}}),
+ "menuHelp": ("Help", "Hilfe"),
 }
 def build(idx, locale):
     out = {"@@locale": locale}

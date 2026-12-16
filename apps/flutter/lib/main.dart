@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'config/app_config.dart';
 import 'config/build_info.dart';
@@ -83,6 +84,13 @@ class _ExponentialAppState extends State<ExponentialApp> {
                           PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.quit),
                         ]),
                     ]),
+                    if (s.config.docsUrl != null && s.config.docsUrl!.isNotEmpty)
+                      PlatformMenu(label: AppLocalizations.of(context).menuHelp, menus: [
+                        PlatformMenuItem(
+                          label: AppLocalizations.of(context).menuDocumentation(s.config.name),
+                          onSelected: () => launchUrl(Uri.parse(s.config.docsUrl!), mode: LaunchMode.externalApplication),
+                        ),
+                      ]),
                   ],
                   child: body,
                 );

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'core/app_state.dart';
 import 'design/theme.dart';
@@ -130,8 +131,23 @@ class AppShell extends StatelessWidget {
         if (!compact && modeSwitch != null) Padding(padding: const EdgeInsets.only(right: Tokens.space8), child: modeSwitch),
         if (!app.signedIn && (app.config.editorMode || app.config.adminMode))
           TextButton(onPressed: () => showSignIn(context), child: Text(l.actionSignIn)),
-        if (!compact)
-          IconButton(tooltip: l.aboutTitle, icon: const Icon(Icons.info_outline), onPressed: () => context.push('/about')),
+        PopupMenuButton<String>(
+          key: const ValueKey('app-help-menu'),
+          tooltip: l.menuHelp,
+          icon: const Icon(Icons.help_outline),
+          onSelected: (v) {
+            if (v == 'docs' && app.config.docsUrl != null) {
+              launchUrl(Uri.parse(app.config.docsUrl!), mode: LaunchMode.externalApplication);
+            } else if (v == 'about') {
+              context.push('/about');
+            }
+          },
+          itemBuilder: (_) => [
+            if (app.config.docsUrl != null && app.config.docsUrl!.isNotEmpty)
+              PopupMenuItem(value: 'docs', child: Text(l.menuDocumentation(app.config.name))),
+            PopupMenuItem(value: 'about', child: Text(l.aboutTitle)),
+          ],
+        ),
       ],
       bottom: compact && modeSwitch != null
           ? PreferredSize(

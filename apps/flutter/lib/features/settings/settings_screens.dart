@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/errors.dart';
 import '../../core/app_state.dart';
@@ -137,6 +138,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SwitchListTile(title: Text(l.settingsDataSaver), value: app.dataSaver, onChanged: app.setDataSaver),
       ],
       header(l.settingsAbout),
+      if (app.config.docsUrl != null && app.config.docsUrl!.isNotEmpty)
+        ListTile(
+          key: const ValueKey('settings-help-docs'),
+          leading: const Icon(Icons.menu_book_outlined),
+          title: Text(l.helpAndDocs),
+          subtitle: Text(app.config.docsUrl!),
+          trailing: const Icon(Icons.open_in_new, size: 18),
+          onTap: () => launchUrl(Uri.parse(app.config.docsUrl!), mode: LaunchMode.externalApplication),
+        ),
       ListTile(
         leading: const Icon(Icons.info_outline),
         title: Text(l.aboutTitle),

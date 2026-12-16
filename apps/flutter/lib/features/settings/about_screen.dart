@@ -102,10 +102,37 @@ class AboutScreen extends StatelessWidget {
                 label: Text(l.aboutCopyVersion),
               ),
             ),
-            // 3. Copyright
+            // 3. Documentation (owner 2026-12-16: directly under the version block, doc.exponential.earth first)
+            heading(l.aboutDocumentation),
+            if (c.docsUrl != null && c.docsUrl!.isNotEmpty)
+              Semantics(
+                link: true,
+                hint: l.aboutOpenLink,
+                child: Card(
+                  color: t.colorScheme.primaryContainer.withValues(alpha: 0.35),
+                  child: ListTile(
+                    key: const ValueKey('about-docs-main'),
+                    leading: Icon(Icons.menu_book, color: t.colorScheme.primary),
+                    title: Text(l.aboutDocsMain, style: t.textTheme.titleMedium),
+                    subtitle: Text(c.docsUrl!),
+                    trailing: const Icon(Icons.open_in_new, size: 18),
+                    onTap: () => launchUrl(Uri.parse(c.docsUrl!), mode: LaunchMode.externalApplication),
+                  ),
+                ),
+              ),
+            link(Icons.description_outlined, l.aboutHeadlessGuide, c.headlessGuideUrl),
+            link(Icons.key_outlined, l.aboutOauthGuide, c.oauthGuideUrl),
+            link(Icons.menu_book_outlined, l.aboutEzpedia, c.wikiUrl),
+            link(Icons.public, 'exponential.earth', c.websiteUrl),
+            // 4. Try it online
+            heading(l.aboutTryOnline),
+            link(Icons.phone_android, l.aboutFlutterWeb, c.flutterWebUrl),
+            link(Icons.web, l.aboutWebApp, c.webAppUrl),
+            link(Icons.info_outline, l.aboutWebAppAbout, c.webAppAboutUrl),
+            // 5. Copyright
             heading(l.aboutCopyright),
             SelectableText(copyrightLine(c.copyrightStartYear, b.year, c.copyrightHolder)),
-            // 4. License
+            // 6. License
             heading(l.aboutLicense),
             Text(l.aboutLicenseName, style: t.textTheme.titleSmall),
             const SizedBox(height: Tokens.space8),
@@ -118,7 +145,7 @@ class AboutScreen extends StatelessWidget {
                 label: Text(l.aboutLicenseRead),
               ),
             ),
-            // 5. Credits
+            // 7. Credits
             heading(l.aboutCredits),
             Text(l.aboutCreditsBody),
             if (b.contributors.isNotEmpty) ...[
@@ -134,21 +161,21 @@ class AboutScreen extends StatelessWidget {
                 label: Text(l.aboutComponents),
               ),
             ),
-            // 6. Support
+            // 8. Support
             heading(l.aboutSupport),
             link(Icons.forum_outlined, l.aboutForum, c.forumUrl),
             link(Icons.menu_book_outlined, l.aboutWiki, c.wikiUrl),
             link(Icons.bug_report_outlined, l.aboutIssues, c.issuesUrl),
             link(Icons.business_center_outlined, l.aboutCommercial, c.commercialUrl),
-            // 7. Extending
+            // 9. Extending
             heading(l.aboutExtending),
             Text(l.aboutExtendingBody),
-            // 8. Build your own
+            // 10. Build your own
             heading(l.aboutBuildOwn),
             SelectableText(l.aboutBuildOwnBody, style: t.textTheme.bodyMedium?.copyWith(height: 1.6)),
             link(Icons.code, l.aboutSourceCode, source),
             link(Icons.checklist, l.aboutStoreChecklist, '$source/blob/main/store/OWNER-CHECKLIST.md'),
-            // 9. Links
+            // 11. Links
             heading(l.aboutLinks),
             link(Icons.public, l.aboutWebsite, c.websiteUrl),
             link(Icons.library_books_outlined, l.aboutDocs, c.docsUrl),

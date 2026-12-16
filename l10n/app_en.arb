@@ -379,5 +379,24 @@
   "aboutLinks": "Links",
   "aboutWebsite": "Exponential website",
   "aboutDocs": "Documentation",
-  "aboutOpenLink": "Opens in your browser"
+  "aboutOpenLink": "Opens in your browser",
+  "aboutDocumentation": "Documentation",
+  "aboutDocsMain": "doc.exponential.earth — Documentation",
+  "aboutHeadlessGuide": "Headless contract guide",
+  "aboutOauthGuide": "OAuth for apps guide",
+  "aboutEzpedia": "eZpedia",
+  "aboutTryOnline": "Try it online",
+  "aboutFlutterWeb": "Flutter web app",
+  "aboutWebApp": "Web app",
+  "aboutWebAppAbout": "About the web app",
+  "helpAndDocs": "Help & documentation",
+  "menuDocumentation": "{name} Documentation",
+  "@menuDocumentation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "menuHelp": "Help"
 }
