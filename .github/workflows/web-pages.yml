@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The live demo of the web app at https://se7enxweb.github.io/exponential-app/web/, pointed at
+# https://demo.exponential.earth. The project site is one Pages deployment, and the Flutter workflow deploys its web
+# build at the root. This workflow deploys the combined site: the newest successful Flutter web build at the root
+# (when there is one), this app below web/, and a 404 page that routes deep links of web/ back into the app. It also
+# runs after every Flutter run on main, so a Flutter deployment never leaves web/ out for long.
+name: Web (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/web/**', 'design/**', 'config/**', 'contract/**', '.github/workflows/web-pages.yml']
+  workflow_run:
+    workflows: [Flutter]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Build the web app for /exponential-app/web/
+        working-directory: apps/web
+        env:
+          BASE_PATH: /exponential-app/web/
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Take the newest Flutter web build for the root
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site
+          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow flutter.yml --branch main --status success -L 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" -n web -D flutter-web; then
+            unzip -q flutter-web/*.zip -d site
+            echo "root: Flutter web build of run $run"
+          else
+            echo "root: no Flutter web build, a link page instead"
+            printf '<!doctype html><meta charset="utf-8"><title>Exponential App</title><meta http-equiv="refresh" content="0; url=web/"><a href="web/">Exponential App for the web</a>\n' > site/index.html
+          fi
+          cp -r apps/web/dist site/web
+          cp apps/web/pages-root/404.html site/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}web/
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
