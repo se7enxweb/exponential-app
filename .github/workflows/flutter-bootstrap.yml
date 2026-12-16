@@ -25,7 +25,7 @@ jobs:
           flutter create --org earth.exponential --project-name exponential_app \
             --platforms=android,ios,macos,windows,linux,web --description "The Exponential App" app
           cd app
-          for d in android ios macos windows linux web; do
+          for d in android ios macos windows linux web test; do
             [ -d "$GITHUB_WORKSPACE/apps/flutter/$d" ] || cp -r "$d" "$GITHUB_WORKSPACE/apps/flutter/"
           done
           [ -f "$GITHUB_WORKSPACE/apps/flutter/.metadata" ] || cp .metadata "$GITHUB_WORKSPACE/apps/flutter/"
@@ -35,7 +35,7 @@ jobs:
           [ -f pubspec.yaml ] || { echo "pubspec.yaml missing"; exit 1; }
           flutter pub add exponentialcms_client http go_router flutter_secure_storage shared_preferences \
             path_provider crypto url_launcher share_plus flutter_widget_from_html_core image_picker file_picker \
-            flutter_web_auth_2 intl collection
+            flutter_web_auth_2 intl collection http_parser
           flutter pub add 'flutter_localizations:{"sdk":"flutter"}'
           flutter pub add --dev flutter_lints mocktail
           flutter pub get

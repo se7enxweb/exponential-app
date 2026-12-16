@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Signing in…</title></head>
+<body>
+<p>Signing in… This window closes by itself.</p>
+<script>
+  // OAuth redirect target of the web build (flutter_web_auth_2): hands the answer to the app window.
+  if (window.opener) {
+    window.opener.postMessage({ 'flutter-web-auth-2': window.location.href }, window.location.origin);
+    window.close();
+  } else {
+    localStorage.setItem('flutter-web-auth-2', window.location.href);
+    window.close();
+  }
+</script>
+</body>
+</html>

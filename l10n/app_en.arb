@@ -1,0 +1,348 @@
+{
+  "@@locale": "en",
+  "appTitle": "Exponential",
+  "modeReader": "Reader",
+  "modeEditor": "Editor",
+  "modeAdmin": "Admin",
+  "navHome": "Home",
+  "navBrowse": "Browse",
+  "navSearch": "Search",
+  "navSaved": "Saved",
+  "navSettings": "Settings",
+  "navDrafts": "Drafts",
+  "navCreate": "Create",
+  "navMedia": "Media",
+  "navDashboard": "Dashboard",
+  "navApprovals": "Approvals",
+  "navNotifications": "Notifications",
+  "navUsers": "Users",
+  "navCache": "Cache",
+  "navSystem": "System",
+  "actionRetry": "Try again",
+  "actionCancel": "Cancel",
+  "actionOk": "OK",
+  "actionSave": "Save",
+  "actionDelete": "Delete",
+  "actionShare": "Share",
+  "actionBookmark": "Bookmark",
+  "actionRemoveBookmark": "Remove bookmark",
+  "actionOpenInBrowser": "Open in browser",
+  "actionSaveOffline": "Save offline",
+  "actionRemoveOffline": "Remove from offline",
+  "actionEdit": "Edit",
+  "actionVersions": "Versions",
+  "actionLocations": "Locations",
+  "actionTranslations": "Translations",
+  "actionCopyLink": "Copy link",
+  "actionSignIn": "Sign in",
+  "actionSignOut": "Sign out",
+  "actionAddSite": "Add site",
+  "actionRemove": "Remove",
+  "actionClose": "Close",
+  "actionBack": "Back",
+  "actionRefresh": "Refresh",
+  "linkCopied": "Link copied",
+  "errorNetwork": "No connection. Check your network and try again.",
+  "errorUnauthorized": "Your sign-in has expired. Please sign in again.",
+  "errorForbidden": "You don't have permission to do this.",
+  "errorNotFound": "Not found, or not visible to you.",
+  "errorRateLimited": "Too many requests. Please wait {seconds} seconds.",
+  "@errorRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorBadInput": "Please check your input.",
+  "errorConflict": "Someone published a newer version.",
+  "errorDisabled": "This feature is switched off on this site.",
+  "errorServer": "The site had a problem. Request ID: {id}",
+  "@errorServer": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnknown": "Something went wrong.",
+  "offlineBanner": "Offline – showing saved content",
+  "updatedAgo": "Updated {time}",
+  "@updatedAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyHome": "Nothing published here yet.",
+  "emptyChildren": "This item has no children.",
+  "emptySearch": "No results for “{query}”.",
+  "@emptySearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyBookmarks": "No bookmarks yet. Tap the bookmark icon on any page to keep it here.",
+  "emptyOffline": "Nothing saved for offline reading.",
+  "emptyDrafts": "No drafts. Start with Create.",
+  "emptyNotifications": "You're all caught up.",
+  "emptyApprovals": "Nothing is waiting for approval.",
+  "noSites": "Add an Exponential site to get started.",
+  "searchHint": "Search this site",
+  "searchRecent": "Recent searches",
+  "searchClearRecent": "Clear",
+  "searchOfflineNote": "Offline: searching saved content only.",
+  "searchAllClasses": "All",
+  "savedBookmarks": "Bookmarks",
+  "savedOffline": "Offline",
+  "contentPublished": "Published {date}",
+  "@contentPublished": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "contentLanguage": "Language",
+  "contentChildren": "In this section",
+  "contentImageCount": "Image {index} of {count}",
+  "@contentImageCount": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contentOpenFile": "Open file",
+  "contentHidden": "Hidden",
+  "breadcrumbLabel": "Breadcrumb",
+  "sitesTitle": "Sites",
+  "siteSwitch": "Switch site",
+  "siteAddTitle": "Add an Exponential site",
+  "siteAddHint": "Address, e.g. www.example.com",
+  "siteAddCheck": "Check",
+  "siteAddFound": "Found “{name}”. Add it?",
+  "@siteAddFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siteErrorHttps": "Only https:// addresses are supported.",
+  "siteErrorNotExponential": "This address is not an Exponential site with the API switched on.",
+  "siteErrorDisabled": "The site's API is switched off.",
+  "signInTitle": "Sign in to {site}",
+  "@signInTitle": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "signInBody": "You sign in on the site's own page. The app never sees your password.",
+  "signInApiKey": "Use a personal API key instead",
+  "signInApiKeyHint": "expk_…",
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notSignedIn": "Not signed in",
+  "settingsAppearance": "Appearance",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsHighContrast": "High contrast",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "System language",
+  "settingsTextSize": "Text size",
+  "settingsOffline": "Offline storage",
+  "settingsOfflineUsed": "{used} of {limit} used",
+  "@settingsOfflineUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsOfflineClear": "Clear offline data",
+  "settingsDataSaver": "Data saver (no images on cellular)",
+  "settingsAccount": "Account",
+  "settingsAbout": "About",
+  "settingsLicenses": "Licenses",
+  "settingsSource": "Source code",
+  "settingsPrivacy": "Privacy: this app collects no data.",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "editorNewTitle": "New {className}",
+  "@editorNewTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "editorPickParent": "Where should it go?",
+  "editorPickClass": "What do you want to create?",
+  "editorPickHere": "Choose this location",
+  "editorSaveDraft": "Save draft",
+  "editorPreview": "Preview",
+  "editorPublish": "Publish",
+  "editorDiscard": "Discard draft",
+  "editorDiscardConfirm": "Discard this draft? This cannot be undone.",
+  "editorSaved": "Draft saved",
+  "editorSavedOffline": "Saved on this device. It will be sent when you're online.",
+  "editorPublished": "Published",
+  "editorPending": "Sent for approval",
+  "editorCancelled": "A workflow stopped the publish. Nothing changed.",
+  "editorConflictTitle": "Newer version published",
+  "editorConflictBody": "Someone published a newer version while you were editing.",
+  "editorConflictReload": "Reload",
+  "editorConflictPublishAnyway": "Publish anyway",
+  "editorRequired": "Required",
+  "editorFieldRequired": "{field} is required.",
+  "@editorFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGenericField": "This field can be edited on the website.",
+  "editorEditOnWebsite": "Edit on the website",
+  "editorPickImage": "Choose image",
+  "editorTakePhoto": "Take photo",
+  "editorPickFile": "Choose file",
+  "editorRemoveFile": "Remove",
+  "editorAltText": "Alternative text (describe the image)",
+  "editorAltRequired": "Describe the image for people who cannot see it, or mark it decorative.",
+  "editorDecorative": "Decorative image",
+  "editorPickContent": "Choose content",
+  "editorAddRow": "Add",
+  "editorLinkLabel": "Link text",
+  "editorLocked": "{name} is editing this content. You can read it but not change it now.",
+  "@editorLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorLanguage": "Language",
+  "editorRichBold": "Bold",
+  "editorRichItalic": "Italic",
+  "editorRichHeading": "Heading",
+  "editorRichList": "Bulleted list",
+  "editorRichNumbered": "Numbered list",
+  "editorRichLink": "Link",
+  "editorRichQuote": "Quote",
+  "editorRichHelp": "Plain paragraphs; **bold**, *italic*, ## heading, - list, 1. list, > quote, [text](https://…)",
+  "editorPendingSave": "Waiting to be sent",
+  "editorLocalOnly": "Not yet on the site",
+  "mediaTitle": "Upload images",
+  "mediaFolder": "Folder",
+  "mediaChooseFolder": "Choose folder",
+  "mediaUpload": "Upload",
+  "mediaUploaded": "Uploaded",
+  "mediaFailed": "Failed",
+  "mediaName": "Name",
+  "locationsMain": "Main location",
+  "locationsAdd": "Add location",
+  "locationsMove": "Move",
+  "locationsHide": "Hide",
+  "locationsReveal": "Reveal",
+  "locationsTrash": "Move to trash",
+  "locationsTrashConfirm": "Move this location to the trash?",
+  "translationsTranslate": "Translate",
+  "translationsInto": "Translate into",
+  "versionsTitle": "Version history",
+  "versionsCompare": "Compare",
+  "versionsRestore": "Restore as new draft",
+  "versionsNumber": "Version {number}",
+  "@versionsNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSelectTwo": "Select two versions to compare.",
+  "versionsUnchanged": "Unchanged",
+  "statusDraft": "Draft",
+  "statusPublished": "Published",
+  "statusPending": "Pending",
+  "statusArchived": "Archived",
+  "statusRejected": "Rejected",
+  "featureOffTitle": "Not available on this site",
+  "featureOffBody": "The site administrator can switch it on: {setting}",
+  "@featureOffBody": {
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardHealth": "System health",
+  "dashboardWaiting": "Waiting for you",
+  "dashboardUnread": "Unread",
+  "dashboardPublished": "Published this week",
+  "dashboardPopular": "Most read",
+  "dashboardCache": "Cache",
+  "healthOk": "All systems normal",
+  "healthProblem": "Needs attention",
+  "approvalsApprove": "Approve",
+  "approvalsReject": "Reject",
+  "approvalsComment": "Comment",
+  "approvalsCommentHint": "Optional comment",
+  "approvalsDone": "Decision sent",
+  "notificationsMarkAllRead": "Mark all as read",
+  "notificationsMarkRead": "Mark as read",
+  "notificationsDismiss": "Dismiss",
+  "notificationsUnreadOnly": "Unread only",
+  "usersSearchHint": "Search users",
+  "usersGroups": "Groups",
+  "usersEnabled": "Enabled",
+  "usersDisabled": "Disabled",
+  "cachePurgeAll": "Purge the whole site cache",
+  "cachePurgeSubtree": "Purge a subtree",
+  "cachePurgeTags": "Purge cache tags",
+  "cachePurgeTagsHint": "Tags, comma separated (c57, l89)",
+  "cachePurgeConfirm": "Purge: {what}?",
+  "@cachePurgeConfirm": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "cachePurged": "Cache purged",
+  "systemVersion": "Kernel",
+  "systemApi": "API",
+  "systemSchema": "Schema hash",
+  "systemSiteaccess": "Siteaccess",
+  "systemLanguages": "Languages",
+  "systemFeatureSets": "Feature sets on",
+  "systemNone": "None",
+  "systemChecks": "Checks",
+  "systemCopy": "Copy diagnostic summary",
+  "systemCopied": "Summary copied"
+}
