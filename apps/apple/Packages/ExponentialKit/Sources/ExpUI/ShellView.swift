@@ -155,11 +155,6 @@ struct ShellView: View {
             stack(for: section ?? .home, services: services)
                 .id((section ?? .home).rawValue + services.site.id)
         }
-        .toolbar {
-            if model.availableModes.count > 1 {
-                ToolbarItem(placement: .principal) { ModePicker().frame(maxWidth: 320) }
-            }
-        }
     }
 
     private func binding(for section: ShellSection) -> Binding<NavigationPath> {
