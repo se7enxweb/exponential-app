@@ -24,7 +24,7 @@ export function Home() {
 
   return (
     <div className="page">
-      <section className="hero" aria-labelledby="home-title">
+      <section className={hero ? 'hero' : 'hero hero-plain'} aria-labelledby="home-title">
         {hero ? <img src={bestImageUrl(hero.image, 1600) ?? undefined} alt="" fetchPriority="high" /> : null}
         <div className="hero-text">
           <span className="eyebrow">{site?.name}</span>

@@ -1,5 +1,5 @@
 import tokens from '../../src/theme/tokens.generated.json';
-import { contrast, ensureContrast, onColor } from '../../src/theme/color';
+import { contrast, darkPrimaryOf, ensureContrast, onColor } from '../../src/theme/color';
 import { brandColors } from '../../src/theme/applyTheme';
 
 describe('contrast of the design tokens (spec sections 11 and 12)', () => {
@@ -19,6 +19,10 @@ describe('contrast of the design tokens (spec sections 11 and 12)', () => {
 });
 
 describe('brand tone shift', () => {
+  it('derives the dark primary from the brand as design/tokens.json says', () => {
+    expect(darkPrimaryOf('#F15A28')).toBe(tokens.dark['--exp-color-primary'].toUpperCase());
+    expect(brandColors('#F15A28', '#1F5FD6').dark.primary).toBe('#F7A489');
+  });
   it('keeps an accessible color unchanged', () => {
     expect(ensureContrast('#1F5FD6', '#FFFFFF')).toBe('#1F5FD6');
   });

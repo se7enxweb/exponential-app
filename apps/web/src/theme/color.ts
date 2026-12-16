@@ -88,3 +88,9 @@ export function ensureContrast(color: string, against: string, ratio = 4.5): str
 export function onColor(fill: string, light = '#FFFFFF', dark = '#0E1116'): string {
   return contrast(fill, light) >= contrast(fill, dark) ? light : dark;
 }
+
+/** Spec design/tokens.json: the dark-mode primary is the brand primary lightened 45 % toward white per channel. */
+export function darkPrimaryOf(primary: string): string {
+  const [r, g, b] = hexToRgb(primary);
+  return rgbToHex([r + (1 - r) * 0.45, g + (1 - g) * 0.45, b + (1 - b) * 0.45]);
+}

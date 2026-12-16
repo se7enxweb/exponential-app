@@ -541,3 +541,6 @@ h1, h2, h3, .card-title, .list-text strong { overflow-wrap: anywhere; }
    and a bar in the brand color */
 .sidebar nav a[aria-current="page"] { color: var(--exp-color-text-primary); box-shadow: inset 3px 0 0 var(--exp-color-primary); }
 .sidebar nav a[aria-current="page"] .icon { color: var(--exp-color-primary); }
+/* the heading the app focuses after navigation is not a control: no focus ring */
+h1[tabindex="-1"]:focus { outline: none; }
+.hero-plain { min-height: clamp(10rem, 22vw, 14rem); }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // S1 Settings: sites, account, appearance, language, text size, offline storage, data saver, about.
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { SCHEMA_HASH } from '@exponentialcms/client-typescript';
@@ -19,16 +19,16 @@ import { useApp } from '../state/AppContext';
 import { clampTextScale, type ThemePreference } from '../state/prefs';
 import { normalizeSiteUrl, uniqueSiteId } from '../state/sites';
 
-function AddSite() {
+export function AddSite({ initialUrl = '', autoCheck = false, onAdded }: { initialUrl?: string; autoCheck?: boolean; onAdded?: (id: string) => void }) {
   const { t } = useI18n();
   const { addSite, sites } = useApp();
   const toast = useToast();
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(initialUrl);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [found, setFound] = useState<{ baseUrl: string; name: string } | null>(null);
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
     setError(null);
     const baseUrl = normalizeSiteUrl(url);
     if (!baseUrl) {
@@ -42,8 +42,21 @@ function AddSite() {
       setError(t(`sites_add_error_${result.reason}`));
       return;
     }
+    const existing = sites.find((x) => x.baseUrl.replace(/\/+$/, '') === baseUrl);
+    if (existing) {
+      setError(t('sites_add_error_exists', { name: existing.name }));
+      return;
+    }
     setFound({ baseUrl, name: result.name });
   };
+  const started = useRef(false);
+  useEffect(() => {
+    if (autoCheck && initialUrl && !started.current) {
+      started.current = true;
+      void submit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoCheck, initialUrl]);
   if (found) {
     return (
       <div className="stack" role="group" aria-labelledby="confirm-site">
@@ -53,8 +66,10 @@ function AddSite() {
             type="button"
             className="btn btn-primary"
             onClick={() => {
-              addSite({ id: uniqueSiteId(slugFromUrl(found.baseUrl), sites.map((s) => s.id)), name: found.name, baseUrl: found.baseUrl, siteaccess: null, oauth: null });
+              const id = uniqueSiteId(slugFromUrl(found.baseUrl), sites.map((s) => s.id));
+              addSite({ id, name: found.name, baseUrl: found.baseUrl, siteaccess: null, oauth: null });
               toast(t('sites_added', { name: found.name }));
+              onAdded?.(id);
               setFound(null);
               setUrl('');
             }}
@@ -99,10 +114,10 @@ export function Settings() {
   }, [location.hash]);
 
   const drift = schemaDrift();
-  const themes: { value: ThemePreference; icon: 'auto' | 'light' | 'dark' }[] = [
-    { value: 'system', icon: 'auto' },
-    { value: 'light', icon: 'light' },
-    { value: 'dark', icon: 'dark' },
+  const themes: { value: ThemePreference; icon: 'themeSystem' | 'themeLight' | 'themeDark' }[] = [
+    { value: 'system', icon: 'themeSystem' },
+    { value: 'light', icon: 'themeLight' },
+    { value: 'dark', icon: 'themeDark' },
   ];
   const userSiteIds = new Set(sites.filter((s) => !config.sites.list.some((c) => c.id === s.id)).map((s) => s.id));
 
