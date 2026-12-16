@@ -77,6 +77,8 @@ jobs:
             echo "::error::release ${GITHUB_REF_NAME} exists already; a published release is never replaced"
             exit 1
           fi
+          gw="https://exponential.gateway.scarf.sh/${GITHUB_REPOSITORY#*/}/${GITHUB_REF_NAME}"
+          dl=$(printf '\n\n### Downloads\n\n'; for f in dist/*.zip dist/SHA256SUMS; do n=$(basename "$f"); echo "- [$n]($gw/$n)"; done)
           gh release create "${GITHUB_REF_NAME}" dist/*.zip dist/SHA256SUMS \
             --title "Exponential Native ${VERSION} (Apple)" \
-            --notes "The native Apple app (SwiftUI) ${VERSION}. Unsigned builds for macOS and the iOS Simulator; the App Store builds are signed by the owner (apps/apple/docs/APP-STORE.md). Source: the tag ${GITHUB_REF_NAME}."
+            --notes "The native Apple app (SwiftUI) ${VERSION}. Unsigned builds for macOS and the iOS Simulator; the App Store builds are signed by the owner (apps/apple/docs/APP-STORE.md). Source: the tag ${GITHUB_REF_NAME}.${dl}"

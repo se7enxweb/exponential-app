@@ -116,6 +116,8 @@ jobs:
             echo "::error::release $GITHUB_REF_NAME exists already; a published release is never changed"; exit 1
           fi
           v="${{ needs.versions.outputs.version }}"
+          gw="https://exponential.gateway.scarf.sh/${GITHUB_REPOSITORY#*/}/$GITHUB_REF_NAME"
+          dl=$(printf '\n\n### Downloads\n\n'; for f in out/*; do n=$(basename "$f"); echo "- [$n]($gw/$n)"; done)
           gh release create "$GITHUB_REF_NAME" out/* -R "$GITHUB_REPOSITORY" --verify-tag \
             --title "Exponential for Linux $v (KDE and GNOME)" \
-            --notes "The native Linux desktop apps of Exponential $v: the KDE Plasma app (Qt 6, Kirigami) and the GNOME app (GTK 4, libadwaita), as Flatpak bundles and snaps. Install a bundle with \`flatpak install --user <file>.flatpak\`, a snap with \`sudo snap install --dangerous <file>.snap\`. Checksums in SHA256SUMS. Built from $GITHUB_SHA."
+            --notes "The native Linux desktop apps of Exponential $v: the KDE Plasma app (Qt 6, Kirigami) and the GNOME app (GTK 4, libadwaita), as Flatpak bundles and snaps. Install a bundle with \`flatpak install --user <file>.flatpak\`, a snap with \`sudo snap install --dangerous <file>.snap\`. Checksums in SHA256SUMS. Built from $GITHUB_SHA.${dl}"
