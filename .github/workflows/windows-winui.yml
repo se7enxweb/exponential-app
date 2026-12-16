@@ -85,29 +85,6 @@ jobs:
           New-ItemProperty -Path $key -Name DumpType -PropertyType DWord -Value 2 -Force | Out-Null
           New-ItemProperty -Path $key -Name DumpCount -PropertyType DWord -Value 3 -Force | Out-Null
 
-      - name: Start under the debugger with full page heap (diagnosis of start crashes)
-        if: matrix.uitests
-        continue-on-error: true
-        env:
-          EXPONENTIAL_FIXTURES_DIR: ${{ github.workspace }}/contract/fixtures
-          EXPONENTIAL_MEMORY_SECRETS: '1'
-          EXPONENTIAL_TRACE_START: '1'
-        run: |
-          $exe = (Get-ChildItem -Recurse -Path src/Exponential.Windows/bin -Filter Exponential.exe | Where-Object { $_.FullName -match '${{ matrix.rid }}' } | Select-Object -First 1).FullName
-          $dbg = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64'
-          & "$dbg\gflags.exe" /p /enable Exponential.exe /full | Out-Host
-          for ($i = 1; $i -le 3; $i++) {
-            $env:EXPONENTIAL_DATA_DIR = "$env:RUNNER_TEMP\dbg$i"
-            New-Item -ItemType Directory -Force $env:EXPONENTIAL_DATA_DIR | Out-Null
-            $log = "$env:RUNNER_TEMP\cdb$i.txt"
-            $p = Start-Process -FilePath "$dbg\cdb.exe" -ArgumentList @('-g', '-logo', $log, '-c', '"sxe av; sxe c0000374; sxe c000027b; g; .lastevent; .ecxr; kb 60; ~*kb 25; q"', "`"$exe`"") -PassThru -NoNewWindow
-            if (-not $p.WaitForExit(45000)) { Write-Host "run ${i}: no crash in 45 s"; Stop-Process -Name Exponential -Force -ErrorAction SilentlyContinue; $p.WaitForExit(10000) | Out-Null; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; continue }
-            Write-Host "run ${i}: debugger ended"
-            Get-Content $log | Select-String -Pattern 'Last event|ExceptionCode|^\s*[0-9a-f]{2} [0-9a-f`]+|Child-SP|Exponential|Microsoft_UI|WinRT|coreclr|ntdll|KERNELBASE|combase' | Select-Object -First 160 | ForEach-Object { $_.Line }
-            if (Test-Path "$env:EXPONENTIAL_DATA_DIR\start-trace.txt") { Get-Content "$env:EXPONENTIAL_DATA_DIR\start-trace.txt" | Select-Object -Last 5 }
-          }
-          & "$dbg\gflags.exe" /p /disable Exponential.exe | Out-Host
-
       - name: UI Automation smoke tests (recorded answers, no live server)
         if: matrix.uitests
         env:
