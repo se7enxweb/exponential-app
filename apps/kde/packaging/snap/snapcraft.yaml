@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 7x and the Exponential contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The Exponential App for KDE Plasma as a Snap. Built from the repository root:
+#   cp apps/kde/packaging/snap/snapcraft.yaml . && snapcraft
+# Do not upload from here: the owner checklist (store/linux/OWNER-CHECKLIST.md) registers the name and uploads.
+name: exponential-app-kde
+title: Exponential for KDE
+base: core24
+version: '0.1.0'
+summary: Read, edit and run Exponential sites (KDE Plasma)
+description: |
+  The free app for every Exponential site, made for KDE Plasma: browse and read any site's content, search,
+  bookmarks and offline reading, several sites side by side. Signed in with your site account you also create,
+  edit and publish drafts, upload images, and see the health, notifications and cache of the site.
+  Sign-in happens in your browser on the site itself (OAuth with PKCE); no tracking, no analytics.
+license: GPL-2.0-or-later
+website: https://exponential.earth
+source-code: https://github.com/se7enxweb/exponential-app
+issues: https://github.com/se7enxweb/exponential-app/issues
+contact: https://github.com/se7enxweb/exponential-app/issues
+icon: design/brand/app-icon-512.png
+grade: stable
+confinement: strict
+
+apps:
+  exponential-app-kde:
+    command: usr/bin/exponential-app-kde
+    desktop: usr/share/applications/earth.exponential.AppKde.desktop
+    common-id: earth.exponential.AppKde
+    extensions: [kde-neon-6]
+    plugs:
+      - network
+      - home
+      - password-manager-service
+    slots:
+      - dbus-exponential
+    environment:
+      QT_QUICK_CONTROLS_STYLE: org.kde.desktop
+
+slots:
+  dbus-exponential:
+    interface: dbus
+    bus: session
+    name: earth.exponential.AppKde
+
+parts:
+  exponentialcms-client-qt:
+    plugin: cmake
+    source: https://github.com/se7enxweb/exponentialcms-client-qt.git
+    source-tag: v0.0.1
+    source-subdir: client
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+    prime: ['-usr/include', '-usr/lib/*/cmake', '-usr/lib/*.a', '-usr/lib/cmake']
+
+  qtkeychain:
+    plugin: cmake
+    source: https://github.com/frankosterfeld/qtkeychain.git
+    source-tag: 0.18.0
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_WITH_QT6=ON
+      - -DBUILD_TRANSLATIONS=OFF
+      - -DBUILD_TEST_APPLICATION=OFF
+    prime: ['-usr/include', '-usr/lib/*/cmake']
+
+  exponential-app-kde:
+    after: [exponentialcms-client-qt, qtkeychain]
+    plugin: cmake
+    source: .
+    source-subdir: apps/kde
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+      - -DCMAKE_PREFIX_PATH=$CRAFT_STAGE/usr
+    build-packages:
+      - git
+    stage-packages:
+      - libsqlite3-0
