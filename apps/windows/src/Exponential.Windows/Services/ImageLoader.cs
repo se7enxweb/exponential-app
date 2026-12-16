@@ -59,6 +59,7 @@ public static class ImageLoader
     {
         if (data is null) { target.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed; return; }
         target.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+        Program.Trace("image " + data.Length);
         try
         {
             var bitmap = new BitmapImage();

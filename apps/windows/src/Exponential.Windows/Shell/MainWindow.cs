@@ -183,14 +183,19 @@ public sealed class MainWindow : Window
 
     async Task DiscoverAndRefreshAsync(SiteContext site)
     {
+        Program.Trace("discover");
         await _app.DiscoverAsync(site, force: true);
+        Program.Trace("discovered");
         if (site != _app.Current) return;
         var lastMode = _app.Settings.Value.LastMode.TryGetValue(site.Site.Id, out var m) && Enum.TryParse<AppMode>(m, out var mode) ? mode : Mode;
         var before = Mode;
         RefreshModes(lastMode);
+        Program.Trace("modes");
         RefreshAccount();
+        Program.Trace("account");
         if (Mode != before) Navigator.Navigate(DefaultRoute(Mode));
         await RefreshBadgesAsync();
+        Program.Trace("badges");
     }
 
     public static Route DefaultRoute(AppMode mode) => mode switch

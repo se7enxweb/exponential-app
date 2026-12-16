@@ -108,7 +108,9 @@ public abstract class ExpPage : UserControl
     {
         try
         {
+            Program.Trace("load " + GetType().Name);
             await LoadAsync();
+            Program.Trace("loaded " + GetType().Name);
         }
         catch (OperationCanceledException)
         {

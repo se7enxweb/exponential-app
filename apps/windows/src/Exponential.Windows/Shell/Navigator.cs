@@ -24,10 +24,14 @@ public sealed class Navigator(MainWindow window, ContentControl host, AppService
     /// without XAML metadata.</summary>
     void Show(Target target)
     {
+        Program.Trace("show " + target.Page.Name);
         (host.Content as ExpPage)?.Leave();
         var page = (ExpPage)Activator.CreateInstance(target.Page)!;
+        Program.Trace("created " + target.Page.Name);
         host.Content = page;
+        Program.Trace("hosted " + target.Page.Name);
         page.Enter(target.Parameter);
+        Program.Trace("entered " + target.Page.Name);
     }
 
     public void Navigate(Route route)
