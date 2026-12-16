@@ -8,7 +8,6 @@ using Exponential.Windows.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
 
 namespace Exponential.Windows.Pages;
 
@@ -17,7 +16,7 @@ namespace Exponential.Windows.Pages;
 /// (reading column max 720 px, lists wider; spec 11). Loading, empty, error and offline states look the same
 /// everywhere.
 /// </summary>
-public abstract class ExpPage : Page
+public abstract class ExpPage : UserControl
 {
     protected static AppServices Services => App.Services;
     protected static Strings S => App.Services.S;
@@ -55,15 +54,14 @@ public abstract class ExpPage : Page
         _header.Children.Add(Commands);
         _root.Children.Add(_header);
         Content = _root;
-        NavigationCacheMode = NavigationCacheMode.Disabled;
     }
 
     protected CancellationToken Cancellation => _cts.Token;
 
-    protected override void OnNavigatedTo(NavigationEventArgs e)
+    /// <summary>The screen is shown (the navigator calls it; screens are built in code, so no XAML Frame).</summary>
+    public void Enter(object? parameter)
     {
-        base.OnNavigatedTo(e);
-        Parameter = e.Parameter;
+        Parameter = parameter;
         _cts = new CancellationTokenSource();
         var bodyHost = BuildBodyHost();
         Grid.SetRow(bodyHost, 1);
@@ -72,9 +70,9 @@ public abstract class ExpPage : Page
         _ = RunLoadAsync();
     }
 
-    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    /// <summary>The screen is left.</summary>
+    public void Leave()
     {
-        base.OnNavigatedFrom(e);
         _cts.Cancel();
         OnLeave();
     }

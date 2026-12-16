@@ -4,17 +4,31 @@ using Exponential.Core.Routing;
 using Exponential.Windows.Pages;
 using Exponential.Windows.Services;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Exponential.Windows.Shell;
 
 /// <summary>Maps the routes of spec 3.3 to screens and keeps the back stack (Escape and the back button).</summary>
-public sealed class Navigator(MainWindow window, Frame frame, AppServices app)
+public sealed class Navigator(MainWindow window, ContentControl host, AppServices app)
 {
     /// <summary>A page and what it was opened with, so Reload can open it again.</summary>
     public sealed record Target(Type Page, object? Parameter);
 
     Target? _current;
+    readonly List<Target> _back = new();
+
+    public bool CanGoBack => _back.Count > 0;
+
+    public void ClearHistory() => _back.Clear();
+
+    /// <summary>Screens are code-built controls shown in a content host; the XAML Frame cannot activate types
+    /// without XAML metadata.</summary>
+    void Show(Target target)
+    {
+        (host.Content as ExpPage)?.Leave();
+        var page = (ExpPage)Activator.CreateInstance(target.Page)!;
+        host.Content = page;
+        page.Enter(target.Parameter);
+    }
 
     public void Navigate(Route route)
     {
@@ -26,13 +40,13 @@ public sealed class Navigator(MainWindow window, Frame frame, AppServices app)
         if (route is Route.OAuthCallback) return;
         if (route is Route.SignIn)
         {
-            if (frame.Content is null) Navigate(new Route.Home());
+            if (host.Content is null) Navigate(new Route.Home());
             window.ShowSignIn();
             return;
         }
         if (route is Route.AddSite add)
         {
-            if (frame.Content is null) Navigate(new Route.Home());
+            if (host.Content is null) Navigate(new Route.Home());
             window.ShowAddSite(add.Url);
             return;
         }
@@ -67,8 +81,10 @@ public sealed class Navigator(MainWindow window, Frame frame, AppServices app)
     /// <summary>Opens a screen with a parameter that is not a route (a draft on this device).</summary>
     public void Open(Type page, object? parameter, string? tag = null)
     {
+        if (_current is not null) _back.Add(_current);
+        if (_back.Count > 50) _back.RemoveAt(0);
         _current = new Target(page, parameter);
-        frame.Navigate(page, parameter, new SlideNavigationTransitionInfo { Effect = SlideNavigationTransitionEffect.FromRight });
+        Show(_current);
         window.SyncSelection(tag ?? CurrentTag(parameter));
     }
 
@@ -81,14 +97,12 @@ public sealed class Navigator(MainWindow window, Frame frame, AppServices app)
 
     public bool GoBack()
     {
-        if (!frame.CanGoBack) return false;
-        frame.GoBack();
-        if (frame.Content is ExpPage p)
-        {
-            _current = new Target(p.GetType(), p.Parameter);
-            if (p.Parameter is Route r && r.Mode is { } mode && mode != window.Mode) window.SetMode(mode, navigate: false);
-            window.SyncSelection(CurrentTag(p.Parameter));
-        }
+        if (_back.Count == 0) return false;
+        _current = _back[^1];
+        _back.RemoveAt(_back.Count - 1);
+        if (_current.Parameter is Route r && r.Mode is { } mode && mode != window.Mode) window.SetMode(mode, navigate: false);
+        Show(_current);
+        window.SyncSelection(CurrentTag(_current.Parameter));
         return true;
     }
 
@@ -101,7 +115,6 @@ public sealed class Navigator(MainWindow window, Frame frame, AppServices app)
             Navigate(MainWindow.DefaultRoute(AppMode.Reader));
             return;
         }
-        frame.Navigate(_current.Page, _current.Parameter, new SuppressNavigationTransitionInfo());
-        if (frame.BackStack.Count > 0) frame.BackStack.RemoveAt(frame.BackStack.Count - 1);
+        Show(_current);
     }
 }

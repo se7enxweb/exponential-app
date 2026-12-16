@@ -26,7 +26,7 @@ public sealed class MainWindow : Window
     readonly Grid _root = new();
     readonly Grid _titleBar = new() { Height = 48 };
     readonly NavigationView _nav = new();
-    readonly Frame _frame = new();
+    readonly ContentControl _frame = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     readonly InfoBar _toast = new() { IsOpen = false, IsClosable = true, Margin = new Thickness(16), MaxWidth = 640, VerticalAlignment = VerticalAlignment.Bottom };
     readonly InfoBar _offline = new() { IsOpen = false, IsClosable = false, Severity = InfoBarSeverity.Warning };
     readonly SelectorBar _modes = new();
@@ -39,7 +39,8 @@ public sealed class MainWindow : Window
     public Navigator Navigator { get; }
     public bool Started { get; private set; }
     public AppMode Mode { get; private set; } = AppMode.Reader;
-    public Frame Frame => _frame;
+    /// <summary>The host of the current screen (its width decides one or two panes).</summary>
+    public FrameworkElement Frame => _frame;
 
     public MainWindow(AppServices app)
     {
@@ -231,7 +232,7 @@ public sealed class MainWindow : Window
     {
         if (_app.Sites.All(x => x.Id != siteId)) return;
         _app.Settings.Update(x => x.CurrentSiteId = siteId);
-        _frame.BackStack.Clear();
+        Navigator.ClearHistory();
         RefreshSites();
         var site = _app.Current!;
         var lastMode = _app.Settings.Value.LastMode.TryGetValue(siteId, out var m) && Enum.TryParse<AppMode>(m, out var mode) ? mode : AppMode.Reader;
@@ -394,7 +395,7 @@ public sealed class MainWindow : Window
     /// <summary>Marks the menu item of the current screen and the back button.</summary>
     public void SyncSelection(string? tag)
     {
-        _nav.IsBackEnabled = _frame.CanGoBack;
+        _nav.IsBackEnabled = Navigator.CanGoBack;
         var all = _nav.MenuItems.Concat(_nav.FooterMenuItems).OfType<NavigationViewItem>();
         _nav.SelectedItem = all.FirstOrDefault(i => i.Tag as string == tag);
     }
