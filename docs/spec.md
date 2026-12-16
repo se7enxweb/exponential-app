@@ -140,6 +140,7 @@ white-label config) and verified https links when a site publishes them.
 | `/admin` · `/admin/approvals` · `/admin/notifications` · `/admin/users` · `/admin/cache` · `/admin/system` | A1–A6 |
 | `/settings` | S1 |
 | `/about` | S2 |
+| `/add-site?url=<site>` | checks the site (section 7) and offers to add it. This is the link that Setup > App Connect of a site shows (extension `exp_app_connect`). |
 | `/oauth/callback` | sign-in redirect target (section 6) |
 
 **Share links** are the site's own public URL (`Content.url`, the absolute URL alias), never an app-only link, so a
