@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
+import '../config/build_info.dart';
 import 'api/errors.dart';
 import 'api/models.dart';
 import 'api/operations.dart';
@@ -63,6 +64,9 @@ class AppState extends ChangeNotifier {
   final Map<String, Capabilities> _caps = {};
   final Map<String, CacheStore> _stores = {};
   SiteEntry? _current;
+
+  /// The generated build-info file (spec S2).
+  BuildInfo buildInfo = BuildInfo.unknown;
   AppMode mode = AppMode.reader;
 
   // settings (S1)

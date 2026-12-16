@@ -41,3 +41,5 @@ flutter:
   assets:
     - assets/config/
     - assets/brand/
+    - assets/build/
+    - assets/legal/

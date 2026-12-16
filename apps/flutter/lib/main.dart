@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'config/app_config.dart';
+import 'config/build_info.dart';
 import 'core/app_state.dart';
 import 'core/sites/local_data.dart';
 import 'design/theme.dart';
@@ -14,7 +16,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final config = await AppConfig.load();
   final local = await LocalData.open();
-  final state = AppState(config: config, local: local);
+  final state = AppState(config: config, local: local)..buildInfo = await BuildInfo.load();
   await state.init();
   runApp(ExponentialApp(state: state));
 }
@@ -61,10 +63,31 @@ class _ExponentialAppState extends State<ExponentialApp> {
               // The in-app text size multiplies the system's (spec 12: up to 200 %).
               final mq = MediaQuery.of(context);
               final scaler = mq.textScaler.clamp(maxScaleFactor: 3.0);
-              return MediaQuery(
+              Widget body = MediaQuery(
                 data: mq.copyWith(textScaler: _Mul(scaler, s.textScale)),
                 child: child!,
               );
+              // macOS: the standard About item of the application menu (spec S2).
+              if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+                body = PlatformMenuBar(
+                  menus: [
+                    PlatformMenu(label: s.config.name, menus: [
+                      PlatformMenuItemGroup(members: [
+                        PlatformMenuItem(
+                          label: '${AppLocalizations.of(context).aboutTitle} ${s.config.name}',
+                          onSelected: () => _router.push('/about'),
+                        ),
+                      ]),
+                      if (PlatformProvidedMenuItem.hasMenu(PlatformProvidedMenuItemType.quit))
+                        const PlatformMenuItemGroup(members: [
+                          PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.quit),
+                        ]),
+                    ]),
+                  ],
+                  child: body,
+                );
+              }
+              return body;
             },
           );
         },

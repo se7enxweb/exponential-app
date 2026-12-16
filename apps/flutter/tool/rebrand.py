@@ -52,10 +52,12 @@ def main():
     # --- Android
     def android_gradle(s):
         s = re.sub(r'applicationId = "[^"]*"', f'applicationId = "{bundle}"', s)
+        if "import java.util.Properties" not in s:
+            s = "import java.util.Properties\n\n" + s
         if "keystoreProperties" not in s:
             s = s.replace(
                 "android {",
-                'val keystoreProperties = java.util.Properties().apply {\n'
+                'val keystoreProperties = Properties().apply {\n'
                 '    val f = rootProject.file("key.properties")\n'
                 '    if (f.exists()) f.inputStream().use { load(it) }\n'
                 '}\n\nandroid {',

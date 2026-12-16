@@ -91,8 +91,25 @@ class AppConfig {
     this.thumbnailAlias = 'small',
     this.locales = const ['en', 'de'],
     this.defaultLocale = 'en',
+    this.copyrightHolder = 'Exponential Foundation and 7x',
+    this.copyrightStartYear = 1998,
+    this.forumUrl = 'https://share.exponential.earth',
+    this.wikiUrl = 'https://ezpedia.exponential.earth',
+    this.issuesUrl = 'https://github.com/se7enxweb/exponential-app/issues',
+    this.commercialUrl = 'https://se7enx.com',
+    this.websiteUrl = 'https://exponential.earth',
+    this.docsUrl = 'https://doc.exponential.earth',
     this.warnings = const [],
   });
+
+  final String copyrightHolder;
+  final int copyrightStartYear;
+  final String? forumUrl;
+  final String? wikiUrl;
+  final String? issuesUrl;
+  final String? commercialUrl;
+  final String? websiteUrl;
+  final String? docsUrl;
 
   final String name;
   final String shortName;
@@ -126,7 +143,7 @@ class AppConfig {
   /// Unknown keys and values that were replaced by defaults.
   final List<String> warnings;
 
-  static const _known = {'\$schema', 'app', 'brand', 'sites', 'modes', 'features', 'media', 'locales', 'defaultLocale', 'apple'};
+  static const _known = {'\$schema', 'app', 'brand', 'sites', 'modes', 'features', 'media', 'locales', 'defaultLocale', 'apple', 'support'};
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
     final warnings = <String>[];
@@ -140,6 +157,8 @@ class AppConfig {
     final modes = obj('modes');
     final features = obj('features');
     final media = obj('media');
+    final support = obj('support');
+    String? link(String k, String? fallback) => support.containsKey(k) ? support[k] as String? : fallback;
 
     Color32 color(String key, Color32 fallback) {
       final v = brand[key];
@@ -195,6 +214,14 @@ class AppConfig {
       thumbnailAlias: (media['thumbnailAlias'] as String?) ?? d.thumbnailAlias,
       locales: j['locales'] is List ? (j['locales'] as List).whereType<String>().toList() : d.locales,
       defaultLocale: (j['defaultLocale'] as String?) ?? d.defaultLocale,
+      copyrightHolder: (app['copyrightHolder'] as String?) ?? d.copyrightHolder,
+      copyrightStartYear: (app['copyrightStartYear'] as int?) ?? d.copyrightStartYear,
+      forumUrl: link('forumUrl', d.forumUrl),
+      wikiUrl: link('wikiUrl', d.wikiUrl),
+      issuesUrl: link('issuesUrl', d.issuesUrl),
+      commercialUrl: link('commercialUrl', d.commercialUrl),
+      websiteUrl: link('websiteUrl', d.websiteUrl),
+      docsUrl: link('docsUrl', d.docsUrl),
       warnings: warnings,
     );
   }

@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api/errors.dart';
 import '../../core/app_state.dart';
 import '../../design/theme.dart';
 import '../../widgets/common.dart';
-
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0');
 
 /// S1 Settings.
 class SettingsScreen extends StatefulWidget {
@@ -139,20 +137,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SwitchListTile(title: Text(l.settingsDataSaver), value: app.dataSaver, onChanged: app.setDataSaver),
       ],
       header(l.settingsAbout),
-      ListTile(title: Text(app.config.name), subtitle: Text(l.aboutVersion(appVersion))),
-      ListTile(title: Text(l.settingsPrivacy)),
-      if (app.config.sourceUrl != null)
-        ListTile(
-          leading: const Icon(Icons.code),
-          title: Text(l.settingsSource),
-          subtitle: const Text('GPL-2.0-or-later'),
-          onTap: () => launchUrl(Uri.parse(app.config.sourceUrl!), mode: LaunchMode.externalApplication),
-        ),
       ListTile(
-        leading: const Icon(Icons.description_outlined),
-        title: Text(l.settingsLicenses),
-        onTap: () => showLicensePage(context: context, applicationName: app.config.name, applicationVersion: appVersion),
+        leading: const Icon(Icons.info_outline),
+        title: Text(l.aboutTitle),
+        subtitle: Text('${app.config.name} ${app.buildInfo.version}'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/about'),
       ),
+      ListTile(title: Text(l.settingsPrivacy)),
       const SizedBox(height: Tokens.space48),
     ]);
   }

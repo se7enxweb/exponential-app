@@ -8,6 +8,7 @@ import 'features/admin/admin_screens.dart';
 import 'features/editor/edit_screen.dart';
 import 'features/editor/editor_screens.dart';
 import 'features/reader/reader_screens.dart';
+import 'features/settings/about_screen.dart';
 import 'features/settings/settings_screens.dart';
 import 'widgets/common.dart';
 
@@ -128,6 +129,8 @@ class AppShell extends StatelessWidget {
         if (!compact && modeSwitch != null) Padding(padding: const EdgeInsets.only(right: Tokens.space8), child: modeSwitch),
         if (!app.signedIn && (app.config.editorMode || app.config.adminMode))
           TextButton(onPressed: () => showSignIn(context), child: Text(l.actionSignIn)),
+        if (!compact)
+          IconButton(tooltip: l.aboutTitle, icon: const Icon(Icons.info_outline), onPressed: () => context.push('/about')),
       ],
       bottom: compact && modeSwitch != null
           ? PreferredSize(
@@ -227,6 +230,7 @@ GoRouter buildRouter(AppState app) {
       final loc = state.matchedLocation;
       if (app.site == null && loc != '/welcome') return '/welcome';
       if (app.site != null && loc == '/welcome') return '/';
+      if (loc == '/about') return null;
       if ((loc.startsWith('/edit') && !app.caps.canEdit) || (loc.startsWith('/admin') && !app.caps.canAdmin)) {
         if (app.caps.loaded) return '/';
       }
@@ -234,6 +238,7 @@ GoRouter buildRouter(AppState app) {
     },
     routes: [
       GoRoute(path: '/welcome', builder: (_, __) => const NoSiteScreen()),
+      GoRoute(path: '/about', builder: (_, __) => const AboutScreen()),
       GoRoute(path: '/oauth/callback', redirect: (_, __) => '/'),
       GoRoute(path: '/content/:id', builder: (_, s) => ContentScreen(contentId: _int(s.pathParameters['id']))),
       GoRoute(path: '/location/:id', builder: (_, s) => ContentScreen(locationId: _int(s.pathParameters['id']))),
