@@ -129,3 +129,35 @@ public struct AdminService: Sendable {
         return lines.joined(separator: "\n")
     }
 }
+
+/// E7: versions, differences and drafts of an object through the set `editorial` (doc versions-and-editorial.md).
+public struct EditorialService: Sendable {
+    public let operations: OperationsClient
+
+    public init(operations: OperationsClient) {
+        self.operations = operations
+    }
+
+    public func versions(objectID: Int) async throws -> [JSONValue] {
+        AdminService.items(try await operations.get("editorial/objects/\(objectID)/versions", query: ["limit": "50"]))
+    }
+
+    /// Per field: identifier, datatype, from, to, changed.
+    public func diff(objectID: Int, from: Int, to: Int?, language: String? = nil) async throws -> JSONValue {
+        var query = ["from": String(from)]
+        if let to { query["to"] = String(to) }
+        if let language { query["language"] = language }
+        return try await operations.get("editorial/objects/\(objectID)/diff", query: query)
+    }
+
+    /// "Restore as new draft" of an archived version.
+    public func createDraft(objectID: Int, fromVersion: Int, language: String?) async throws -> JSONValue {
+        var body: [String: JSONValue] = ["fromVersion": .int(fromVersion)]
+        if let language { body["language"] = .string(language) }
+        return try await operations.post("editorial/objects/\(objectID)/drafts", body: body)
+    }
+
+    public func discard(objectID: Int, version: Int) async throws -> JSONValue {
+        try await operations.post("editorial/objects/\(objectID)/versions/\(version)/discard")
+    }
+}

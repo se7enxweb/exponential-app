@@ -298,6 +298,14 @@
 "translations_main_badge" = "Main language";
 "translations_title" = "Translations";
 "translations_translate_into" = "Translate into %@";
+"versions_after_label" = "After: %@";
+"versions_before_label" = "Before: %@";
+"versions_diff_heading" = "Changes";
+"versions_restore_action" = "Restore as New Draft";
+"versions_restored_toast" = "A new draft was made from this version";
+"versions_select_hint" = "Select two versions to compare them.";
+"versions_title" = "Versions";
+"versions_version_label" = "Version %d";
 "welcome_add_site_button" = "Add a Site";
 "welcome_message" = "Read, edit and run any Exponential site.";
 "welcome_title" = "Welcome to %@";

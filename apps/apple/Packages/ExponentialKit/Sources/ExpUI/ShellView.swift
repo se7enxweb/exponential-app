@@ -134,17 +134,19 @@ struct ShellView: View {
             List(selection: $section) {
                 Section {
                     ForEach(ShellSection.sections(for: model.mode, config: model.config)) { item in
-                        Label(item.title, systemImage: item.systemImage)
-                            .tag(Optional(item))
-                            .accessibilityIdentifier("sidebar.\(item.rawValue)")
+                        NavigationLink(value: item) {
+                            Label(item.title, systemImage: item.systemImage)
+                        }
+                        .accessibilityIdentifier("sidebar.\(item.rawValue)")
                     }
                 } header: {
                     SidebarHeader()
                 }
                 Section {
-                    Label(ShellSection.settings.title, systemImage: ShellSection.settings.systemImage)
-                        .tag(Optional(ShellSection.settings))
-                        .accessibilityIdentifier("sidebar.settings")
+                    NavigationLink(value: ShellSection.settings) {
+                        Label(ShellSection.settings.title, systemImage: ShellSection.settings.systemImage)
+                    }
+                    .accessibilityIdentifier("sidebar.settings")
                 }
             }
             .navigationSplitViewColumnWidth(min: 220, ideal: 260)

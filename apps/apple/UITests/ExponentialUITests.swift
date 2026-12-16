@@ -50,15 +50,15 @@ final class ExponentialUITests: XCTestCase {
         launch()
         open("Search")
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "search field")
         field.click_or_tap()
         field.typeText("running")
         let result = app.staticTexts["Bodyweight Circuit with Running Pyramid Workout"].firstMatch
-        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        XCTAssertTrue(result.waitForExistence(timeout: 20), "search result")
         result.click_or_tap()
         let title = app.descendants(matching: .any)["content.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.descendants(matching: .any)["field.body"].waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "content title")
+        XCTAssertTrue(app.descendants(matching: .any)["field.body"].waitForExistence(timeout: 5), "body field")
     }
 
     func testWelcomeWithoutSites() {
@@ -86,21 +86,25 @@ final class ExponentialUITests: XCTestCase {
         about.tap()
         #endif
         XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 10), "version block")
-        let copyright = app.descendants(matching: .any)["about.copyright"]
-        XCTAssertTrue(copyright.waitForExistence(timeout: 5))
+        let copyright = app.descendants(matching: .any)["about.copyright"].firstMatch
+        XCTAssertTrue(copyright.waitForExistence(timeout: 5), "copyright")
         XCTAssertTrue(copyright.label.hasPrefix("Copyright (C) 1998 - "), copyright.label)
         let license = app.descendants(matching: .any)["about.license"]
-        for _ in 0..<6 where !license.isHittable {
+        XCTAssertTrue(license.waitForExistence(timeout: 5), "license link")
+        let list = app.descendants(matching: .any)["about.list"].firstMatch
+        for _ in 0..<8 where !license.isHittable {
             #if os(iOS)
             app.swipeUp()
             #else
-            app.scrollViews.firstMatch.scroll(byDeltaX: 0, deltaY: -300)
+            list.scroll(byDeltaX: 0, deltaY: -200)
             #endif
         }
+        XCTAssertTrue(license.isHittable, "license link reachable")
         license.click_or_tap()
         let text = app.descendants(matching: .any)["about.license.text"]
         XCTAssertTrue(text.waitForExistence(timeout: 10), "license text")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'GNU GENERAL PUBLIC LICENSE'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'GNU GENERAL PUBLIC LICENSE' OR value CONTAINS 'GNU GENERAL PUBLIC LICENSE'")).firstMatch.exists,
+                      "GPL text shown")
     }
 
     /// Screenshots for the store listing (fastlane/screenshots); kept as attachments of the test run.

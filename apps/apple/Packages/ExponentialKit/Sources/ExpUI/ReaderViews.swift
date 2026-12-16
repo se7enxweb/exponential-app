@@ -264,6 +264,7 @@ public struct ContentDetailView: View {
     @State private var confirmTrash = false
     @State private var moving = false
     @State private var showingTranslations = false
+    @State private var showingVersions = false
 
     public init(services: SiteServices, destination: ReaderDestination) {
         self.services = services
@@ -409,6 +410,11 @@ public struct ContentDetailView: View {
                             Label(L10n.t("content_hide_action"), systemImage: "eye.slash")
                         }
                     }
+                    if model.currentCapabilities?.featureSets.contains("editorial") == true {
+                        Button { showingVersions = true } label: {
+                            Label(L10n.t("versions_title"), systemImage: "clock.arrow.circlepath")
+                        }
+                    }
                     Button { showingTranslations = true } label: {
                         Label(L10n.t("translations_title"), systemImage: "character.bubble")
                     }
@@ -426,6 +432,9 @@ public struct ContentDetailView: View {
                 Button(L10n.t("content_trash_action"), role: .destructive) {
                     Task { await locationAction { try await $0.trash(nodeID: content.location.id) } }
                 }
+            }
+            .sheet(isPresented: $showingVersions) {
+                VersionsView(services: services, content: content)
             }
             .sheet(isPresented: $showingTranslations) {
                 TranslationsView(services: services, content: content) { editingDraft = $0 }
