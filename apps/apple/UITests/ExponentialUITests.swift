@@ -88,7 +88,10 @@ final class ExponentialUITests: XCTestCase {
         app.menuItems["About Exponential"].click()
         #else
         open("Settings")
-        let about = app.descendants(matching: .any)["settings.about"]
+        let about = app.descendants(matching: .any)["settings.about"].firstMatch
+        for _ in 0..<8 where !about.exists || !about.isHittable {
+            app.swipeUp()
+        }
         XCTAssertTrue(about.waitForExistence(timeout: 10), "About in Settings")
         about.tap()
         #endif
