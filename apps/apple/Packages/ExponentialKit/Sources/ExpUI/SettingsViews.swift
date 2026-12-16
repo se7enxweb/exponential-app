@@ -112,6 +112,12 @@ public struct SettingsView: View {
             }
 
             Section(L10n.t("settings_about_heading")) {
+                NavigationLink {
+                    AboutView(config: model.config)
+                } label: {
+                    Label(L10n.t("settings_about_link", model.config.app.name), systemImage: "info.circle")
+                }
+                .accessibilityIdentifier("settings.about")
                 LabeledContent(L10n.t("settings_version_label"), value: AboutInfo.versionString)
                 if let url = model.config.app.sourceUrl.flatMap(URL.init(string:)) {
                     Link(destination: url) { Label(L10n.t("settings_source_link"), systemImage: "chevron.left.forwardslash.chevron.right") }

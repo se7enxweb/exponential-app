@@ -13,6 +13,19 @@ final class ExponentialUITests: XCTestCase {
         app.launchArguments += ["-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     }
 
+    /// Launches the app; on macOS a window is opened with File, New Window when the launch under XCTest leaves none
+    /// (state restoration is off for UI tests).
+    private func launch() {
+        app.launch()
+        #if os(macOS)
+        if !app.windows.firstMatch.waitForExistence(timeout: 5) {
+            app.activate()
+            app.typeKey("n", modifierFlags: .command)
+        }
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10), "a window")
+        #endif
+    }
+
     private func open(_ section: String) {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .phone {
@@ -28,13 +41,13 @@ final class ExponentialUITests: XCTestCase {
     }
 
     func testHomeShowsTheChildrenOfTheRoot() {
-        app.launch()
+        launch()
         let card = app.descendants(matching: .any)["home.card.100"]
         XCTAssertTrue(card.waitForExistence(timeout: 40), "the first child of the demo root (Fitness) is shown")
     }
 
     func testSearchOpensAnArticle() {
-        app.launch()
+        launch()
         open("Search")
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
@@ -50,19 +63,49 @@ final class ExponentialUITests: XCTestCase {
 
     func testWelcomeWithoutSites() {
         app.launchArguments.append("-no-sites")
-        app.launch()
+        launch()
         XCTAssertTrue(app.descendants(matching: .any)["welcome.addSite"].waitForExistence(timeout: 10))
     }
 
     func testSettingsListsTheDemoSite() {
-        app.launch()
+        launch()
         open("Settings")
         XCTAssertTrue(app.staticTexts["Exponential Demo"].firstMatch.waitForExistence(timeout: 10))
     }
 
+    /// S2: About from Settings (iOS) or the application menu (macOS), with version, copyright and the license text.
+    func testAboutShowsVersionCopyrightAndLicense() {
+        launch()
+        #if os(macOS)
+        app.menuBars.menuBarItems["Exponential"].click()
+        app.menuItems["About Exponential"].click()
+        #else
+        open("Settings")
+        let about = app.descendants(matching: .any)["settings.about"]
+        XCTAssertTrue(about.waitForExistence(timeout: 10), "About in Settings")
+        about.tap()
+        #endif
+        XCTAssertTrue(app.descendants(matching: .any)["about.version"].waitForExistence(timeout: 10), "version block")
+        let copyright = app.descendants(matching: .any)["about.copyright"]
+        XCTAssertTrue(copyright.waitForExistence(timeout: 5))
+        XCTAssertTrue(copyright.label.hasPrefix("Copyright (C) 1998 - "), copyright.label)
+        let license = app.descendants(matching: .any)["about.license"]
+        for _ in 0..<6 where !license.isHittable {
+            #if os(iOS)
+            app.swipeUp()
+            #else
+            app.scrollViews.firstMatch.scroll(byDeltaX: 0, deltaY: -300)
+            #endif
+        }
+        license.click_or_tap()
+        let text = app.descendants(matching: .any)["about.license.text"]
+        XCTAssertTrue(text.waitForExistence(timeout: 10), "license text")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'GNU GENERAL PUBLIC LICENSE'")).firstMatch.exists)
+    }
+
     /// Screenshots for the store listing (fastlane/screenshots); kept as attachments of the test run.
     func testScreenshots() {
-        app.launch()
+        launch()
         XCTAssertTrue(app.descendants(matching: .any)["home.card.100"].waitForExistence(timeout: 40), "home")
         snapshot("01-home")
         open("Search")

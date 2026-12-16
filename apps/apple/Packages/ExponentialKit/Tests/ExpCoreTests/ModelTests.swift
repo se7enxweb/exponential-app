@@ -252,3 +252,39 @@ final class SharedFixtureTests: XCTestCase {
         XCTAssertTrue(richFields.allSatisfy { !$0.isEmpty })
     }
 }
+
+final class BuildInfoTests: XCTestCase {
+    func testDecodesTheSpecExampleAndFormatsIt() throws {
+        let json = #"{"version":"0.1.0","line":"0.1","branch":"main","commit":"a1b2c3d","tag":"v0.1.0","released":"2026-12-16","buildDate":"2026-12-16T15:04:05Z","contributors":["7x"]}"#
+        let info = try JSONDecoder().decode(BuildInfo.self, from: Data(json.utf8))
+        XCTAssertEqual(info.branchVersion, "0.1 · main · a1b2c3d")
+        XCTAssertTrue(info.isRelease)
+        XCTAssertEqual(info.buildYear, 2026)
+        XCTAssertEqual(info.components, [])
+        XCTAssertEqual(BuildInfo.copyrightLine(startYear: 1998, buildYear: info.buildYear, holder: "Exponential Foundation and 7x"),
+                       "Copyright (C) 1998 - 2026 Exponential Foundation and 7x and contributors")
+        XCTAssertEqual(BuildInfo.copyrightLine(startYear: 2026, buildYear: 2026, holder: "Acme"), "Copyright (C) 2026 Acme and contributors")
+    }
+
+    func testDevelopmentBuildWithoutTag() throws {
+        let json = #"{"version":"0.2.0","branch":"apple-app","commit":"abc1234","tag":null,"buildDate":"2027-01-02T03:04:05Z"}"#
+        let info = try JSONDecoder().decode(BuildInfo.self, from: Data(json.utf8))
+        XCTAssertFalse(info.isRelease)
+        XCTAssertEqual(info.line, "0.2")
+        XCTAssertEqual(info.released, "2027-01-02")
+        let dev = BuildInfo.development(version: "1.2.3", now: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(dev.line, "1.2")
+        XCTAssertNil(dev.tag)
+        XCTAssertEqual(dev.branchVersion, "1.2")
+    }
+
+    func testConfigurationCarriesTheAboutValues() throws {
+        let data = try Data(contentsOf: Fixture.repositoryRoot.appendingPathComponent("config/app.config.json"))
+        let config = try XCTUnwrap(AppConfig.decode(data))
+        XCTAssertEqual(config.app.copyrightHolder, "Exponential Foundation and 7x")
+        XCTAssertEqual(config.app.copyrightStartYear, 1998)
+        XCTAssertEqual(config.support.websiteUrl, "https://exponential.earth")
+        XCTAssertEqual(config.support.docsUrl, "https://doc.exponential.earth")
+        XCTAssertNotNil(config.support.forumUrl)
+    }
+}

@@ -260,6 +260,9 @@ public struct ContentDetailView: View {
     @State private var breadcrumb: [(id: Int, name: String)] = []
     @State private var pushed: ReaderDestination?
     @State private var galleryStart: URL?
+    @State private var editingDraft: UUID?
+    @State private var confirmTrash = false
+    @State private var moving = false
 
     public init(services: SiteServices, destination: ReaderDestination) {
         self.services = services
@@ -285,6 +288,9 @@ public struct ContentDetailView: View {
         .refreshable { await load() }
         .navigationDestination(item: $pushed) { next in
             ContentDetailView(services: services, destination: next)
+        }
+        .navigationDestination(item: $editingDraft) { id in
+            ContentEditorView(services: services, draftID: id)
         }
         .environment(\.openURL, OpenURLAction { url in handle(url) })
     }
@@ -347,6 +353,14 @@ public struct ContentDetailView: View {
     @ToolbarContentBuilder
     private func actions(_ content: ContentItem) -> some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
+            if model.canEdit {
+                Button {
+                    edit(content)
+                } label: {
+                    Label(L10n.t("content_edit_action"), systemImage: "pencil")
+                }
+                .accessibilityIdentifier("content.edit")
+            }
             if model.config.features.bookmarks {
                 Button {
                     model.toggleBookmark(content)
@@ -379,9 +393,66 @@ public struct ContentDetailView: View {
                               systemImage: isPinned ? "arrow.down.circle.fill" : "arrow.down.circle")
                     }
                 }
+                if model.canEdit {
+                    Divider()
+                    if content.location.hidden {
+                        Button {
+                            Task { await locationAction { try await $0.reveal(nodeID: content.location.id) } }
+                        } label: {
+                            Label(L10n.t("content_reveal_action"), systemImage: "eye")
+                        }
+                    } else {
+                        Button {
+                            Task { await locationAction { try await $0.hide(nodeID: content.location.id) } }
+                        } label: {
+                            Label(L10n.t("content_hide_action"), systemImage: "eye.slash")
+                        }
+                    }
+                    Button { moving = true } label: {
+                        Label(L10n.t("content_move_action"), systemImage: "folder")
+                    }
+                    Button(role: .destructive) { confirmTrash = true } label: {
+                        Label(L10n.t("content_trash_action"), systemImage: "trash")
+                    }
+                }
             } label: {
                 Label(L10n.t("common_more_action"), systemImage: "ellipsis.circle")
             }
+            .confirmationDialog(L10n.t("content_trash_confirm", content.name), isPresented: $confirmTrash, titleVisibility: .visible) {
+                Button(L10n.t("content_trash_action"), role: .destructive) {
+                    Task { await locationAction { try await $0.trash(nodeID: content.location.id) } }
+                }
+            }
+            .sheet(isPresented: $moving) {
+                LocationPicker(services: services, title: L10n.t("content_move_action")) { target in
+                    Task { await locationAction { try await $0.move(nodeID: content.location.id, to: target.location.id) } }
+                }
+            }
+        }
+    }
+
+    /// E3 from the reading view: a local draft of the stored content, opened in the editor.
+    private func edit(_ content: ContentItem) {
+        if let existing = model.currentDrafts.first(where: { $0.contentID == content.id }) {
+            editingDraft = existing.id
+            return
+        }
+        let draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location.parentId,
+                               classIdentifier: content.classIdentifier, className: content.className, language: content.language,
+                               name: content.name)
+        model.saveDraft(draft)
+        editingDraft = draft.id
+    }
+
+    /// E5 actions; the server decides whether the user may (a refusal is shown, never hidden as success).
+    private func locationAction(_ action: (ContentWriter) async throws -> WriteResult) async {
+        do {
+            let result = try await action(model.writer(for: services))
+            model.toast = result.status == .trashed ? L10n.t("content_trashed_toast")
+                : result.status == .pending ? L10n.t("editor_pending_toast") : L10n.t("content_action_done_toast")
+            await load()
+        } catch {
+            model.toast = L10n.message(for: AppError.from(error))
         }
     }
 

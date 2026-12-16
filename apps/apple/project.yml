@@ -41,6 +41,9 @@ targets:
       - path: ../../config/app.config.json
         buildPhase: resources
         group: Resources
+      - path: ../../LICENSE
+        buildPhase: resources
+        group: Resources
     dependencies:
       - package: ExponentialKit
         product: ExpCore
@@ -80,6 +83,11 @@ targets:
         CODE_SIGN_STYLE: Automatic
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
     preBuildScripts:
+      - name: Build info (spec S2)
+        basedOnDependencyAnalysis: false
+        script: |
+          # Version, branch, commit, tag, dates, contributors and components, from git and the project files.
+          python3 "${SRCROOT}/scripts/build_info.py" --out "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
       - name: UI test fixtures (Debug only)
         basedOnDependencyAnalysis: false
         script: |

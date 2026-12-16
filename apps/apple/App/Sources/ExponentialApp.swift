@@ -45,6 +45,7 @@ struct ExponentialApp: App {
         }
         #if os(macOS)
         .commands {
+            AboutCommand(appName: model.config.app.name)
             SidebarCommands()
             ToolbarCommands()
             CommandGroup(replacing: .help) {
@@ -56,6 +57,17 @@ struct ExponentialApp: App {
         #endif
 
         #if os(macOS)
+        // S2 About: the standard About item of the application menu opens this window, not the default panel.
+        Window(L10n.t("about_title"), id: "about") {
+            NavigationStack {
+                AboutView(config: model.config)
+            }
+            .environment(\.brand, model.brand)
+            .tint(model.brand.accent)
+            .frame(minWidth: 520, idealWidth: 560, minHeight: 600, idealHeight: 720)
+        }
+        .windowResizability(.contentMinSize)
+
         Settings {
             NavigationStack {
                 SettingsView(authenticator: authenticator)
@@ -67,3 +79,17 @@ struct ExponentialApp: App {
         #endif
     }
 }
+
+#if os(macOS)
+/// Replaces the standard "About <app>" item with one that opens the S2 About window.
+struct AboutCommand: Commands {
+    let appName: String
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button(L10n.t("settings_about_link", appName)) { openWindow(id: "about") }
+        }
+    }
+}
+#endif

@@ -15,6 +15,19 @@ public struct AppConfig: Codable, Hashable, Sendable {
         public var supportUrl: String? = "https://exponential.earth/support"
         public var privacyUrl: String? = "https://exponential.earth/privacy"
         public var sourceUrl: String? = "https://github.com/se7enxweb/exponential-app"
+        public var copyrightHolder: String = "Exponential Foundation and 7x"
+        public var copyrightStartYear: Int = 1998
+        public init() {}
+    }
+
+    /// Where people get help (spec S2, `support.*`).
+    public struct Support: Codable, Hashable, Sendable {
+        public var forumUrl: String? = "https://share.exponential.earth"
+        public var wikiUrl: String? = "https://ezpedia.exponential.earth"
+        public var issuesUrl: String? = "https://github.com/se7enxweb/exponential-app/issues"
+        public var commercialUrl: String? = "https://se7enx.com"
+        public var websiteUrl: String? = "https://exponential.earth"
+        public var docsUrl: String? = "https://doc.exponential.earth"
         public init() {}
     }
 
@@ -87,6 +100,7 @@ public struct AppConfig: Codable, Hashable, Sendable {
 
     public var app = App()
     public var apple = Apple()
+    public var support = Support()
     public var brand = Brand()
     public var sites = Sites()
     public var modes = Modes()
@@ -133,13 +147,14 @@ public struct AppConfig: Codable, Hashable, Sendable {
 
 // Lenient decoding: every key optional, defaults from the property initialisers.
 extension AppConfig {
-    private enum CodingKeys: String, CodingKey { case app, apple, brand, sites, modes, features, media, locales, defaultLocale }
+    private enum CodingKeys: String, CodingKey { case app, apple, support, brand, sites, modes, features, media, locales, defaultLocale }
 
     public init(from decoder: Decoder) throws {
         self.init()
         let c = try decoder.container(keyedBy: CodingKeys.self)
         app = (try? c.decodeIfPresent(App.self, forKey: .app)) ?? app
         apple = (try? c.decodeIfPresent(Apple.self, forKey: .apple)) ?? apple
+        support = (try? c.decodeIfPresent(Support.self, forKey: .support)) ?? support
         brand = (try? c.decodeIfPresent(Brand.self, forKey: .brand)) ?? brand
         sites = (try? c.decodeIfPresent(Sites.self, forKey: .sites)) ?? sites
         modes = (try? c.decodeIfPresent(Modes.self, forKey: .modes)) ?? modes
@@ -151,7 +166,9 @@ extension AppConfig {
 }
 
 extension AppConfig.App {
-    private enum CodingKeys: String, CodingKey { case name, shortName, bundleId, urlScheme, webOrigin, supportUrl, privacyUrl, sourceUrl }
+    private enum CodingKeys: String, CodingKey {
+        case name, shortName, bundleId, urlScheme, webOrigin, supportUrl, privacyUrl, sourceUrl, copyrightHolder, copyrightStartYear
+    }
     public init(from decoder: Decoder) throws {
         self.init()
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -163,6 +180,22 @@ extension AppConfig.App {
         if c.contains(.supportUrl) { supportUrl = try? c.decodeIfPresent(String.self, forKey: .supportUrl) }
         if c.contains(.privacyUrl) { privacyUrl = try? c.decodeIfPresent(String.self, forKey: .privacyUrl) }
         if c.contains(.sourceUrl) { sourceUrl = try? c.decodeIfPresent(String.self, forKey: .sourceUrl) }
+        copyrightHolder = (try? c.decodeIfPresent(String.self, forKey: .copyrightHolder)) ?? copyrightHolder
+        copyrightStartYear = (try? c.decodeIfPresent(Int.self, forKey: .copyrightStartYear)) ?? copyrightStartYear
+    }
+}
+
+extension AppConfig.Support {
+    private enum CodingKeys: String, CodingKey { case forumUrl, wikiUrl, issuesUrl, commercialUrl, websiteUrl, docsUrl }
+    public init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        if c.contains(.forumUrl) { forumUrl = try? c.decodeIfPresent(String.self, forKey: .forumUrl) }
+        if c.contains(.wikiUrl) { wikiUrl = try? c.decodeIfPresent(String.self, forKey: .wikiUrl) }
+        if c.contains(.issuesUrl) { issuesUrl = try? c.decodeIfPresent(String.self, forKey: .issuesUrl) }
+        if c.contains(.commercialUrl) { commercialUrl = try? c.decodeIfPresent(String.self, forKey: .commercialUrl) }
+        if c.contains(.websiteUrl) { websiteUrl = try? c.decodeIfPresent(String.self, forKey: .websiteUrl) }
+        if c.contains(.docsUrl) { docsUrl = try? c.decodeIfPresent(String.self, forKey: .docsUrl) }
     }
 }
 

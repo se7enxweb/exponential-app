@@ -106,14 +106,18 @@ public struct GraphQLClient: Sendable {
     }
 
     /// Runs an operation of the shared documents; returns `data`.
-    public func run(_ operationName: String, variables: [String: JSONValue] = [:], upload: GraphQLUpload? = nil) async throws -> JSONValue {
+    public func run(_ operationName: String, variables: [String: JSONValue] = [:], upload: GraphQLUpload) async throws -> JSONValue {
+        try await run(operationName, variables: variables, uploads: [upload])
+    }
+
+    public func run(_ operationName: String, variables: [String: JSONValue] = [:], uploads: [GraphQLUpload] = []) async throws -> JSONValue {
         guard let query = GraphQLDocuments.operation(operationName, in: documents) else {
             throw AppError.notSupported("GraphQL operation \(operationName)")
         }
-        return try await execute(query: query, operationName: operationName, variables: variables, upload: upload)
+        return try await execute(query: query, operationName: operationName, variables: variables, uploads: uploads)
     }
 
-    public func execute(query: String, operationName: String?, variables: [String: JSONValue], upload: GraphQLUpload? = nil,
+    public func execute(query: String, operationName: String?, variables: [String: JSONValue], uploads: [GraphQLUpload] = [],
                         retried: Bool = false) async throws -> JSONValue {
         let bearer = await session.bearer(for: site, forceRefresh: retried)
         var request = URLRequest(url: site.graphQLURL)
@@ -125,15 +129,20 @@ public struct GraphQLClient: Sendable {
         var payload: [String: JSONValue] = ["query": .string(query), "variables": .dictionary(variables)]
         if let operationName { payload["operationName"] = .string(operationName) }
 
-        if let upload {
+        if !uploads.isEmpty {
             var vars = variables
-            vars[String(upload.variablePath.split(separator: ".").last ?? "file")] = .null
+            for upload in uploads {
+                // a top-level file variable is null in the operations part; nested ones are null already
+                let parts = upload.variablePath.split(separator: ".")
+                if parts.count == 2 { vars[String(parts[1])] = .null }
+            }
             payload["variables"] = .dictionary(vars)
             let boundary = "exp-" + UUID().uuidString
+            var map: [String: [String]] = [:]
+            for (index, upload) in uploads.enumerated() { map[String(index)] = [upload.variablePath] }
             request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
             request.httpBody = Self.multipartBody(operations: try JSONEncoder().encode(JSONValue.dictionary(payload)),
-                                                  map: try JSONEncoder().encode(["0": [upload.variablePath]]),
-                                                  upload: upload, boundary: boundary)
+                                                  map: try JSONEncoder().encode(map), uploads: uploads, boundary: boundary)
         } else {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONEncoder().encode(JSONValue.dictionary(payload))
@@ -145,7 +154,7 @@ public struct GraphQLClient: Sendable {
         } catch {
             throw AppError.from(error)
         }
-        if response.statusCode == 401, bearer != nil, !retried, operationName.map({ !$0.isEmpty }) ?? true, upload == nil,
+        if response.statusCode == 401, bearer != nil, !retried, uploads.isEmpty,
            query.trimmingCharacters(in: .whitespaces).hasPrefix("query") {
             // A read may be repeated after a refresh; a mutation never is.
             return try await execute(query: query, operationName: operationName, variables: variables, retried: true)
@@ -170,16 +179,18 @@ public struct GraphQLClient: Sendable {
         return object["data"] ?? .null
     }
 
-    static func multipartBody(operations: Data, map: Data, upload: GraphQLUpload, boundary: String) -> Data {
+    static func multipartBody(operations: Data, map: Data, uploads: [GraphQLUpload], boundary: String) -> Data {
         var body = Data()
         func append(_ s: String) { body.append(Data(s.utf8)) }
         append("--\(boundary)\r\nContent-Disposition: form-data; name=\"operations\"\r\nContent-Type: application/json\r\n\r\n")
         body.append(operations)
         append("\r\n--\(boundary)\r\nContent-Disposition: form-data; name=\"map\"\r\nContent-Type: application/json\r\n\r\n")
         body.append(map)
-        let safeName = upload.fileName.replacingOccurrences(of: "\"", with: "")
-        append("\r\n--\(boundary)\r\nContent-Disposition: form-data; name=\"0\"; filename=\"\(safeName)\"\r\nContent-Type: \(upload.mimeType)\r\n\r\n")
-        body.append(upload.data)
+        for (index, upload) in uploads.enumerated() {
+            let safeName = upload.fileName.replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "\r", with: "").replacingOccurrences(of: "\n", with: "")
+            append("\r\n--\(boundary)\r\nContent-Disposition: form-data; name=\"\(index)\"; filename=\"\(safeName)\"\r\nContent-Type: \(upload.mimeType)\r\n\r\n")
+            body.append(upload.data)
+        }
         append("\r\n--\(boundary)--\r\n")
         return body
     }

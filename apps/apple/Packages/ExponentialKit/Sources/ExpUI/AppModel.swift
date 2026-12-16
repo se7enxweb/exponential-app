@@ -63,6 +63,11 @@ public final class AppModel {
     public let environment: AppEnvironment
     public let session: SessionManager
     @ObservationIgnored private let stateStore: JSONFileStore<AppState>
+    @ObservationIgnored private let draftStore: JSONFileStore<[LocalDraft]>
+    /// Drafts kept on the device (spec E1), all sites.
+    public private(set) var drafts: [LocalDraft] = []
+    /// Where uploads chosen for a draft wait until they are sent.
+    public let uploadsDirectory: URL
     @ObservationIgnored private var services: [String: SiteServices] = [:]
 
     public private(set) var state: AppState
@@ -81,11 +86,16 @@ public final class AppModel {
         self.brand = Brand(config: environment.config)
         self.session = SessionManager(secrets: environment.secrets, config: environment.config)
         self.stateStore = JSONFileStore(url: environment.stateURL)
+        self.draftStore = JSONFileStore(url: environment.stateURL?.deletingLastPathComponent().appendingPathComponent("drafts.json"))
+        self.uploadsDirectory = (environment.stateURL?.deletingLastPathComponent() ?? FileManager.default.temporaryDirectory)
+            .appendingPathComponent("uploads", isDirectory: true)
+        try? FileManager.default.createDirectory(at: uploadsDirectory, withIntermediateDirectories: true)
         var state = stateStore.load() ?? AppState()
         state.mergePresets(environment.config.presetSites(), allowUserSites: environment.config.sites.allowUserSites,
                            defaultSiteID: environment.config.sites.default)
         self.state = state
         stateStore.save(state)
+        drafts = draftStore.load() ?? []
         signedIn = Set(state.sites.filter { environment.secrets.credential(forSite: $0.id) != nil }.map(\.id))
         if let current = state.currentSiteID, let last = state.lastMode[current] { mode = last }
         Task { [weak self] in
@@ -181,7 +191,7 @@ public final class AppModel {
 
     /// Modes this build implements; the others stay hidden until their screens exist (spec section 15: never a
     /// broken screen).
-    public static let implementedModes: Set<AppMode> = [.reader]
+    public static let implementedModes: Set<AppMode> = [.reader, .editor]
 
     public var availableModes: [AppMode] {
         let fromSite = currentCapabilities?.availableModes(config: config.modes) ?? (config.modes.reader ? [.reader] : [])
@@ -341,6 +351,38 @@ public final class AppModel {
 
     public func cacheSize() async -> Int {
         await currentServices?.cache?.totalBytes ?? 0
+    }
+
+    // MARK: Drafts (E1)
+
+    public var currentDrafts: [LocalDraft] {
+        drafts.filter { $0.siteID == state.currentSiteID }.sorted { $0.modified > $1.modified }
+    }
+
+    public func saveDraft(_ draft: LocalDraft) {
+        var list = drafts
+        if let i = list.firstIndex(where: { $0.id == draft.id }) { list[i] = draft } else { list.append(draft) }
+        drafts = list
+        draftStore.save(list)
+    }
+
+    public func removeDraft(_ id: UUID) {
+        if let draft = drafts.first(where: { $0.id == id }) {
+            for case .file(let upload?, _) in draft.values.values {
+                try? FileManager.default.removeItem(atPath: upload.localPath)
+            }
+        }
+        drafts.removeAll { $0.id == id }
+        draftStore.save(drafts)
+    }
+
+    /// The editor of the current site may write (signed in, and Editor mode available).
+    public var canEdit: Bool {
+        availableModes.contains(.editor)
+    }
+
+    public func writer(for services: SiteServices) -> ContentWriter {
+        ContentWriter(graphQL: services.graphQL)
     }
 
     // MARK: Deep links

@@ -6,7 +6,7 @@ import ExpCore
 
 /// The destinations of the shell (spec 3.1) for the modes this build implements.
 public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
-    case home, browse, search, saved, settings
+    case home, browse, search, saved, drafts, create, media, settings
 
     public var id: String { rawValue }
 
@@ -19,6 +19,9 @@ public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
         case .browse: return "folder"
         case .search: return "magnifyingglass"
         case .saved: return "bookmark"
+        case .drafts: return "doc.badge.ellipsis"
+        case .create: return "plus.square"
+        case .media: return "photo.stack"
         case .settings: return "gearshape"
         }
     }
@@ -27,7 +30,9 @@ public enum ShellSection: String, CaseIterable, Identifiable, Hashable {
         switch mode {
         case .reader:
             return config.features.bookmarks || config.features.offline ? [.home, .browse, .search, .saved] : [.home, .browse, .search]
-        case .editor, .admin:
+        case .editor:
+            return [.drafts, .create, .media]
+        case .admin:
             return []
         }
     }
@@ -97,6 +102,9 @@ struct ShellView: View {
             paths = [:]
             section = .home
         }
+        .onChange(of: model.mode) {
+            section = ShellSection.sections(for: model.mode, config: model.config).first ?? .settings
+        }
     }
 
     // MARK: Phone: tabs
@@ -140,6 +148,11 @@ struct ShellView: View {
             stack(for: section ?? .home, services: services)
                 .id((section ?? .home).rawValue + services.site.id)
         }
+        .toolbar {
+            if model.availableModes.count > 1 {
+                ToolbarItem(placement: .principal) { ModePicker().frame(maxWidth: 320) }
+            }
+        }
     }
 
     private func binding(for section: ShellSection) -> Binding<NavigationPath> {
@@ -151,9 +164,17 @@ struct ShellView: View {
             root(for: section, services: services)
                 .navigationDestination(for: ReaderDestination.self) { ContentDetailView(services: services, destination: $0) }
                 .navigationDestination(for: SearchRequest.self) { SearchView(services: services, initialQuery: $0.query) }
+                .navigationDestination(for: EditorDestination.self) { destination in
+                    switch destination {
+                    case .draft(let id): ContentEditorView(services: services, draftID: id)
+                    }
+                }
                 .toolbar {
                     if isCompact && section != .settings {
                         ToolbarItem(placement: .navigation) { SiteSwitcherMenu() }
+                        if model.availableModes.count > 1 {
+                            ToolbarItem(placement: .principal) { ModePicker().frame(maxWidth: 260) }
+                        }
                     }
                 }
         }
@@ -166,6 +187,9 @@ struct ShellView: View {
         case .browse: BrowseView(services: services, locationID: services.site.rootLocationID)
         case .search: SearchView(services: services)
         case .saved: SavedView(services: services)
+        case .drafts: DraftsView(services: services)
+        case .create: CreateContentView(services: services)
+        case .media: MediaUploadView(services: services)
         case .settings: SettingsView(authenticator: authenticator)
         }
     }
@@ -182,6 +206,8 @@ struct ShellView: View {
         case .search(let q, _): section = .search; append(SearchRequest(query: q), to: .search)
         case .saved: section = .saved
         case .settings: section = .settings
+        case .drafts: section = .drafts
+        case .newContent: section = .create
         default: break
         }
     }
