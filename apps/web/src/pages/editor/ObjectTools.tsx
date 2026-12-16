@@ -11,7 +11,7 @@ import { ErrorState, TextSkeleton } from '../../components/States';
 import { useToast } from '../../components/Toast';
 import { useDiscovery } from '../../hooks/queries';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { useOperation } from '../../hooks/useOperation';
+import { useOperation, useOperationMutation } from '../../hooks/useOperation';
 import { useI18n } from '../../i18n/i18n';
 import { useSite } from '../../state/AppContext';
 import { loadVersion, type Payload } from '../../editor/api';
@@ -19,7 +19,9 @@ import { rememberDraft } from '../../editor/drafts';
 
 interface Version { version: number; status: string; creatorName?: string | null; creator?: string | null; modified?: string | number | null; languages?: string[] }
 
-export function ObjectTools() {
+export type ToolsTab = 'locations' | 'translations' | 'versions';
+
+export function ObjectTools({ tab }: { tab: ToolsTab }) {
   const { t, date } = useI18n();
   const site = useSite();
   const toast = useToast();
@@ -31,6 +33,13 @@ export function ObjectTools() {
   const versions = useOperation<{ items?: Version[]; versions?: Version[] }>('editorial.versions', { objectId: contentId, limit: 50 });
   const [newParent, setNewParent] = useState('');
   const [busy, setBusy] = useState(false);
+  const [compare, setCompare] = useState<number[]>([]);
+  const diff = useOperation<{ fields?: { identifier: string; datatype?: string; from: string | null; to: string | null; changed: boolean }[] }>(
+    'editorial.diff',
+    { objectId: contentId, from: compare[0] ?? null, to: compare[1] ?? null },
+    { enabled: compare.length === 2 },
+  );
+  const restore = useOperationMutation<{ version?: number }>('editorial.drafts.create', ['editorial.versions']);
   useDocumentTitle(content.data?.content?.name ?? t('tools_title'));
 
   if (content.isError) return <div className="page page-narrow"><ErrorState level={1} error={content.error} onRetry={() => void content.refetch()} /></div>;
@@ -78,7 +87,16 @@ export function ObjectTools() {
         </div>
         <Link className="btn btn-primary" to={`/edit/${contentId}/current`}><Icon name="edit" />{t('content_edit')}</Link>
       </div>
+      <nav aria-label={t('tools_title')} className="segmented" style={{ marginBottom: 'var(--exp-space-2xl)' }}>
+        {(['locations', 'translations', 'versions'] as const).map((k) => (
+          <Link key={k} to={`/edit/${contentId}/${k}`} replace aria-current={tab === k ? 'page' : undefined}>
+            <Icon name={k === 'locations' ? 'location' : k === 'translations' ? 'translate' : 'versions'} size={18} />
+            {t(`tools_${k}`)}
+          </Link>
+        ))}
+      </nav>
       <div className="stack" style={{ gap: 'var(--exp-space-3xl)' }}>
+        {tab === 'locations' ? (
         <section className="stack" aria-labelledby="tools-locations">
           <h2 id="tools-locations" className="t-title3">{t('tools_locations')}</h2>
           <ul className="list">
@@ -105,7 +123,9 @@ export function ObjectTools() {
             {c.mainLocation ? <button type="button" className="btn" disabled={busy || !newParent} onClick={() => void run('MoveContent', { nodeId: c.mainLocation!.id, newParentId: Number(newParent) }, t('tools_moved'))}>{t('tools_move_here')}</button> : null}
           </form>
         </section>
+        ) : null}
 
+        {tab === 'translations' ? (
         <section className="stack" aria-labelledby="tools-translations">
           <h2 id="tools-translations" className="t-title3">{t('tools_translations')}</h2>
           <ul className="list">
@@ -126,7 +146,9 @@ export function ObjectTools() {
           </ul>
           <p className="muted t-footnote">{t('tools_remove_translation_gap')}</p>
         </section>
+        ) : null}
 
+        {tab === 'versions' ? (
         <section className="stack" aria-labelledby="tools-versions">
           <h2 id="tools-versions" className="t-title3">{t('tools_versions')}</h2>
           {!versions.available ? (
@@ -140,12 +162,49 @@ export function ObjectTools() {
                     <strong>{t('admin_version', { version: v.version })} <span className="badge">{v.status}</span></strong>
                     <span>{[v.creatorName ?? v.creator, v.modified ? date(typeof v.modified === 'number' ? v.modified * 1000 : v.modified, 'long') : null, v.languages?.join(', ')].filter(Boolean).join(' · ')}</span>
                   </span>
+                  <label className="row t-subhead">
+                    <input type="checkbox" checked={compare.includes(v.version)} onChange={(e) => setCompare((c) => (e.target.checked ? [...c, v.version].slice(-2).sort((a, b) => a - b) : c.filter((x) => x !== v.version)))} />
+                    {t('tools_compare')}
+                  </label>
                   {v.status === 'draft' ? <Link className="btn btn-ghost" to={`/edit/${contentId}/${v.version}`}>{t('tools_open_draft')}</Link> : null}
+                  {v.status === 'archived' && restore ? (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      disabled={restore.isPending}
+                      onClick={() =>
+                        restore.mutate(
+                          { params: { objectId: contentId }, body: { fromVersion: v.version } },
+                          { onSuccess: (r) => r.version ? navigate(`/edit/${contentId}/${r.version}`) : toast(t('editor_saved')), onError: (e) => toast(toAppError(e).detail ?? t('error_server_message')) },
+                        )
+                      }
+                    >
+                      {t('tools_restore')}
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
+          {compare.length === 2 ? (
+            diff.isError ? <ErrorState error={diff.error} /> : !diff.data ? <TextSkeleton lines={3} /> : (
+              <div className="prose" aria-live="polite">
+                <div className="table-scroll" role="region" tabIndex={0} aria-label={t('tools_diff_label', { from: compare[0]!, to: compare[1]! })}>
+                  <table>
+                    <thead><tr><th scope="col">{t('tools_diff_field')}</th><th scope="col">{t('admin_version', { version: compare[0]! })}</th><th scope="col">{t('admin_version', { version: compare[1]! })}</th></tr></thead>
+                    <tbody>
+                      {(diff.data.fields ?? []).filter((f) => f.changed).map((f) => (
+                        <tr key={f.identifier}><th scope="row">{f.identifier}</th><td><del>{f.from}</del></td><td><ins>{f.to}</ins></td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {!(diff.data.fields ?? []).some((f) => f.changed) ? <p>{t('tools_diff_none')}</p> : null}
+              </div>
+            )
+          ) : null}
         </section>
+        ) : null}
       </div>
     </div>
   );

@@ -1,0 +1,123 @@
+name: Linux release
+
+# A release of the native Linux desktop apps: the KDE app (apps/kde) and the GNOME app (apps/gnome) together, on
+# their own tag line `linux-v<version>` (owner decision: `v*` is the Flutter app, `apple-v*` SwiftUI, `windows-v*`
+# WinUI). One GitHub release carries both Flatpak bundles, both snaps and SHA256SUMS. Nothing is uploaded to Flathub
+# or the Snap Store (store/linux/OWNER-CHECKLIST.md). A pushed tag is permanent: bump the versions first.
+on:
+  push:
+    tags: ['linux-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag matches every version field of both apps
+        id: check
+        run: |
+          v="${GITHUB_REF_NAME#linux-v}"
+          fail=0
+          check() { if [ "$2" != "$v" ]; then echo "::error::$1 is $2, the tag says $v"; fail=1; fi; }
+          check apps/kde/VERSION "$(tr -d '[:space:]' < apps/kde/VERSION)"
+          check "apps/gnome/meson.build version" "$(sed -n "s/^  version: '\([^']*\)'.*/\1/p" apps/gnome/meson.build | head -1)"
+          check "apps/kde snap version" "$(sed -n "s/^version: '\([^']*\)'.*/\1/p" apps/kde/packaging/snap/snapcraft.yaml)"
+          check "apps/gnome snap version" "$(sed -n "s/^version: '\([^']*\)'.*/\1/p" apps/gnome/packaging/snap/snapcraft.yaml)"
+          grep -q "release version=\"@PROJECT_VERSION@\"" apps/kde/data/app.metainfo.xml.in || { echo "::error::KDE metainfo release"; fail=1; }
+          grep -q "version=\"$v\"" apps/gnome/data/*.metainfo.xml* || { echo "::error::GNOME metainfo has no <release version=\"$v\">"; fail=1; }
+          [ $fail = 0 ]
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  flatpak-kde:
+    needs: versions
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.11
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Writable Flatpak installation
+        run: |
+          mv /var/lib/flatpak /var/lib/flatpak.image
+          cp -a /var/lib/flatpak.image /var/lib/flatpak
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: exponential-app-kde-${{ needs.versions.outputs.version }}.flatpak
+          manifest-path: apps/kde/packaging/flatpak/earth.exponential.AppKde.json
+          cache-key: flatpak-kde-release-${{ github.sha }}
+          upload-artifact: true
+
+  flatpak-gnome:
+    needs: versions
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Writable Flatpak installation
+        run: |
+          mv /var/lib/flatpak /var/lib/flatpak.image
+          cp -a /var/lib/flatpak.image /var/lib/flatpak
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: exponential-app-gnome-${{ needs.versions.outputs.version }}.flatpak
+          manifest-path: apps/gnome/packaging/flatpak/earth.exponential.AppGnome.json
+          cache-key: flatpak-gnome-release-${{ github.sha }}
+          upload-artifact: true
+
+  snap:
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [kde, gnome]
+    steps:
+      - uses: actions/checkout@v4
+      - name: The snap is built from the repository root
+        run: cp apps/${{ matrix.app }}/packaging/snap/snapcraft.yaml snapcraft.yaml
+      - uses: snapcore/action-build@v1
+        id: build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap-${{ matrix.app }}
+          path: ${{ steps.build.outputs.snap }}
+
+  release:
+    needs: [versions, flatpak-kde, flatpak-gnome, snap]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Collect the files and their checksums
+        run: |
+          mkdir out
+          find dist -type f \( -name '*.flatpak' -o -name '*.snap' \) -exec cp {} out/ \;
+          ls -l out
+          [ "$(ls out | wc -l)" -ge 4 ] || { echo "::error::expected two Flatpaks and two snaps"; exit 1; }
+          (cd out && sha256sum * > SHA256SUMS)
+      - name: GitHub release (never replaces an existing one)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::release $GITHUB_REF_NAME exists already; a published release is never changed"; exit 1
+          fi
+          v="${{ needs.versions.outputs.version }}"
+          gw="https://exponential.gateway.scarf.sh/${GITHUB_REPOSITORY#*/}/$GITHUB_REF_NAME"
+          dl=$(printf '\n\n### Downloads\n\n'; for f in out/*; do n=$(basename "$f"); echo "- [$n]($gw/$n)"; done)
+          gh release create "$GITHUB_REF_NAME" out/* -R "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Exponential for Linux $v (KDE and GNOME)" \
+            --notes "The native Linux desktop apps of Exponential $v: the KDE Plasma app (Qt 6, Kirigami) and the GNOME app (GTK 4, libadwaita), as Flatpak bundles and snaps. Install a bundle with \`flatpak install --user <file>.flatpak\`, a snap with \`sudo snap install --dangerous <file>.snap\`. Checksums in SHA256SUMS. Built from $GITHUB_SHA.${dl}"

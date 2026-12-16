@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Generated from config/app.config.json by scripts/apply-config.py; CI checks that it matches.
+// A white-label build changes config/app.config.json (and the icons), then runs the script.
+
+APP_BUNDLE_ID = earth.exponential.app.native
+APP_DISPLAY_NAME = Exponential
+APP_URL_SCHEME = earth.exponential.app.native

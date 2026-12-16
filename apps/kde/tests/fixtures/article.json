@@ -1,0 +1,79 @@
+{
+ "id": 57,
+ "remoteId": "r-57",
+ "classIdentifier": "article",
+ "className": "Article",
+ "name": "Getting started",
+ "language": "eng-GB",
+ "languages": [
+  "eng-GB",
+  "ger-DE"
+ ],
+ "mainLanguage": "eng-GB",
+ "published": "2026-11-02T09:30:00+00:00",
+ "modified": "2026-12-01T14:05:00+00:00",
+ "ownerId": 14,
+ "sectionId": 1,
+ "mainLocationId": 60,
+ "url": "{BASE}/item-60",
+ "location": {
+  "id": 60,
+  "remoteId": "loc-60",
+  "parentId": 2,
+  "contentId": 57,
+  "depth": 2,
+  "pathString": "/1/2/60/",
+  "priority": 0,
+  "hidden": false,
+  "invisible": false,
+  "urlAlias": "/item-60",
+  "href": "{BASE}/api/content/v1/locations/60",
+  "childrenHref": "{BASE}/api/content/v1/locations/60/children"
+ },
+ "href": "{BASE}/api/content/v1/content/57",
+ "fields": {
+  "title": "Getting started",
+  "intro": {
+   "html": "<p>Read, edit and run your site.</p>",
+   "text": "Read, edit and run your site.",
+   "xml": null,
+   "links": []
+  },
+  "body": {
+   "html": "<h2>First steps</h2><p>Open <a href=\"{BASE}/item-61\">the release notes</a> or <a href=\"https://example.org\">elsewhere</a>.</p><ul><li>One</li><li>Two<ul><li>Two and a half</li></ul></li></ul><blockquote><p>Quoted</p></blockquote><pre>code  block</pre><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><figure><img src=\"/var/storage/images/fig.png\" alt=\"A figure\"><figcaption>The caption</figcaption></figure>",
+   "text": "First steps Open the release notes",
+   "xml": null,
+   "links": []
+  },
+  "image": {
+   "alt": "article picture",
+   "url": "{BASE}/var/storage/images/article.png",
+   "width": 1200,
+   "height": 800,
+   "mimeType": "image/png",
+   "focalPoint": null,
+   "variations": [
+    {
+     "alias": "small",
+     "url": "{BASE}/var/storage/images/article_small.png",
+     "width": 200,
+     "height": 133,
+     "mimeType": "image/png"
+    },
+    {
+     "alias": "large",
+     "url": "{BASE}/var/storage/images/article_large.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png"
+    }
+   ]
+  },
+  "publish_date": "2026-11-02T09:30:00+00:00",
+  "show_comments": true,
+  "tags": [
+   "api",
+   "start"
+  ]
+ }
+}

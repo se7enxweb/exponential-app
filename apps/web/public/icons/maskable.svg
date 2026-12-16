@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#F15A28"/>
-  <g transform="translate(12.8 12.8) scale(0.6)">
-    <path d="M20 17h24v7H28v5h14v7H28v5h16v7H20z" fill="#fff"/>
-    <circle cx="48" cy="17" r="5" fill="#1F5FD6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Exponential">
+  <title>Exponential</title>
+  <rect width="1024" height="1024" fill="#ffffff"/>
+  <g transform="translate(152 152) scale(15.3)">
+    <rect fill="#fff" x="2" y="2" width="31.85" height="32.89"/>
+    <path fill="#231f20" d="M31.85,4v28.89H4V4h27.85M35.85,0H0v36.89h35.85V0Z"/>
+    <rect fill="#f15a28" x="15.65" y="15.12" width="28.54" height="28.54"/>
+    <path fill="#231f20" d="M42.19,17.12v24.54h-24.54v-24.54h24.54M46.19,13.12H13.65v32.54h32.54V13.12Z"/>
   </g>
 </svg>

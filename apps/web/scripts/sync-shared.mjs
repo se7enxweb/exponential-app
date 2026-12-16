@@ -96,4 +96,15 @@ const buildInfo = {
 mkdirSync(resolve(app, 'src/build'), { recursive: true });
 writeFileSync(resolve(app, 'src/build/build_info.json'), JSON.stringify(buildInfo, null, 2) + '\n');
 copyFileSync(resolve(repo, 'LICENSE'), resolve(app, 'public/LICENSE.txt'));
+// the brand masters of design/brand (spec section 11): favicon, app icons, maskable icon
+const brand = resolve(repo, 'design/brand');
+mkdirSync(resolve(app, 'public/icons'), { recursive: true });
+for (const [from, to] of [
+  ['mark.svg', 'favicon.svg'],
+  ['app-icon.svg', 'icons/maskable.svg'],
+  ['png/app-icon-192.png', 'icons/icon-192.png'],
+  ['png/app-icon-512.png', 'icons/icon-512.png'],
+  ['png/app-icon-512.png', 'icons/icon-maskable-512.png'],
+  ['png/app-icon-180.png', 'icons/apple-touch-icon.png'],
+]) copyFileSync(resolve(brand, from), resolve(app, 'public', to));
 console.log(`PASS: theme from design/tokens.json, configuration from ${configPath}, build info ${buildInfo.version} (${buildInfo.commit})`);

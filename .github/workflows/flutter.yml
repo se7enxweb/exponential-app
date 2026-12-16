@@ -232,5 +232,7 @@ jobs:
         run: |
           tag="${GITHUB_REF#refs/tags/}"
           if gh release view "$tag" >/dev/null 2>&1; then echo "::error::release $tag exists already"; exit 1; fi
-          notes="apps/flutter/CHANGELOG.md"
+          notes="$RUNNER_TEMP/release-notes.md"
+          gw="https://exponential.gateway.scarf.sh/${GITHUB_REPOSITORY#*/}/$tag"
+          { cat apps/flutter/CHANGELOG.md; printf '\n### Downloads\n\n'; for f in dist/*; do n=$(basename "$f"); echo "- [$n]($gw/$n)"; done; } > "$notes"
           gh release create "$tag" dist/* --title "Exponential App ${tag#v}" --notes-file "$notes"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The app shell (spec section 3): site switcher, mode switcher with only the modes the user has, and the
 // destinations of the current mode as a sidebar (expanded), a rail (medium) or a bottom navigation (compact).
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { availableModes } from '../api/discovery';
@@ -99,8 +99,13 @@ export function AppShell({ children }: { children?: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [navigate]);
 
-  // move focus to the main heading after a route change, for screen readers and keyboard users
+  // move focus to the main heading after a route change (not on the first page), for screen readers and keyboard users
+  const firstRoute = useRef(true);
   useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
     const main = document.getElementById('main');
     if (!main || location.hash) return;
     window.scrollTo({ top: 0 });

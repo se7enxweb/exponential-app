@@ -146,3 +146,12 @@ test.describe('about (S2)', () => {
     await expectAccessible(page, 'about');
   });
 });
+
+test.describe('add-site link', () => {
+  test('a site already in the list is recognized', async ({ page }) => {
+    await page.goto('/add-site?url=https%3A%2F%2Fdemo.exponential.earth');
+    await expect(page.getByRole('heading', { level: 1, name: 'Add a site' })).toBeVisible();
+    await expect(page.getByText('Exponential Demo is already in your list.')).toBeVisible();
+    await expectAccessible(page, 'add-site');
+  });
+});

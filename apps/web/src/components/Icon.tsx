@@ -45,12 +45,11 @@ export const ICONS = {
   signout: LogOut,
   openExternal: ExternalLink,
   chevron: ChevronRight,
-  // not in design/icons.json yet (proposed there): close, back and the appearance choices
   close: X,
   back: ArrowLeft,
-  light: Sun,
-  dark: Moon,
-  auto: Monitor,
+  themeLight: Sun,
+  themeDark: Moon,
+  themeSystem: Monitor,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

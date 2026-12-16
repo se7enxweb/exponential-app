@@ -1,0 +1,154 @@
+{
+ "items": [
+  {
+   "identifier": "folder",
+   "name": "Folder",
+   "description": null,
+   "schema": "Folder",
+   "graphqlType": "Folder",
+   "container": true,
+   "fields": [
+    {
+     "identifier": "name",
+     "name": "Name",
+     "description": null,
+     "datatype": "ezstring",
+     "required": true,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "short_description",
+     "name": "Summary",
+     "description": null,
+     "datatype": "ezxmltext",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    }
+   ],
+   "itemsHref": ""
+  },
+  {
+   "identifier": "article",
+   "name": "Article",
+   "description": null,
+   "schema": "Article",
+   "graphqlType": "Article",
+   "container": false,
+   "fields": [
+    {
+     "identifier": "title",
+     "name": "Title",
+     "description": "The headline",
+     "datatype": "ezstring",
+     "required": true,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "intro",
+     "name": "Intro",
+     "description": null,
+     "datatype": "ezxmltext",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "body",
+     "name": "Body",
+     "description": null,
+     "datatype": "ezxmltext",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "image",
+     "name": "Image",
+     "description": null,
+     "datatype": "ezimage",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "publish_date",
+     "name": "Publish date",
+     "description": null,
+     "datatype": "ezdatetime",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "show_comments",
+     "name": "Comments",
+     "description": null,
+     "datatype": "ezboolean",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "tags",
+     "name": "Tags",
+     "description": null,
+     "datatype": "ezkeyword",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "category",
+     "name": "Category",
+     "description": null,
+     "datatype": "ezselection",
+     "required": false,
+     "translatable": true,
+     "searchable": true,
+     "options": [
+      {
+       "id": 0,
+       "name": "News"
+      },
+      {
+       "id": 1,
+       "name": "Guide"
+      }
+     ]
+    },
+    {
+     "identifier": "rating",
+     "name": "Rating",
+     "description": null,
+     "datatype": "ezinteger",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "author",
+     "name": "Author",
+     "description": null,
+     "datatype": "ezauthor",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    },
+    {
+     "identifier": "owner",
+     "name": "Owner",
+     "description": null,
+     "datatype": "ezuser",
+     "required": false,
+     "translatable": true,
+     "searchable": true
+    }
+   ],
+   "itemsHref": ""
+  }
+ ],
+ "schemaHash": "da5fb4df49c5"
+}

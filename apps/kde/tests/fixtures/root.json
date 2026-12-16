@@ -1,0 +1,67 @@
+{
+ "id": 1,
+ "remoteId": "r-1",
+ "classIdentifier": "folder",
+ "className": "Folder",
+ "name": "Exponential Demo",
+ "language": "eng-GB",
+ "languages": [
+  "eng-GB",
+  "ger-DE"
+ ],
+ "mainLanguage": "eng-GB",
+ "published": "2026-11-02T09:30:00+00:00",
+ "modified": "2026-12-01T14:05:00+00:00",
+ "ownerId": 14,
+ "sectionId": 1,
+ "mainLocationId": 2,
+ "url": "{BASE}/",
+ "location": {
+  "id": 2,
+  "remoteId": "loc-2",
+  "parentId": null,
+  "contentId": 1,
+  "depth": 1,
+  "pathString": "/1/2/",
+  "priority": 0,
+  "hidden": false,
+  "invisible": false,
+  "urlAlias": "/",
+  "href": "{BASE}/api/content/v1/locations/2",
+  "childrenHref": "{BASE}/api/content/v1/locations/2/children"
+ },
+ "href": "{BASE}/api/content/v1/content/1",
+ "fields": {
+  "name": "Exponential Demo",
+  "short_description": {
+   "html": "<p>The <b>demo</b> site.</p>",
+   "text": "The demo site.",
+   "xml": null,
+   "links": []
+  },
+  "image": {
+   "alt": "hero picture",
+   "url": "{BASE}/var/storage/images/hero.png",
+   "width": 1200,
+   "height": 800,
+   "mimeType": "image/png",
+   "focalPoint": null,
+   "variations": [
+    {
+     "alias": "small",
+     "url": "{BASE}/var/storage/images/hero_small.png",
+     "width": 200,
+     "height": 133,
+     "mimeType": "image/png"
+    },
+    {
+     "alias": "large",
+     "url": "{BASE}/var/storage/images/hero_large.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png"
+    }
+   ]
+  }
+ }
+}

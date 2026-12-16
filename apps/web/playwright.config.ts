@@ -22,11 +22,13 @@ export default defineConfig({
     locale: 'en-US',
   },
   projects: [
-    { name: 'fixtures', use: { ...devices['Desktop Chrome'], serviceWorkers: 'block' }, grepInvert: /@live/ },
-    { name: 'fixtures-mobile', use: { ...devices['Pixel 7'], serviceWorkers: 'block' }, grepInvert: /@live|@desktop/ },
-    { name: 'live', use: { ...devices['Desktop Chrome'] } },
+    { name: 'fixtures', use: { ...devices['Desktop Chrome'], serviceWorkers: 'block' }, grepInvert: /@live/, testIgnore: /pages\.spec\.ts/ },
+    { name: 'fixtures-mobile', use: { ...devices['Pixel 7'], serviceWorkers: 'block' }, grepInvert: /@live|@desktop/, testIgnore: /pages\.spec\.ts/ },
+    { name: 'live', use: { ...devices['Desktop Chrome'] }, testIgnore: /pages\.spec\.ts/ },
+    // the published demo on GitHub Pages, reading demo.exponential.earth across origins (CORS, gap G12)
+    { name: 'pages', use: { ...devices['Desktop Chrome'], baseURL: process.env.PAGES_URL ?? 'https://se7enxweb.github.io/exponential-app/web/' }, testMatch: /pages\.spec\.ts/ },
   ],
-  webServer: {
+  webServer: process.argv.includes('--project=pages') ? undefined : {
     command: `npx vite build --mode e2e && npx vite preview --port ${port} --strictPort`,
     port,
     reuseExistingServer: !process.env.CI,

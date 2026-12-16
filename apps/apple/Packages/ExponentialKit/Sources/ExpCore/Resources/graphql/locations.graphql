@@ -1,0 +1,6 @@
+mutation AddLocation($id: Int!, $parentId: Int!) { addLocation(id: $id, parentId: $parentId) { status nodeId } }
+mutation MoveContent($nodeId: Int!, $newParentId: Int!) { moveContent(nodeId: $nodeId, newParentId: $newParentId) { status nodeId } }
+mutation HideContent($nodeId: Int!) { hideContent(nodeId: $nodeId) { status } }
+mutation RevealContent($nodeId: Int!) { revealContent(nodeId: $nodeId) { status } }
+mutation DeleteLocation($nodeId: Int!, $trash: Boolean) { deleteContent(nodeId: $nodeId, trash: $trash) { status } }
+mutation RestoreContent($id: Int!, $parentId: Int) { restoreContent(id: $id, parentId: $parentId) { status nodeId } }

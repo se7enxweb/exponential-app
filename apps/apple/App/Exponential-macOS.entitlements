@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<plist version="1.0">
+<dict>
+	<!-- App Store: every Mac app runs in the sandbox -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- talks to Exponential sites -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- images and files the person picks for upload (Editor, E4) -->
+	<key>com.apple.security.files.user-selected.read-only</key>
+	<true/>
+</dict>
+</plist>

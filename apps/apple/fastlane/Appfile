@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The native Apple app. Team and Apple ID come from the environment (FASTLANE_TEAM_ID, FASTLANE_ITC_TEAM_ID,
+# APP_STORE_CONNECT_API_KEY_PATH), never from this file.
+# The native SwiftUI app is its own App Store record (Config/WhiteLabel.xcconfig).
+app_identifier(ENV["APP_BUNDLE_ID"] || "earth.exponential.app.native")

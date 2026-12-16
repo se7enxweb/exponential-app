@@ -825,7 +825,7 @@ introspection and use the shared documents of `contract/graphql/`. The anonymous
 
 ## 20. Releases and stores
 
-- Versions: SemVer `MAJOR.MINOR.PATCH`, tag `v{version}` on `main`. **A pushed tag is permanent** (never moved,
+- Versions: SemVer `MAJOR.MINOR.PATCH`, tag `v{version}` on `main` for the Flutter app. Each native app has its own tag line in the same repository, with its own numbers (owner decision, 2026-12-16): `windows-v{version}` (WinUI), `apple-v{version}` (SwiftUI), `linux-v{version}` (KDE and GNOME). Each line's workflow checks that the tag matches the app's version file before it releases. **A pushed tag is permanent** (never moved,
   deleted or re-cut); a mistake is fixed by the next version. Build numbers increase monotonically per store.
 - Every release attaches: Android APK + AAB, Linux bundle (tar.gz), Windows zip (+ MSIX when signed), macOS app
   (zip/dmg, unsigned until certificates exist), web zip; checksums `SHA256SUMS`.

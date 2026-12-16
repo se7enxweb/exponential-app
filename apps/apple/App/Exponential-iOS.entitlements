@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- Nothing beyond the defaults: the Keychain of the app's own team is enough for the tokens. Associated domains
+     (applinks:) come when sites publish apple-app-site-association (spec gap G9). -->
+<plist version="1.0">
+<dict/>
+</plist>

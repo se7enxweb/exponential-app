@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import tokens from './tokens.generated.json';
-import { ensureContrast, onColor } from './color';
+import { darkPrimaryOf, ensureContrast, onColor } from './color';
 import type { Preferences } from '../state/prefs';
 
 export interface BrandColors {
@@ -10,16 +10,15 @@ export interface BrandColors {
 
 /**
  * The brand colors made accessible (spec section 11): text-strength contrast (4.5:1) against the background of
- * each scheme, and the label color with the better contrast on a primary fill. The dark primary of the tokens is
- * used for the default brand; a white-label primary is shifted lighter for dark.
+ * each scheme, and the label color with the better contrast on a primary fill. The dark primary is the brand primary
+ * lightened 45 % toward white (the rule of design/tokens.json), then the same contrast rule.
  */
 export function brandColors(primary: string, secondary: string, highContrast = false): BrandColors {
   const ratio = highContrast ? 7 : 4.5;
   const lightBg = tokens.light['--exp-color-background'];
   const darkBg = tokens.dark['--exp-color-background'];
-  const isDefault = primary.toUpperCase() === tokens.light['--exp-color-primary'].toUpperCase();
   const lightPrimary = ensureContrast(primary, lightBg, ratio);
-  const darkPrimary = ensureContrast(isDefault ? tokens.dark['--exp-color-primary'] : primary, darkBg, ratio);
+  const darkPrimary = ensureContrast(darkPrimaryOf(primary), darkBg, ratio);
   return {
     light: { primary: lightPrimary, onPrimary: onColor(lightPrimary), secondary: ensureContrast(secondary, lightBg, 3) },
     dark: { primary: darkPrimary, onPrimary: onColor(darkPrimary), secondary: ensureContrast(secondary, darkBg, 3) },

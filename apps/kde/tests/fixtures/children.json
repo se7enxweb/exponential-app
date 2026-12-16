@@ -1,0 +1,1843 @@
+{
+ "items": [
+  {
+   "id": 100,
+   "remoteId": "r-100",
+   "classIdentifier": "folder",
+   "className": "Folder",
+   "name": "Getting started",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 60,
+   "url": "{BASE}/item-60",
+   "location": {
+    "id": 60,
+    "remoteId": "loc-60",
+    "parentId": 2,
+    "contentId": 100,
+    "depth": 2,
+    "pathString": "/1/2/60/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-60",
+    "href": "{BASE}/api/content/v1/locations/60",
+    "childrenHref": "{BASE}/api/content/v1/locations/60/children"
+   },
+   "href": "{BASE}/api/content/v1/content/100",
+   "fields": {
+    "title": "Getting started",
+    "image": {
+     "alt": "item0 picture",
+     "url": "{BASE}/var/storage/images/item0.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item0_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item0_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 101,
+   "remoteId": "r-101",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Release notes 6.0.15",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 61,
+   "url": "{BASE}/item-61",
+   "location": {
+    "id": 61,
+    "remoteId": "loc-61",
+    "parentId": 2,
+    "contentId": 101,
+    "depth": 2,
+    "pathString": "/1/2/61/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-61",
+    "href": "{BASE}/api/content/v1/locations/61",
+    "childrenHref": "{BASE}/api/content/v1/locations/61/children"
+   },
+   "href": "{BASE}/api/content/v1/content/101",
+   "fields": {
+    "title": "Release notes 6.0.15",
+    "image": {
+     "alt": "item1 picture",
+     "url": "{BASE}/var/storage/images/item1.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item1_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item1_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 102,
+   "remoteId": "r-102",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Headless API",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 62,
+   "url": "{BASE}/item-62",
+   "location": {
+    "id": 62,
+    "remoteId": "loc-62",
+    "parentId": 2,
+    "contentId": 102,
+    "depth": 2,
+    "pathString": "/1/2/62/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-62",
+    "href": "{BASE}/api/content/v1/locations/62",
+    "childrenHref": "{BASE}/api/content/v1/locations/62/children"
+   },
+   "href": "{BASE}/api/content/v1/content/102",
+   "fields": {
+    "title": "Headless API",
+    "image": {
+     "alt": "item2 picture",
+     "url": "{BASE}/var/storage/images/item2.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item2_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item2_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 103,
+   "remoteId": "r-103",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Layouts",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 63,
+   "url": "{BASE}/item-63",
+   "location": {
+    "id": 63,
+    "remoteId": "loc-63",
+    "parentId": 2,
+    "contentId": 103,
+    "depth": 2,
+    "pathString": "/1/2/63/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-63",
+    "href": "{BASE}/api/content/v1/locations/63",
+    "childrenHref": "{BASE}/api/content/v1/locations/63/children"
+   },
+   "href": "{BASE}/api/content/v1/content/103",
+   "fields": {
+    "title": "Layouts",
+    "image": {
+     "alt": "item3 picture",
+     "url": "{BASE}/var/storage/images/item3.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item3_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item3_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 104,
+   "remoteId": "r-104",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Accessibility",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 64,
+   "url": "{BASE}/item-64",
+   "location": {
+    "id": 64,
+    "remoteId": "loc-64",
+    "parentId": 2,
+    "contentId": 104,
+    "depth": 2,
+    "pathString": "/1/2/64/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-64",
+    "href": "{BASE}/api/content/v1/locations/64",
+    "childrenHref": "{BASE}/api/content/v1/locations/64/children"
+   },
+   "href": "{BASE}/api/content/v1/content/104",
+   "fields": {
+    "title": "Accessibility",
+    "image": {
+     "alt": "item4 picture",
+     "url": "{BASE}/var/storage/images/item4.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item4_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item4_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 105,
+   "remoteId": "r-105",
+   "classIdentifier": "folder",
+   "className": "Folder",
+   "name": "Offline reading",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 65,
+   "url": "{BASE}/item-65",
+   "location": {
+    "id": 65,
+    "remoteId": "loc-65",
+    "parentId": 2,
+    "contentId": 105,
+    "depth": 2,
+    "pathString": "/1/2/65/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-65",
+    "href": "{BASE}/api/content/v1/locations/65",
+    "childrenHref": "{BASE}/api/content/v1/locations/65/children"
+   },
+   "href": "{BASE}/api/content/v1/content/105",
+   "fields": {
+    "title": "Offline reading",
+    "image": {
+     "alt": "item5 picture",
+     "url": "{BASE}/var/storage/images/item5.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item5_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item5_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 106,
+   "remoteId": "r-106",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Translations",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 66,
+   "url": "{BASE}/item-66",
+   "location": {
+    "id": 66,
+    "remoteId": "loc-66",
+    "parentId": 2,
+    "contentId": 106,
+    "depth": 2,
+    "pathString": "/1/2/66/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-66",
+    "href": "{BASE}/api/content/v1/locations/66",
+    "childrenHref": "{BASE}/api/content/v1/locations/66/children"
+   },
+   "href": "{BASE}/api/content/v1/content/106",
+   "fields": {
+    "title": "Translations",
+    "image": {
+     "alt": "item6 picture",
+     "url": "{BASE}/var/storage/images/item6.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item6_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item6_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 107,
+   "remoteId": "r-107",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Media library",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 67,
+   "url": "{BASE}/item-67",
+   "location": {
+    "id": 67,
+    "remoteId": "loc-67",
+    "parentId": 2,
+    "contentId": 107,
+    "depth": 2,
+    "pathString": "/1/2/67/",
+    "priority": 0,
+    "hidden": true,
+    "invisible": true,
+    "urlAlias": "/item-67",
+    "href": "{BASE}/api/content/v1/locations/67",
+    "childrenHref": "{BASE}/api/content/v1/locations/67/children"
+   },
+   "href": "{BASE}/api/content/v1/content/107",
+   "fields": {
+    "title": "Media library",
+    "image": {
+     "alt": "item7 picture",
+     "url": "{BASE}/var/storage/images/item7.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item7_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item7_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 108,
+   "remoteId": "r-108",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Search tips",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 68,
+   "url": "{BASE}/item-68",
+   "location": {
+    "id": 68,
+    "remoteId": "loc-68",
+    "parentId": 2,
+    "contentId": 108,
+    "depth": 2,
+    "pathString": "/1/2/68/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-68",
+    "href": "{BASE}/api/content/v1/locations/68",
+    "childrenHref": "{BASE}/api/content/v1/locations/68/children"
+   },
+   "href": "{BASE}/api/content/v1/content/108",
+   "fields": {
+    "title": "Search tips",
+    "image": {
+     "alt": "item8 picture",
+     "url": "{BASE}/var/storage/images/item8.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item8_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item8_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 109,
+   "remoteId": "r-109",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Security",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 69,
+   "url": "{BASE}/item-69",
+   "location": {
+    "id": 69,
+    "remoteId": "loc-69",
+    "parentId": 2,
+    "contentId": 109,
+    "depth": 2,
+    "pathString": "/1/2/69/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-69",
+    "href": "{BASE}/api/content/v1/locations/69",
+    "childrenHref": "{BASE}/api/content/v1/locations/69/children"
+   },
+   "href": "{BASE}/api/content/v1/content/109",
+   "fields": {
+    "title": "Security",
+    "image": {
+     "alt": "item9 picture",
+     "url": "{BASE}/var/storage/images/item9.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item9_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item9_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 110,
+   "remoteId": "r-110",
+   "classIdentifier": "folder",
+   "className": "Folder",
+   "name": "Workflows",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 70,
+   "url": "{BASE}/item-70",
+   "location": {
+    "id": 70,
+    "remoteId": "loc-70",
+    "parentId": 2,
+    "contentId": 110,
+    "depth": 2,
+    "pathString": "/1/2/70/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-70",
+    "href": "{BASE}/api/content/v1/locations/70",
+    "childrenHref": "{BASE}/api/content/v1/locations/70/children"
+   },
+   "href": "{BASE}/api/content/v1/content/110",
+   "fields": {
+    "title": "Workflows",
+    "image": {
+     "alt": "item10 picture",
+     "url": "{BASE}/var/storage/images/item10.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item10_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item10_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 111,
+   "remoteId": "r-111",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Versions",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 71,
+   "url": "{BASE}/item-71",
+   "location": {
+    "id": 71,
+    "remoteId": "loc-71",
+    "parentId": 2,
+    "contentId": 111,
+    "depth": 2,
+    "pathString": "/1/2/71/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-71",
+    "href": "{BASE}/api/content/v1/locations/71",
+    "childrenHref": "{BASE}/api/content/v1/locations/71/children"
+   },
+   "href": "{BASE}/api/content/v1/content/111",
+   "fields": {
+    "title": "Versions",
+    "image": {
+     "alt": "item11 picture",
+     "url": "{BASE}/var/storage/images/item11.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item11_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item11_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 112,
+   "remoteId": "r-112",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Roles and policies",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 72,
+   "url": "{BASE}/item-72",
+   "location": {
+    "id": 72,
+    "remoteId": "loc-72",
+    "parentId": 2,
+    "contentId": 112,
+    "depth": 2,
+    "pathString": "/1/2/72/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-72",
+    "href": "{BASE}/api/content/v1/locations/72",
+    "childrenHref": "{BASE}/api/content/v1/locations/72/children"
+   },
+   "href": "{BASE}/api/content/v1/content/112",
+   "fields": {
+    "title": "Roles and policies",
+    "image": {
+     "alt": "item12 picture",
+     "url": "{BASE}/var/storage/images/item12.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item12_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item12_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 113,
+   "remoteId": "r-113",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Cache",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 73,
+   "url": "{BASE}/item-73",
+   "location": {
+    "id": 73,
+    "remoteId": "loc-73",
+    "parentId": 2,
+    "contentId": 113,
+    "depth": 2,
+    "pathString": "/1/2/73/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-73",
+    "href": "{BASE}/api/content/v1/locations/73",
+    "childrenHref": "{BASE}/api/content/v1/locations/73/children"
+   },
+   "href": "{BASE}/api/content/v1/content/113",
+   "fields": {
+    "title": "Cache",
+    "image": {
+     "alt": "item13 picture",
+     "url": "{BASE}/var/storage/images/item13.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item13_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item13_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 114,
+   "remoteId": "r-114",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Health",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 74,
+   "url": "{BASE}/item-74",
+   "location": {
+    "id": 74,
+    "remoteId": "loc-74",
+    "parentId": 2,
+    "contentId": 114,
+    "depth": 2,
+    "pathString": "/1/2/74/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-74",
+    "href": "{BASE}/api/content/v1/locations/74",
+    "childrenHref": "{BASE}/api/content/v1/locations/74/children"
+   },
+   "href": "{BASE}/api/content/v1/content/114",
+   "fields": {
+    "title": "Health",
+    "image": {
+     "alt": "item14 picture",
+     "url": "{BASE}/var/storage/images/item14.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item14_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item14_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 115,
+   "remoteId": "r-115",
+   "classIdentifier": "folder",
+   "className": "Folder",
+   "name": "Analytics",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 75,
+   "url": "{BASE}/item-75",
+   "location": {
+    "id": 75,
+    "remoteId": "loc-75",
+    "parentId": 2,
+    "contentId": 115,
+    "depth": 2,
+    "pathString": "/1/2/75/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-75",
+    "href": "{BASE}/api/content/v1/locations/75",
+    "childrenHref": "{BASE}/api/content/v1/locations/75/children"
+   },
+   "href": "{BASE}/api/content/v1/content/115",
+   "fields": {
+    "title": "Analytics",
+    "image": {
+     "alt": "item15 picture",
+     "url": "{BASE}/var/storage/images/item15.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item15_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item15_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 116,
+   "remoteId": "r-116",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Notifications",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 76,
+   "url": "{BASE}/item-76",
+   "location": {
+    "id": 76,
+    "remoteId": "loc-76",
+    "parentId": 2,
+    "contentId": 116,
+    "depth": 2,
+    "pathString": "/1/2/76/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-76",
+    "href": "{BASE}/api/content/v1/locations/76",
+    "childrenHref": "{BASE}/api/content/v1/locations/76/children"
+   },
+   "href": "{BASE}/api/content/v1/content/116",
+   "fields": {
+    "title": "Notifications",
+    "image": {
+     "alt": "item16 picture",
+     "url": "{BASE}/var/storage/images/item16.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item16_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item16_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 117,
+   "remoteId": "r-117",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Users",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 77,
+   "url": "{BASE}/item-77",
+   "location": {
+    "id": 77,
+    "remoteId": "loc-77",
+    "parentId": 2,
+    "contentId": 117,
+    "depth": 2,
+    "pathString": "/1/2/77/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-77",
+    "href": "{BASE}/api/content/v1/locations/77",
+    "childrenHref": "{BASE}/api/content/v1/locations/77/children"
+   },
+   "href": "{BASE}/api/content/v1/content/117",
+   "fields": {
+    "title": "Users",
+    "image": {
+     "alt": "item17 picture",
+     "url": "{BASE}/var/storage/images/item17.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item17_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item17_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 118,
+   "remoteId": "r-118",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Bookmarks",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 78,
+   "url": "{BASE}/item-78",
+   "location": {
+    "id": 78,
+    "remoteId": "loc-78",
+    "parentId": 2,
+    "contentId": 118,
+    "depth": 2,
+    "pathString": "/1/2/78/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-78",
+    "href": "{BASE}/api/content/v1/locations/78",
+    "childrenHref": "{BASE}/api/content/v1/locations/78/children"
+   },
+   "href": "{BASE}/api/content/v1/content/118",
+   "fields": {
+    "title": "Bookmarks",
+    "image": {
+     "alt": "item18 picture",
+     "url": "{BASE}/var/storage/images/item18.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item18_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item18_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 119,
+   "remoteId": "r-119",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Sites",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 79,
+   "url": "{BASE}/item-79",
+   "location": {
+    "id": 79,
+    "remoteId": "loc-79",
+    "parentId": 2,
+    "contentId": 119,
+    "depth": 2,
+    "pathString": "/1/2/79/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-79",
+    "href": "{BASE}/api/content/v1/locations/79",
+    "childrenHref": "{BASE}/api/content/v1/locations/79/children"
+   },
+   "href": "{BASE}/api/content/v1/content/119",
+   "fields": {
+    "title": "Sites",
+    "image": {
+     "alt": "item19 picture",
+     "url": "{BASE}/var/storage/images/item19.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item19_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item19_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 120,
+   "remoteId": "r-120",
+   "classIdentifier": "folder",
+   "className": "Folder",
+   "name": "Theme",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 80,
+   "url": "{BASE}/item-80",
+   "location": {
+    "id": 80,
+    "remoteId": "loc-80",
+    "parentId": 2,
+    "contentId": 120,
+    "depth": 2,
+    "pathString": "/1/2/80/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-80",
+    "href": "{BASE}/api/content/v1/locations/80",
+    "childrenHref": "{BASE}/api/content/v1/locations/80/children"
+   },
+   "href": "{BASE}/api/content/v1/content/120",
+   "fields": {
+    "title": "Theme",
+    "image": {
+     "alt": "item20 picture",
+     "url": "{BASE}/var/storage/images/item20.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item20_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item20_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 121,
+   "remoteId": "r-121",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Fonts",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 81,
+   "url": "{BASE}/item-81",
+   "location": {
+    "id": 81,
+    "remoteId": "loc-81",
+    "parentId": 2,
+    "contentId": 121,
+    "depth": 2,
+    "pathString": "/1/2/81/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-81",
+    "href": "{BASE}/api/content/v1/locations/81",
+    "childrenHref": "{BASE}/api/content/v1/locations/81/children"
+   },
+   "href": "{BASE}/api/content/v1/content/121",
+   "fields": {
+    "title": "Fonts",
+    "image": {
+     "alt": "item21 picture",
+     "url": "{BASE}/var/storage/images/item21.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item21_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item21_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 122,
+   "remoteId": "r-122",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Icons",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 82,
+   "url": "{BASE}/item-82",
+   "location": {
+    "id": 82,
+    "remoteId": "loc-82",
+    "parentId": 2,
+    "contentId": 122,
+    "depth": 2,
+    "pathString": "/1/2/82/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-82",
+    "href": "{BASE}/api/content/v1/locations/82",
+    "childrenHref": "{BASE}/api/content/v1/locations/82/children"
+   },
+   "href": "{BASE}/api/content/v1/content/122",
+   "fields": {
+    "title": "Icons",
+    "image": {
+     "alt": "item22 picture",
+     "url": "{BASE}/var/storage/images/item22.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item22_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item22_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 123,
+   "remoteId": "r-123",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Images",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 83,
+   "url": "{BASE}/item-83",
+   "location": {
+    "id": 83,
+    "remoteId": "loc-83",
+    "parentId": 2,
+    "contentId": 123,
+    "depth": 2,
+    "pathString": "/1/2/83/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-83",
+    "href": "{BASE}/api/content/v1/locations/83",
+    "childrenHref": "{BASE}/api/content/v1/locations/83/children"
+   },
+   "href": "{BASE}/api/content/v1/content/123",
+   "fields": {
+    "title": "Images",
+    "image": {
+     "alt": "item23 picture",
+     "url": "{BASE}/var/storage/images/item23.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item23_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item23_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 124,
+   "remoteId": "r-124",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Video",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 84,
+   "url": "{BASE}/item-84",
+   "location": {
+    "id": 84,
+    "remoteId": "loc-84",
+    "parentId": 2,
+    "contentId": 124,
+    "depth": 2,
+    "pathString": "/1/2/84/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-84",
+    "href": "{BASE}/api/content/v1/locations/84",
+    "childrenHref": "{BASE}/api/content/v1/locations/84/children"
+   },
+   "href": "{BASE}/api/content/v1/content/124",
+   "fields": {
+    "title": "Video",
+    "image": {
+     "alt": "item24 picture",
+     "url": "{BASE}/var/storage/images/item24.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item24_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item24_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 125,
+   "remoteId": "r-125",
+   "classIdentifier": "folder",
+   "className": "Folder",
+   "name": "Audio",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 85,
+   "url": "{BASE}/item-85",
+   "location": {
+    "id": 85,
+    "remoteId": "loc-85",
+    "parentId": 2,
+    "contentId": 125,
+    "depth": 2,
+    "pathString": "/1/2/85/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-85",
+    "href": "{BASE}/api/content/v1/locations/85",
+    "childrenHref": "{BASE}/api/content/v1/locations/85/children"
+   },
+   "href": "{BASE}/api/content/v1/content/125",
+   "fields": {
+    "title": "Audio",
+    "image": {
+     "alt": "item25 picture",
+     "url": "{BASE}/var/storage/images/item25.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item25_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item25_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 126,
+   "remoteId": "r-126",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Files",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 86,
+   "url": "{BASE}/item-86",
+   "location": {
+    "id": 86,
+    "remoteId": "loc-86",
+    "parentId": 2,
+    "contentId": 126,
+    "depth": 2,
+    "pathString": "/1/2/86/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-86",
+    "href": "{BASE}/api/content/v1/locations/86",
+    "childrenHref": "{BASE}/api/content/v1/locations/86/children"
+   },
+   "href": "{BASE}/api/content/v1/content/126",
+   "fields": {
+    "title": "Files",
+    "image": {
+     "alt": "item26 picture",
+     "url": "{BASE}/var/storage/images/item26.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item26_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item26_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 127,
+   "remoteId": "r-127",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Maps",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 87,
+   "url": "{BASE}/item-87",
+   "location": {
+    "id": 87,
+    "remoteId": "loc-87",
+    "parentId": 2,
+    "contentId": 127,
+    "depth": 2,
+    "pathString": "/1/2/87/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-87",
+    "href": "{BASE}/api/content/v1/locations/87",
+    "childrenHref": "{BASE}/api/content/v1/locations/87/children"
+   },
+   "href": "{BASE}/api/content/v1/content/127",
+   "fields": {
+    "title": "Maps",
+    "image": {
+     "alt": "item27 picture",
+     "url": "{BASE}/var/storage/images/item27.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item27_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item27_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 128,
+   "remoteId": "r-128",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Tags",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 88,
+   "url": "{BASE}/item-88",
+   "location": {
+    "id": 88,
+    "remoteId": "loc-88",
+    "parentId": 2,
+    "contentId": 128,
+    "depth": 2,
+    "pathString": "/1/2/88/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-88",
+    "href": "{BASE}/api/content/v1/locations/88",
+    "childrenHref": "{BASE}/api/content/v1/locations/88/children"
+   },
+   "href": "{BASE}/api/content/v1/content/128",
+   "fields": {
+    "title": "Tags",
+    "image": {
+     "alt": "item28 picture",
+     "url": "{BASE}/var/storage/images/item28.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item28_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item28_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 129,
+   "remoteId": "r-129",
+   "classIdentifier": "article",
+   "className": "Article",
+   "name": "Forms",
+   "language": "eng-GB",
+   "languages": [
+    "eng-GB",
+    "ger-DE"
+   ],
+   "mainLanguage": "eng-GB",
+   "published": "2026-11-02T09:30:00+00:00",
+   "modified": "2026-12-01T14:05:00+00:00",
+   "ownerId": 14,
+   "sectionId": 1,
+   "mainLocationId": 89,
+   "url": "{BASE}/item-89",
+   "location": {
+    "id": 89,
+    "remoteId": "loc-89",
+    "parentId": 2,
+    "contentId": 129,
+    "depth": 2,
+    "pathString": "/1/2/89/",
+    "priority": 0,
+    "hidden": false,
+    "invisible": false,
+    "urlAlias": "/item-89",
+    "href": "{BASE}/api/content/v1/locations/89",
+    "childrenHref": "{BASE}/api/content/v1/locations/89/children"
+   },
+   "href": "{BASE}/api/content/v1/content/129",
+   "fields": {
+    "title": "Forms",
+    "image": {
+     "alt": "item29 picture",
+     "url": "{BASE}/var/storage/images/item29.png",
+     "width": 1200,
+     "height": 800,
+     "mimeType": "image/png",
+     "focalPoint": null,
+     "variations": [
+      {
+       "alias": "small",
+       "url": "{BASE}/var/storage/images/item29_small.png",
+       "width": 200,
+       "height": 133,
+       "mimeType": "image/png"
+      },
+      {
+       "alias": "large",
+       "url": "{BASE}/var/storage/images/item29_large.png",
+       "width": 1200,
+       "height": 800,
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "total": 30,
+ "limit": 25,
+ "offset": 0,
+ "nextCursor": null,
+ "links": {
+  "self": "{BASE}/api/content/v1/locations/2/children",
+  "next": null,
+  "prev": null
+ }
+}

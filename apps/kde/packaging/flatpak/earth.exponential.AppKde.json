@@ -1,0 +1,96 @@
+{
+    "id": "earth.exponential.AppKde",
+    "runtime": "org.kde.Platform",
+    "runtime-version": "6.11",
+    "sdk": "org.kde.Sdk",
+    "command": "exponential-app-kde",
+    "finish-args": [
+        "--share=ipc",
+        "--share=network",
+        "--socket=fallback-x11",
+        "--socket=wayland",
+        "--device=dri",
+        "--talk-name=org.kde.kwalletd6",
+        "--talk-name=org.freedesktop.secrets"
+    ],
+    "cleanup": [
+        "/include",
+        "/lib/cmake",
+        "/lib/pkgconfig",
+        "/share/doc",
+        "*.a",
+        "*.la"
+    ],
+    "modules": [
+        {
+            "name": "qtkeychain",
+            "buildsystem": "cmake-ninja",
+            "config-opts": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DBUILD_WITH_QT6=ON",
+                "-DBUILD_TEST_APPLICATION=OFF",
+                "-DBUILD_TRANSLATIONS=OFF"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/frankosterfeld/qtkeychain.git",
+                    "tag": "0.18.0",
+                    "commit": "e86bc3cbb50b172be61ed857803a372412b6ad85"
+                }
+            ]
+        },
+        {
+            "name": "kirigami-addons",
+            "buildsystem": "cmake-ninja",
+            "config-opts": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DBUILD_TESTING=OFF"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://invent.kde.org/libraries/kirigami-addons.git",
+                    "tag": "v1.12.1",
+                    "commit": "6c80f4dfede60601e6fd1c3087143ed37ff4d757"
+                }
+            ]
+        },
+        {
+            "name": "exponentialcms-client-qt",
+            "buildsystem": "cmake-ninja",
+            "subdir": "client",
+            "config-opts": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/se7enxweb/exponentialcms-client-qt.git",
+                    "tag": "v0.0.1",
+                    "commit": "b6c2f248e87b1e4221fa3a784ef0df7280757553"
+                }
+            ],
+            "post-install": [
+                "install -Dm644 -t /app/include/ExponentialClient *.h"
+            ]
+        },
+        {
+            "name": "exponential-app-kde",
+            "buildsystem": "cmake-ninja",
+            "subdir": "apps/kde",
+            "builddir": true,
+            "config-opts": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DBUILD_TESTING=OFF"
+            ],
+            "sources": [
+                {
+                    "type": "dir",
+                    "path": "../../../.."
+                }
+            ]
+        }
+    ]
+}
