@@ -674,6 +674,23 @@ them for a configured app id, so shared links open the app.
 `FieldInput.upload` takes a file but no alt text for `ezimage`; alt can only be set through `uploadImage`
 (separate object). Need `FieldInput.alt` (or a structured image value).
 
+### G11 — Values the core contract does not convert
+Found on the demo site: an `eztags` field arrives in `/api/content/v1` as the datatype's raw serialized string
+(`"32|#37|#38|...|#Workout|#Running|...|#eng-US|..."`) instead of a structured list of tags. Readers cannot render
+it, and apps hide such values. Need: a structured value (`[{id, keyword, parentId}]`) for every datatype the schema
+shows, or the field left out.
+
+### G12 — Browser apps on another origin (CORS)
+`/api/content/v1` and `/api/graphql` of the demo site answer without `Access-Control-Allow-Origin` for a foreign
+origin, so a web build hosted elsewhere (GitHub Pages) cannot read the site. Each site that wants a hosted web app
+lists its origin in `rest.ini [CORSSettings]`, or the web build is served from the site's own origin.
+
+### G13 — Generated client defect: `resolvePath` (Dart 0.0.2)
+In `exponentialcms_client` 0.0.2 the parameter `path` of `ContentApi.resolvePath` is shadowed by the local route
+variable, so the request always sends `path=/resolve`. The Flutter app builds that request itself. The fix belongs
+in the generator settings (rename the parameter, as OpenAPI Generator does for reserved words) and in every
+generated client that shares the template.
+
 ## 19. Quality bar, tests and CI
 
 - **Unit tests**: models, config parsing, PKCE (RFC 7636 test vector), token refresh, error mapping, field value
