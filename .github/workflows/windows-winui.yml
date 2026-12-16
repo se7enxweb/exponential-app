@@ -144,6 +144,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # downloads through the Scarf gateway, as the other release workflows do (counts downloads, redirects to the asset)
+          gw="https://exponential.gateway.scarf.sh/${GITHUB_REPOSITORY#*/}/$GITHUB_REF_NAME"
+          {
+            echo "Native Windows app (WinUI 3). The .msixupload goes to Partner Center; the zip runs unpackaged. Checksums in SHA256SUMS."
+            echo
+            echo "### Downloads"
+            for f in out/*; do n=$(basename "$f"); echo "- [$n]($gw/$n)"; done
+          } > notes.md
           gh release create "${{ github.ref_name }}" out/* --repo "${{ github.repository }}" \
             --title "Exponential for Windows ${GITHUB_REF_NAME#windows-v}" \
-            --notes "Native Windows app (WinUI 3). The .msixupload goes to Partner Center; the zip runs unpackaged. Checksums in SHA256SUMS."
+            --notes-file notes.md
