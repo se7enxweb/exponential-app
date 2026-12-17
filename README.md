@@ -21,10 +21,29 @@ white-label: one configuration file sets the name, colors, logo and default site
 | [design/](design/) | design tokens and the icon map shared by all platforms |
 | [config/](config/) | the white-label configuration (`app.config.json`) and its JSON Schema |
 | [contract/](contract/) | the GraphQL documents every app sends, and recorded API answers for tests |
-| `apps/flutter/` | the Flutter app: iOS, Android, macOS, Windows, Linux and web |
-| [apps/android/](apps/android/) | the native Android app (Kotlin, Jetpack Compose): "Exponential for Android", `earth.exponential.app.android` |
-| `apps/*` | native apps of other platform teams |
+| [apps/](apps/) | the apps, one folder per platform (see **The apps** below) |
 | `store/` | store listings and the owner checklist |
+
+## The apps
+
+Every app is built to the same [specification](docs/spec.md), with the same three modes, the same white-label
+configuration and an About screen that leads to the documentation on
+[doc.exponential.earth](https://doc.exponential.earth).
+
+| App | Platforms | Built with | Folder | Release tags |
+|---|---|---|---|---|
+| Exponential (Flutter) | iOS, Android, macOS, Windows, Linux, web | Flutter | [apps/flutter](apps/flutter) | `v*` |
+| Exponential for the web | any modern browser, installable as a PWA | React + TypeScript | [apps/web](apps/web) | deployed to GitHub Pages |
+| Exponential Native | iPhone, iPad, Mac | SwiftUI | [apps/apple](apps/apple) | `apple-v*` |
+| Exponential for Windows | Windows 10 and 11 | WinUI 3 / C# | [apps/windows](apps/windows) | `windows-v*` |
+| Exponential for KDE | Linux (KDE Plasma) | Qt 6 / QML / Kirigami | [apps/kde](apps/kde) | `linux-v*` |
+| Exponential for GNOME | Linux (GNOME) | GTK 4 / libadwaita / Vala | [apps/gnome](apps/gnome) | `linux-v*` |
+| Exponential for Android | Android phones, foldables, tablets | Kotlin / Jetpack Compose | [apps/android](apps/android) | `android-v*` |
+| Exponential for Haiku | Haiku | C++ on Haiku's own kits (Interface, Network, Locale) | [apps/haiku](apps/haiku) | `haiku-v*` |
+
+**Try it online:** the [Flutter web app](https://se7enxweb.github.io/exponential-app/) and the
+[web app](https://se7enxweb.github.io/exponential-app/web/) ([About](https://se7enxweb.github.io/exponential-app/web/about)),
+both reading the public demo site.
 
 ## Requirements on the site
 

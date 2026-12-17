@@ -1,0 +1,66 @@
+SUMMARY="Read, edit and administer Exponential CMS sites"
+DESCRIPTION="The native Haiku app for any site of Exponential, the open source \
+content management system (6.0.15 or later, headless API switched on).
+
+Reader: browse the content tree, read rich text rendered natively, images, \
+search, bookmarks kept as files Tracker shows and queries, and an offline store \
+that revalidates with ETags. Editor: drafts with native field editors, publish, \
+image upload. Admin: site health, notifications and cache. Several sites, a \
+personal API key or the sign-in in WebPositive, English and German."
+HOMEPAGE="https://github.com/se7enxweb/exponential-app"
+COPYRIGHT="1998-2026 Exponential Foundation and 7x"
+LICENSE="GNU GPL v2"
+REVISION="1"
+SOURCE_URI="https://github.com/se7enxweb/exponential-app/archive/haiku-v$portVersion.tar.gz"
+# Not submitted to HaikuPorts yet. The checksum is that of the haiku-v$portVersion archive, written here once the
+# tag exists (a tag is never moved, so it never changes afterwards).
+CHECKSUM_SHA256=""
+SOURCE_DIR="exponential-app-haiku-v$portVersion"
+
+ARCHITECTURES="all !x86_gcc2"
+SECONDARY_ARCHITECTURES="x86"
+
+PROVIDES="
+	exponential_app$secondaryArchSuffix = $portVersion
+	app:Exponential = $portVersion
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	lib:libexponentialcms_client$secondaryArchSuffix
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	devel:libexponentialcms_client$secondaryArchSuffix
+	"
+BUILD_PREREQUIRES="
+	cmd:cmake
+	cmd:g++$secondaryArchSuffix
+	cmd:ld$secondaryArchSuffix
+	cmd:ninja
+	cmd:python3
+	"
+
+BUILD()
+{
+	python3 apps/haiku/tool/build_info.py build_info.json
+	cmake -B build -S apps/haiku -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DHAIKU_DEVELOP=/boot/system/develop \
+		-DHAIKU_LIB_DIR=/boot/system/develop/lib$secondaryArchSubDir \
+		-DEXP_SYSTEM_CLIENT=ON \
+		-DEXP_BUILD_INFO=$PWD/build_info.json
+	cmake --build build $jobArgs
+}
+
+INSTALL()
+{
+	# Resources, icon and the EN/DE catalogs with Haiku's own rc, xres, collectcatkeys and linkcatkeys.
+	python3 apps/haiku/tool/package.py --binary build/Exponential --pre build/Exponential.pre \
+		--hosttools /bin --out build/dist --arch $targetArchitecture --tree-only
+
+	mkdir -p $appsDir $dataDir/locale/catalogs
+	cp build/dist/work/package/apps/Exponential $appsDir/
+	cp -r build/dist/work/package/data/locale/catalogs/* $dataDir/locale/catalogs/
+	addAppDeskbarSymlink $appsDir/Exponential
+}

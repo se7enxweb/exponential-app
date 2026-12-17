@@ -365,6 +365,30 @@
         }
       }
     },
+    "haiku": {
+      "type": "object",
+      "description": "The native Haiku app (apps/haiku). Defaults: signature application/x-vnd. + app.bundleId + .haiku, deep-link scheme app.urlScheme + .haiku, loopback 127.0.0.1:47913.",
+      "properties": {
+        "signature": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^application/x-vnd\\.[A-Za-z0-9.+_-]+$",
+          "maxLength": 240
+        },
+        "loopbackHost": {
+          "enum": [
+            "127.0.0.1"
+          ]
+        },
+        "loopbackPort": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
+        }
+      }
+    },
     "android": {
       "type": "object",
       "description": "The separate native Android app (Kotlin and Jetpack Compose, its own Google Play listing). Defaults: app.bundleId + '.android', app.urlScheme + '.android', app.name + ' for Android'.",
