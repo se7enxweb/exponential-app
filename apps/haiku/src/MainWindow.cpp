@@ -891,7 +891,7 @@ MainWindow::MessageReceived(BMessage* message)
 			break;
 		case kMsgPrefsChanged:
 			fContent->ApplyTextScale();
-			Invalidate();
+			fContent->Invalidate();
 			break;
 		case kMsgOpenSettings:
 		case kMsgAddSite:
