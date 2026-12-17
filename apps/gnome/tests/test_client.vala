@@ -73,6 +73,7 @@ void main (string[] args) {
     Test.add_func ("/client/editorial-draft-editing", () => { loop = new MainLoop (); editorial_draft_editing.begin ((o, r) => { try { editorial_draft_editing.end (r); finish (r, null); } catch (Error e) { finish (r, e); } }); loop.run (); });
     Test.add_func ("/client/editorial-without-draft-editing", () => { loop = new MainLoop (); editorial_no_draft_editing.begin ((o, r) => { try { editorial_no_draft_editing.end (r); finish (r, null); } catch (Error e) { finish (r, e); } }); loop.run (); });
     Test.add_func ("/client/editorial-discard", () => { loop = new MainLoop (); editorial_discard.begin ((o, r) => { try { editorial_discard.end (r); finish (r, null); } catch (Error e) { finish (r, e); } }); loop.run (); });
+    Test.add_func ("/client/resolve-old-kernel-requires-path", () => { loop = new MainLoop (); resolve_old_kernel.begin ((o, r) => { try { resolve_old_kernel.end (r); finish (r, null); } catch (Error e) { finish (r, e); } }); loop.run (); });
     Test.add_func ("/client/upload-too-large", () => { loop = new MainLoop (); upload_too_large.begin ((o, r) => { try { upload_too_large.end (r); finish (r, null); } catch (Error e) { finish (r, e); } }); loop.run (); });
     Test.add_func ("/client/my-drafts-merge", () => { loop = new MainLoop (); my_drafts.begin ((o, r) => { try { my_drafts.end (r); finish (r, null); } catch (Error e) { finish (r, e); } }); loop.run (); });
     var rc = Test.run ();
@@ -436,6 +437,18 @@ async void lists_revalidate () throws Error {
     }
     var after = (yield stats ()).get_int_member ("notModified");
     assert_cmpint ((int) (after - before), CompareOperator.EQ, lists.length);
+}
+
+// The mock answers /resolve like a kernel before 6.0.15: without path it is a 400 "path is required".
+async void resolve_old_kernel () throws Error {
+    var c = client (memory_cache ());
+    var p = Exp.SiteClient.resolve_path ("/");
+    assert_true (p.contains ("urlAlias=%2F") && p.contains ("path=%2F"));
+    var a = yield c.fetch (p);
+    assert_nonnull (a.node);
+    var missing = false;
+    try { yield c.fetch (Exp.SiteClient.resolve_path ("/missing")); } catch (Error e) { missing = true; }
+    assert_true (missing);
 }
 
 Exp.Capabilities editorial_caps (Exp.SiteClient c) throws Error {

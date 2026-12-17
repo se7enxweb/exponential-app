@@ -239,7 +239,10 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/classes":
             return self.answer(CLASSES)
         if p == "/resolve":
-            return self.answer(root) if q.get("path", "/") == "/" else self.problem(404, "not_found", "Not found")
+            # Like a kernel before 6.0.15: path is required; urlAlias wins where it is known.
+            if "path" not in q:
+                return self.problem(400, "invalid_parameter", "path is required")
+            return self.answer(root) if q.get("urlAlias", q["path"]) == "/" else self.problem(404, "not_found", "Not found")
         if p.startswith("/locations/"):
             parts = p.split("/")
             lid = int(parts[2])
