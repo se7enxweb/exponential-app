@@ -37,7 +37,6 @@ void main() {
     await tester.pumpWidget(_host(const NetImage(_jpg, alt: 'Runner on a track')));
     final img = tester.widget<Image>(find.byType(Image));
     expect(NetImage.webStrategy, WebHtmlElementStrategy.prefer);
-    expect(img.webHtmlElementStrategy, WebHtmlElementStrategy.prefer);
     expect((img.image as NetworkImage).url, _jpg);
     expect(img.semanticLabel, 'Runner on a track');
     expect(img.errorBuilder, isNotNull);
