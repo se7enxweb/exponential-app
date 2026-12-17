@@ -341,21 +341,22 @@ class _ContentBody extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: reload,
       child: CustomScrollView(slivers: [
+        // The title and actions stay on the app bar's own surface; the main photo follows below it. Drawn over the
+        // photo, they had no contrast to rely on (a light photo under the dark title of the light theme).
         SliverAppBar(
           pinned: true,
-          expandedHeight: hero != null ? 280 : null,
           title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: actions,
-          flexibleSpace: hero == null
-              ? null
-              : FlexibleSpaceBar(
-                  background: GestureDetector(
-                    onTap: () => _gallery(context,
-                        item.fields.values.map(ImageValue.tryParse).whereType<ImageValue>().where((i) => i.url != null).toList(), 0),
-                    child: NetImage(hero.urlFor(app.config.imageAlias), alt: hero.alt),
-                  ),
-                ),
         ),
+        if (hero != null)
+          SliverToBoxAdapter(
+            child: GestureDetector(
+              key: const ValueKey('content-hero'),
+              onTap: () => _gallery(context,
+                  item.fields.values.map(ImageValue.tryParse).whereType<ImageValue>().where((i) => i.url != null).toList(), 0),
+              child: SizedBox(height: 280, child: NetImage(hero.urlFor(app.config.imageAlias), alt: hero.alt)),
+            ),
+          ),
         SliverToBoxAdapter(
           child: ReadingColumn(
             child: Padding(
