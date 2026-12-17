@@ -190,7 +190,7 @@ class AppState extends ChangeNotifier {
     if (j['api'] == null) throw ApiError(ApiErrorKind.notFound, message: 'not-exponential');
     var name = uri.host;
     try {
-      final rr = await _http.get(Uri.parse('$base/api/content/v1/resolve?path=/'));
+      final rr = await _http.get(Uri.parse('$base/api/content/v1/resolve?urlAlias=/&path=/'));
       if (rr.statusCode == 200) {
         name = (jsonDecode(utf8.decode(rr.bodyBytes)) as Map)['name'] as String? ?? name;
       }
