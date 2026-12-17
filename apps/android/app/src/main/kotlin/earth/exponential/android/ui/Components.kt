@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package earth.exponential.android.ui
 
-import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -258,7 +258,7 @@ fun copyText(context: Context, text: String) {
 /** Sensitive screens (sign-in, account, users) stay out of the app switcher (spec 16). */
 @Composable
 fun SecureScreen() {
-    val activity = LocalContext.current as? Activity ?: return
+    val activity = LocalActivity.current ?: return
     DisposableEffect(Unit) {
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }

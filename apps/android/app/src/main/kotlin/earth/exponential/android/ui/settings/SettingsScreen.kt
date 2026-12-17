@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package earth.exponential.android.ui.settings
 
-import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,6 +77,7 @@ import kotlin.math.roundToInt
 fun SettingsScreen(model: AppModel, nav: Nav, addUrl: String?) {
     val container = model.container
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     val sites by container.sites.sites.collectAsStateWithLifecycle()
     val site by model.site.collectAsStateWithLifecycle()
@@ -175,7 +176,7 @@ fun SettingsScreen(model: AppModel, nav: Nav, addUrl: String?) {
                     SegmentedButton(selected = settings.language == code, shape = SegmentedButtonDefaults.itemShape(i, options.size), onClick = {
                         if (settings.language != code) {
                             container.settings.update { it.copy(language = code) }
-                            (context as? Activity)?.recreate()
+                            activity?.recreate()
                         }
                     }) { Text(name) }
                 }
