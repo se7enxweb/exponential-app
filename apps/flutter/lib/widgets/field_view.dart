@@ -4,6 +4,7 @@ import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/api/image_url.dart';
 import '../core/api/models.dart';
 import '../design/theme.dart';
 import 'common.dart';
@@ -175,6 +176,25 @@ class RichTextView extends StatelessWidget {
     return HtmlWidget(
       html,
       textStyle: t.textTheme.bodyLarge?.copyWith(height: 28 / 18, fontSize: 18),
+      // Images of rich text go through NetImage: their sources are relative to the site, and on the web they
+      // need an <img> element, as CORS blocks the renderer's own fetch of a site's storage files.
+      customWidgetBuilder: (e) {
+        if (e.localName != 'img') return null;
+        final src = resolveImageUrl(e.attributes['src'], base: app.site?.baseUrl);
+        if (src == null) return null;
+        final w = double.tryParse(e.attributes['width'] ?? '');
+        final h = double.tryParse(e.attributes['height'] ?? '');
+        final alt = e.attributes['alt'] ?? e.attributes['title'];
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: Tokens.space8),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Tokens.radiusSm),
+            child: w != null && h != null && w > 0 && h > 0
+                ? AspectRatio(aspectRatio: w / h, child: NetImage(src, alt: alt, fit: BoxFit.contain))
+                : NetImage(src, alt: alt, fit: BoxFit.contain),
+          ),
+        );
+      },
       customStylesBuilder: (e) {
         switch (e.localName) {
           case 'table':

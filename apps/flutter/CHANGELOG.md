@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Updated: the web build shows the images of a site through HTML image elements, so they appear on sites that send
+  no CORS header for their storage files. Image sources of rich text are resolved against the site, and an image
+  that cannot be loaded shows a visible placeholder with its alt text instead of blank space.
+
 ## 0.1.0 (2026-12-16)
 
 The first release of the Flutter app of the Exponential App (iOS, Android, macOS, Windows, Linux, web), built to

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../core/api/errors.dart';
+import '../core/api/image_url.dart';
 import '../core/api/models.dart';
 import '../core/api/site_api.dart';
 import '../core/app_state.dart';
@@ -262,7 +263,13 @@ class OfflineBanner extends StatelessWidget {
   }
 }
 
-/// A network image with a semantic label (alt text) or excluded from semantics when decorative.
+/// A network image of a site, with a semantic label (alt text) or excluded from semantics when decorative.
+///
+/// On the web the image is shown through an HTML `<img>` element ([WebHtmlElementStrategy.prefer]). The
+/// CanvasKit renderer otherwise fetches the bytes itself, which CORS blocks for every site that does not send
+/// `Access-Control-Allow-Origin` for its storage files, and the image stays blank. An `<img>` needs no CORS.
+/// Relative and `http:` addresses are resolved against the current site ([resolveImageUrl]). While loading a
+/// neutral box is shown; when the image cannot be loaded, a visible placeholder with the alt text.
 class NetImage extends StatelessWidget {
   const NetImage(this.url, {super.key, this.alt, this.fit = BoxFit.cover, this.width, this.height});
   final String? url;
@@ -271,27 +278,58 @@ class NetImage extends StatelessWidget {
   final double? width;
   final double? height;
 
+  /// How the web build shows network images (no effect on the other platforms).
+  static const webStrategy = WebHtmlElementStrategy.prefer;
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    final placeholder = Container(
-      width: width,
-      height: height,
-      color: t.colorScheme.surfaceContainerHigh,
-      child: Icon(Icons.image_outlined, color: t.colorScheme.onSurfaceVariant),
-    );
-    if (url == null || context.app.dataSaver && _cellular) return ExcludeSemantics(child: placeholder);
-    final img = Image.network(
-      url!,
+    final app = AppScope.maybeOf(context);
+    final resolved = resolveImageUrl(url, base: app?.site?.baseUrl);
+    Widget box(IconData icon, {bool failed = false}) => Container(
+          key: failed ? const ValueKey('net-image-failed') : const ValueKey('net-image-placeholder'),
+          width: width,
+          height: height,
+          color: t.colorScheme.surfaceContainerHigh,
+          padding: const EdgeInsets.all(Tokens.space8),
+          alignment: Alignment.center,
+          child: LayoutBuilder(builder: (_, c) {
+            final label = alt?.trim() ?? '';
+            final roomForText = failed && label.isNotEmpty && c.maxHeight >= 64 && c.maxWidth >= 96;
+            return Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, color: t.colorScheme.onSurfaceVariant),
+              if (roomForText) ...[
+                const SizedBox(height: Tokens.space4),
+                Flexible(
+                  child: Text(label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+                ),
+              ],
+            ]);
+          }),
+        );
+    if (resolved == null || (app?.dataSaver ?? false) && _cellular) {
+      return ExcludeSemantics(child: box(Icons.image_outlined));
+    }
+    return Image.network(
+      resolved,
       fit: fit,
       width: width,
       height: height,
       semanticLabel: alt,
       excludeFromSemantics: alt == null || alt!.isEmpty,
-      errorBuilder: (_, __, ___) => placeholder,
-      loadingBuilder: (c, child, p) => p == null ? child : placeholder,
+      webHtmlElementStrategy: webStrategy,
+      errorBuilder: (_, __, ___) => Semantics(
+        label: alt,
+        image: true,
+        excludeSemantics: true,
+        child: box(Icons.broken_image_outlined, failed: true),
+      ),
+      loadingBuilder: (c, child, p) => p == null ? child : ExcludeSemantics(child: box(Icons.image_outlined)),
     );
-    return img;
   }
 
   // Connectivity type is not known without a plugin; data saver then applies everywhere.

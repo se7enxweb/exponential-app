@@ -6,6 +6,8 @@ homepage: https://github.com/se7enxweb/exponential-app
 
 environment:
   sdk: ^3.6.0
+  # Image.network(webHtmlElementStrategy:) of the web build needs Flutter 3.29 or later.
+  flutter: ">=3.29.0"
 
 dependencies:
   collection: ^1.19.1
