@@ -219,7 +219,7 @@ class EditorOps {
         );
         if (hasFiles && r.contentId != null && r.version != null) {
           await _uploadFiles(r.contentId!, r.version!, fields, language);
-          if (publish) return rest!.publish(r.contentId!, r.version!);
+          if (publish) return await rest!.publish(r.contentId!, r.version!);
         }
         return r;
       } on ApiError catch (e) {
