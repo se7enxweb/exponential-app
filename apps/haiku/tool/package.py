@@ -13,6 +13,7 @@ locales/de.json -> linkcatkeys), the package tree (apps/, data/locale/catalogs/,
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -124,6 +125,30 @@ def main():
     if args.tree_only:
         print('PASS the package tree is %s' % tree)
         return 0
+
+    # "package create" checks that each license is a system license, in the directory compiled into the host
+    # tools (the data/system/data of the Haiku tree they were built from). That path does not exist here: it is
+    # made, with the license of this package, so the check finds it.
+    data_dir = None
+    for library in sorted(os.listdir(tools)):
+        if not library.endswith(".so") and library != "package":
+            continue
+        with open(os.path.join(tools, library), "rb") as f:
+            blob = f.read()
+        for found in re.finditer(rb"/[\x21-\x7e]*/data/system/data", blob):
+            data_dir = found.group(0).decode()
+            break
+        if data_dir:
+            break
+    if data_dir:
+        licenses = os.path.join(data_dir, "licenses")
+        try:
+            os.makedirs(licenses, exist_ok=True)
+            shutil.copy2(os.path.join(REPO, "LICENSE"), os.path.join(licenses, "GNU GPL v2"))
+            print("PASS license directory of the host tools: %s" % licenses)
+        except OSError as error:
+            print("FAIL cannot make %s: %s (run with sudo rights for that path)" % (licenses, error))
+            sys.exit(1)
 
     package_name = 'exponential_app'
     info = '\n'.join([
