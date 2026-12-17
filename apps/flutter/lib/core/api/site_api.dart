@@ -46,10 +46,11 @@ class SiteApi {
     return _map(r, (j) => Item(j));
   }
 
-  /// The content at a URL alias ("/" is the front page). The generated `resolvePath` of client 0.0.2 sends its
-  /// own route as the `path` parameter (a local variable shadows the argument), so this builds the request itself.
+  /// The content at a URL alias ("/" is the front page). Sends `urlAlias` (6.0.15, wins when both are given) and
+  /// the deprecated `path`, which kernels before 6.0.15 still require (spec G13).
   Future<Fetched<Item>> resolve(String path, {bool cached = false}) async {
-    final url = Uri.parse('${site.apiBase}/resolve').replace(queryParameters: {'path': path, 'imageAliases': imageAliases});
+    final url = Uri.parse('${site.apiBase}/resolve')
+        .replace(queryParameters: {'urlAlias': path, 'path': path, 'imageAliases': imageAliases});
     final r = await (cached ? _cache : _net).get(url, headers: {'Accept': 'application/json'});
     return _map(r, (j) => Item(j));
   }

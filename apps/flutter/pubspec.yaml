@@ -12,7 +12,7 @@ environment:
 dependencies:
   collection: ^1.19.1
   crypto: ^3.0.8
-  exponentialcms_client: ^0.0.2
+  exponentialcms_client: ^0.0.3
   file_picker: ^13.6.3
   flutter:
     sdk: flutter
