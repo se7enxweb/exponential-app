@@ -142,13 +142,13 @@ final class ContractDecodingTests: XCTestCase {
         XCTAssertEqual(version.api, 1)
         XCTAssertEqual(version.kernel, "6.0.15stable")
         let root = try decoder.decode(ContentItem.self, from: Fixture.data("resolve_root"))
-        XCTAssertEqual(root.location.id, 97)
+        XCTAssertEqual(root.locationID, 97)
         let page = try decoder.decode(ContentPage.self, from: Fixture.data("children_root"))
         XCTAssertEqual(page.items.count, 10)
         XCTAssertGreaterThan(page.total, 10)
         let article = try decoder.decode(ContentItem.self, from: Fixture.data("location_article"))
         XCTAssertEqual(article.classIdentifier, "ng_article")
-        XCTAssertEqual(article.location.pathString, "/1/2/97/100/105/")
+        XCTAssertEqual(article.locationPath, "/1/2/97/100/105/")
         let search = try decoder.decode(ContentPage.self, from: Fixture.data("search_running"))
         XCTAssertFalse(search.items.isEmpty)
     }
@@ -166,7 +166,7 @@ final class ContractDecodingTests: XCTestCase {
 final class FieldInterpreterTests: XCTestCase {
     func fields() throws -> [String: JSONValue] {
         let decoder = ExponentialClientAPIConfiguration().codableHelper.jsonDecoder
-        return try decoder.decode(ContentItem.self, from: Fixture.data("location_article")).fields
+        return try decoder.decode(ContentItem.self, from: Fixture.data("location_article")).fieldMap
     }
 
     func testArticleFields() throws {
@@ -242,9 +242,9 @@ final class SharedFixtureTests: XCTestCase {
         XCTAssertEqual(version.api, 1)
         let root = try decoder.decode(ContentItem.self, from: Data(contentsOf: dir.appendingPathComponent("resolve-root.json")))
         let children = try decoder.decode(ContentPage.self, from: Data(contentsOf: dir.appendingPathComponent("children-97.json")))
-        XCTAssertEqual(children.items.first?.location.parentId, root.location.id)
+        XCTAssertEqual(children.items.first?.location?.parentId, root.locationID)
         let recipe = try decoder.decode(ContentItem.self, from: Data(contentsOf: dir.appendingPathComponent("location-170.json")))
-        let richFields = recipe.fields.values.compactMap { value -> [RichBlock]? in
+        let richFields = recipe.fieldMap.values.compactMap { value -> [RichBlock]? in
             if case .richText(let html, _)? = FieldInterpreter.interpret(value) { return RichTextParser.parse(html) }
             return nil
         }

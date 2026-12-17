@@ -72,6 +72,13 @@ public struct SettingsView: View {
                             Label(L10n.t("settings_signin_action", site.name), systemImage: "person.crop.circle.badge.checkmark")
                         }
                         .disabled(model.isSigningIn || site.clientID == nil)
+                        .accessibilityIdentifier("settings.signIn")
+                        if model.noAppSignIn.contains(site.id) {
+                            Label(L10n.t("signin_unavailable_message", site.name), systemImage: "info.circle")
+                                .font(.footnote)
+                                .foregroundStyle(Tokens.textSecondary)
+                                .accessibilityIdentifier("settings.noAppSignIn")
+                        }
                         Button {
                             apiKeySite = site
                         } label: {

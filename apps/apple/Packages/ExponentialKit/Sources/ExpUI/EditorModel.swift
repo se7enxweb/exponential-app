@@ -30,6 +30,9 @@ final class EditorModel {
         self.draft = draft
         self.model = model
         self.services = services
+        // editorial.capabilities says whether the site edits drafts in place (gap G4); without it, the first
+        // updateDraft that is refused finds out
+        if let caps = model.currentCapabilities?.editorial { draftEditingOff = !caps.draftEditing }
     }
 
     var fieldOrder: [String] { fields.map(\.identifier) }
@@ -47,10 +50,13 @@ final class EditorModel {
             fields = contentClass.fields
             if draft.className.isEmpty { draft.className = contentClass.name }
             if draft.values.isEmpty {
-                if let id = draft.contentID {
+                if let id = draft.contentID, let version = draft.serverVersion, draft.fromServerDraft,
+                   let values = try? await writer.draftValues(contentID: id, version: version, language: draft.language) {
+                    draft.values = values
+                } else if let id = draft.contentID {
                     let stored = try await services.reader.content(id).value
                     for field in fields {
-                        draft.values[field.identifier] = EditorValue.from(stored.fields[field.identifier], datatype: field.datatype)
+                        draft.values[field.identifier] = EditorValue.from(stored.fieldMap[field.identifier], datatype: field.datatype)
                     }
                     draft.name = stored.name
                     if !draft.isTranslation { draft.language = draft.language ?? stored.language }
@@ -58,6 +64,7 @@ final class EditorModel {
                     for field in fields { draft.values[field.identifier] = EditorValue.empty(datatype: field.datatype) }
                 }
                 draft.hasUnsentChanges = draft.contentID == nil
+                draft.fromServerDraft = false
                 persist()
             }
             startAutosave()
@@ -188,6 +195,15 @@ final class EditorModel {
         } catch {
             handle(error)
         }
+    }
+
+    /// Preview (spec E3): a preview token for the saved version, and the form shown through the reading renderers.
+    var previewToken: String?
+
+    func preview() async {
+        await save()
+        guard let id = draft.contentID, let version = draft.serverVersion else { return }
+        previewToken = try? await writer.previewToken(contentID: id, version: version, language: draft.language)
     }
 
     func discard() async {

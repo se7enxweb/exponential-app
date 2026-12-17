@@ -44,11 +44,11 @@ final class EditorValueTests: XCTestCase {
     func testReadingStoredValues() throws {
         let decoder = ExponentialClientAPIConfiguration().codableHelper.jsonDecoder
         let article = try decoder.decode(ContentItem.self, from: Fixture.data("location_article"))
-        XCTAssertEqual(EditorValue.from(article.fields["title"], datatype: "ezstring"), .text("Bodyweight Circuit with Running Pyramid Workout"))
-        guard case .richText(let html) = EditorValue.from(article.fields["body"], datatype: "ezxmltext") else { return XCTFail() }
+        XCTAssertEqual(EditorValue.from(article.fieldMap["title"], datatype: "ezstring"), .text("Bodyweight Circuit with Running Pyramid Workout"))
+        guard case .richText(let html) = EditorValue.from(article.fieldMap["body"], datatype: "ezxmltext") else { return XCTFail() }
         XCTAssertTrue(html.contains("<h2>"))
-        XCTAssertEqual(EditorValue.from(article.fields["authors"], datatype: "ezobjectrelationlist"), .relations([]))
-        XCTAssertEqual(EditorValue.from(article.fields["teaser_intro"], datatype: "ezxmltext"), .richText(""))
+        XCTAssertEqual(EditorValue.from(article.fieldMap["authors"], datatype: "ezobjectrelationlist"), .relations([]))
+        XCTAssertEqual(EditorValue.from(article.fieldMap["teaser_intro"], datatype: "ezxmltext"), .richText(""))
         XCTAssertEqual(EditorValue.from(.string("13:45"), datatype: "eztime"), .time(49500))
         XCTAssertEqual(EditorValue.from(.dictionary(["url": .string("https://a.test"), "text": .string("A")]), datatype: "ezurl"), .url("https://a.test", label: "A"))
         XCTAssertEqual(EditorValue.from(.array([.dictionary(["id": .int(1), "name": .string("Red")])]), datatype: "ezselection"), .selection(["Red"]))

@@ -114,6 +114,7 @@
 "common_more_action" = "Mehr";
 "common_no" = "Nein";
 "common_offline_banner" = "Offline – gespeicherte Inhalte";
+"common_ok_button" = "OK";
 "common_retry_button" = "Erneut versuchen";
 "common_updated_stamp" = "Aktualisiert %@";
 "common_yes" = "Ja";
@@ -154,6 +155,7 @@
 "drafts_local_badge" = "Auf diesem Gerät";
 "drafts_new_badge" = "Neu";
 "drafts_pending_badge" = "Wartet auf Verbindung";
+"drafts_server_heading" = "Auf der Site";
 "drafts_title" = "Meine Entwürfe";
 "editor_cancelled_message" = "Ein Arbeitsablauf der Site hat dies angehalten. Nichts wurde geändert.";
 "editor_conflict_message" = "Während Sie bearbeitet haben, wurde eine neuere Version veröffentlicht.";
@@ -174,6 +176,8 @@
 "editor_keyword_remove" = "%@ entfernen";
 "editor_offline_saved_message" = "Sie sind offline. Ihre Änderungen sind auf diesem Gerät gespeichert und können später gesendet werden.";
 "editor_pending_toast" = "Zur Freigabe gesendet";
+"editor_preview_action" = "Vorschau";
+"editor_preview_token_note" = "Die Site hat für diese gespeicherte Version ein Vorschau-Token ausgestellt (30 Minuten); ein Frontend zeigt die Version damit an.";
 "editor_publish_action" = "Veröffentlichen";
 "editor_published_toast" = "Veröffentlicht";
 "editor_relation_add" = "Inhalt hinzufügen…";
@@ -309,6 +313,8 @@
 "signin_done_toast" = "Bei %@ angemeldet";
 "signin_failed_toast" = "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut.";
 "signin_noclient_toast" = "Diese Site bietet noch keine Anmeldung für die App an.";
+"signin_unavailable_message" = "%@ bietet noch keine Anmeldung für Apps an. Sie können weiterlesen. Die Administration der Site kann sie einschalten (Einstellungen > App Connect), oder Sie verwenden einen persönlichen API-Schlüssel.";
+"signin_unavailable_title" = "Noch keine Anmeldung für Apps";
 "translations_add_heading" = "Übersetzen";
 "translations_existing_heading" = "Sprachen dieses Inhalts";
 "translations_main_badge" = "Hauptsprache";

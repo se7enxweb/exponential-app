@@ -26,6 +26,9 @@ public struct TokenSet: Codable, Hashable, Sendable {
 
 public enum OAuthError: Error, Equatable, Sendable {
     case noClientConfigured
+    /// The site publishes no authorization server metadata (or none that allows PKCE S256): it offers no sign-in for
+    /// apps yet. The app says so instead of opening the browser on an error page.
+    case noAppSignIn
     case stateMismatch
     /// The authorization server answered with error=... (access_denied when the person said no).
     case authorization(code: String, description: String?)
@@ -69,14 +72,19 @@ public struct OAuthClient: Sendable {
     public let site: SiteDescriptor
     public let redirectURI: String
     public let scopes: String
+    /// From the site's metadata document; the kernel's fixed paths when there is none (tokens of an earlier sign-in).
+    public let authorizeURL: URL
+    public let tokenURL: URL
     let transport: HTTPTransport
     let now: @Sendable () -> Date
 
-    public init(site: SiteDescriptor, redirectURI: String, scopes: String,
+    public init(site: SiteDescriptor, redirectURI: String, scopes: String, metadata: OAuthMetadata? = nil,
                 transport: HTTPTransport = URLSessionTransport(), now: @escaping @Sendable () -> Date = { Date() }) {
         self.site = site
         self.redirectURI = redirectURI
         self.scopes = scopes
+        self.authorizeURL = metadata.flatMap { URL(string: $0.authorizationEndpoint) } ?? site.authorizeURL
+        self.tokenURL = metadata.flatMap { URL(string: $0.tokenEndpoint) } ?? site.tokenURL
         self.transport = transport
         self.now = now
     }
@@ -90,7 +98,7 @@ public struct OAuthClient: Sendable {
 
     public func beginAuthorization(pkce: PKCE = PKCE(), state: String = PKCE.randomState()) throws -> Attempt {
         guard let clientID = site.clientID, !clientID.isEmpty else { throw OAuthError.noClientConfigured }
-        var components = URLComponents(url: site.authorizeURL, resolvingAgainstBaseURL: false)!
+        var components = URLComponents(url: authorizeURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [
             URLQueryItem(name: "response_type", value: "code"),
             URLQueryItem(name: "client_id", value: clientID),
@@ -153,7 +161,7 @@ public struct OAuthClient: Sendable {
 
     private func tokenRequest(_ parameters: [String: String]) async throws -> TokenSet {
         guard site.clientID?.isEmpty == false else { throw OAuthError.noClientConfigured }
-        var request = URLRequest(url: site.tokenURL)
+        var request = URLRequest(url: tokenURL)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -179,5 +187,70 @@ public struct OAuthClient: Sendable {
         return TokenSet(accessToken: access,
                         refreshToken: object?["refresh_token"] as? String,
                         expiresAt: expiresIn.flatMap { $0 > 0 ? now().addingTimeInterval($0) : nil })
+    }
+}
+
+/// The authorization server metadata of a site (RFC 8414; kernel doc headless/oauth-for-apps.md).
+public struct OAuthMetadata: Codable, Equatable, Sendable {
+    public var issuer: String
+    public var authorizationEndpoint: String
+    public var tokenEndpoint: String
+    public var codeChallengeMethodsSupported: [String]
+    public var grantTypesSupported: [String]
+    public var refreshTokenRotation: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case issuer
+        case authorizationEndpoint = "authorization_endpoint"
+        case tokenEndpoint = "token_endpoint"
+        case codeChallengeMethodsSupported = "code_challenge_methods_supported"
+        case grantTypesSupported = "grant_types_supported"
+        case refreshTokenRotation = "exp_refresh_token_rotation"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        issuer = try c.decode(String.self, forKey: .issuer)
+        authorizationEndpoint = try c.decode(String.self, forKey: .authorizationEndpoint)
+        tokenEndpoint = try c.decode(String.self, forKey: .tokenEndpoint)
+        codeChallengeMethodsSupported = (try? c.decodeIfPresent([String].self, forKey: .codeChallengeMethodsSupported)) ?? []
+        grantTypesSupported = (try? c.decodeIfPresent([String].self, forKey: .grantTypesSupported)) ?? []
+        refreshTokenRotation = (try? c.decodeIfPresent(Bool.self, forKey: .refreshTokenRotation)) ?? false
+    }
+
+    /// What an app needs: the code grant with PKCE S256, and end points it may send a person to.
+    public func isUsable(allowHTTP: Bool = false) -> Bool {
+        guard codeChallengeMethodsSupported.contains("S256"),
+              grantTypesSupported.isEmpty || grantTypesSupported.contains("authorization_code"),
+              let authorize = URL(string: authorizationEndpoint), let token = URL(string: tokenEndpoint) else { return false }
+        let schemes: Set<String> = allowHTTP ? ["https", "http"] : ["https"]
+        return schemes.contains(authorize.scheme?.lowercased() ?? "") && schemes.contains(token.scheme?.lowercased() ?? "")
+            && authorize.host != nil && token.host != nil
+    }
+}
+
+public enum OAuthDiscovery {
+    /// The metadata of a site: `/.well-known/oauth-authorization-server`, then the copy below the API for web servers
+    /// that do not pass /.well-known on. Nil: the site offers no sign-in for apps. Throws only when the site cannot be
+    /// reached, so "offline" and "no app sign-in" stay apart.
+    public static func discover(site: SiteDescriptor, transport: HTTPTransport, allowHTTP: Bool = false) async throws -> OAuthMetadata? {
+        let origin = site.origin.absoluteString.trimmingTrailingSlashes()
+        var reached = false
+        for path in ["/.well-known/oauth-authorization-server", "/api/auth/v1/oauth/metadata"] {
+            var request = URLRequest(url: URL(string: origin + path)!)
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.timeoutInterval = 20
+            do {
+                let (data, response) = try await transport.send(request)
+                reached = true
+                guard response.statusCode == 200,
+                      let metadata = try? JSONDecoder().decode(OAuthMetadata.self, from: data) else { continue }
+                return metadata.isUsable(allowHTTP: allowHTTP) ? metadata : nil
+            } catch {
+                continue
+            }
+        }
+        if !reached { throw AppError.offline }
+        return nil
     }
 }

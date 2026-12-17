@@ -76,9 +76,15 @@ public enum FieldInterpreter {
             if items.isEmpty { return nil }
             let refs = items.compactMap(reference(from:))
             if refs.count == items.count { return .relations(refs) }
+            // eztags as the contract sends it since 6.0.15 (<field>_tags): Tag objects with a keyword
+            let keywords = items.compactMap { item -> String? in
+                if case .dictionary(let d) = item, d["keyword"] != nil, d["mainTagId"] != nil || d["parentId"] != nil { return d["keyword"]?.stringValue }
+                return nil
+            }
+            if !keywords.isEmpty && keywords.count == items.count { return .tags(keywords) }
             let strings = items.compactMap { item -> String? in
                 if case .string(let s) = item { return s }
-                if case .dictionary(let d) = item, case .string(let s)? = d["name"] ?? d["text"] ?? d["value"] { return s }
+                if case .dictionary(let d) = item, case .string(let s)? = d["name"] ?? d["text"] ?? d["value"] ?? d["keyword"] { return s }
                 return nil
             }
             if !strings.isEmpty { return .selection(strings) }

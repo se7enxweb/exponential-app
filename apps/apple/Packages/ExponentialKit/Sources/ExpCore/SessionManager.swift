@@ -11,14 +11,37 @@ public actor SessionManager {
     private let transport: HTTPTransport
     private let now: @Sendable () -> Date
     private var refreshing: [String: Task<Credential?, Never>] = [:]
+    private var metadata: [String: OAuthMetadata] = [:]
+    private let allowHTTP: Bool
     private var signedOutHandler: (@Sendable (String) -> Void)?
 
     public init(secrets: SecretStore, config: AppConfig, transport: HTTPTransport = URLSessionTransport(),
-                now: @escaping @Sendable () -> Date = { Date() }) {
+                allowHTTP: Bool = false, now: @escaping @Sendable () -> Date = { Date() }) {
         self.secrets = secrets
         self.config = config
         self.transport = transport
+        self.allowHTTP = allowHTTP
         self.now = now
+    }
+
+    /// The transport every request of this session goes through.
+    public nonisolated var httpTransport: HTTPTransport { transport }
+
+    /// Discovery before a sign-in: the metadata, or OAuthError.noAppSignIn when the site has no sign-in for apps.
+    public func discoverSignIn(site: SiteDescriptor) async throws -> OAuthMetadata {
+        if let known = metadata[site.id] { return known }
+        guard let found = try await OAuthDiscovery.discover(site: site, transport: transport, allowHTTP: allowHTTP) else {
+            throw OAuthError.noAppSignIn
+        }
+        metadata[site.id] = found
+        return found
+    }
+
+    /// Starts a sign-in: discovery first, so a site without app sign-in never opens the browser.
+    public func beginSignIn(site: SiteDescriptor) async throws -> OAuthClient.Attempt {
+        let found = try await discoverSignIn(site: site)
+        return try OAuthClient(site: site, redirectURI: config.redirectURI, scopes: config.oauthScopes, metadata: found,
+                               transport: transport, now: now).beginAuthorization()
     }
 
     /// Called with the site id when a site was signed out because its refresh token no longer works.
@@ -35,7 +58,8 @@ public actor SessionManager {
     }
 
     public func oauthClient(for site: SiteDescriptor) -> OAuthClient {
-        OAuthClient(site: site, redirectURI: config.redirectURI, scopes: config.oauthScopes, transport: transport, now: now)
+        OAuthClient(site: site, redirectURI: config.redirectURI, scopes: config.oauthScopes, metadata: metadata[site.id],
+                    transport: transport, now: now)
     }
 
     /// Finishes a sign-in: checks the callback, exchanges the code, stores the tokens.
@@ -69,9 +93,20 @@ public actor SessionManager {
     /// One refresh per site at a time: parallel requests wait for the same answer.
     private func refresh(site: SiteDescriptor, tokens: TokenSet) async -> Credential? {
         if let running = refreshing[site.id] { return await running.value }
-        let client = oauthClient(for: site)
+        // One refresh per site at a time: with rotation a refresh token is good once, and a second use revokes the
+        // sign-in (kernel: exp_refresh_token_reuse_detection).
+        let known = metadata[site.id]
+        let config = self.config, transport = self.transport, allowHTTP = self.allowHTTP, now = self.now
         let secrets = self.secrets
         let task = Task<Credential?, Never> {
+            let found: OAuthMetadata?
+            if let known {
+                found = known
+            } else {
+                found = try? await OAuthDiscovery.discover(site: site, transport: transport, allowHTTP: allowHTTP)
+            }
+            let client = OAuthClient(site: site, redirectURI: config.redirectURI, scopes: config.oauthScopes, metadata: found,
+                                     transport: transport, now: now)
             do {
                 let fresh = try await client.refresh(tokens)
                 try secrets.store(.oauth(fresh), forSite: site.id)

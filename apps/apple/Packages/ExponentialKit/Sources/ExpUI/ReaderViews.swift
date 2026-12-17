@@ -71,12 +71,12 @@ public struct HomeView: View {
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: Tokens.Space.lg, alignment: .top)],
                               spacing: Tokens.Space.lg) {
-                        ForEach(children, id: \.location.id) { item in
-                            NavigationLink(value: ReaderDestination.location(item.location.id)) {
+                        ForEach(children, id: \.locationID) { item in
+                            NavigationLink(value: ReaderDestination.location(item.locationID)) {
                                 ContentCard(item: item, imageAlias: model.config.media.imageAlias)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityIdentifier("home.card.\(item.location.id)")
+                            .accessibilityIdentifier("home.card.\(item.locationID)")
                         }
                     }
                 }
@@ -92,7 +92,7 @@ public struct HomeView: View {
         if root.value == nil { root = .loading }
         do {
             let fetched = try await services.reader.resolve(path: "/")
-            let page = try await services.reader.children(of: fetched.value.location.id, offset: 0, limit: 25, sort: nil, order: nil)
+            let page = try await services.reader.children(of: fetched.value.locationID, offset: 0, limit: 25, sort: nil, order: nil)
             children = page.value.items
             root = .loaded(fetched)
         } catch {
@@ -227,14 +227,14 @@ struct ChildrenSection: View {
     let locationID: Int
 
     var body: some View {
-        ForEach(loader.items, id: \.location.id) { item in
-            NavigationLink(value: ReaderDestination.location(item.location.id)) {
+        ForEach(loader.items, id: \.locationID) { item in
+            NavigationLink(value: ReaderDestination.location(item.locationID)) {
                 ContentRow(item: item, thumbnailAlias: model.config.media.thumbnailAlias,
                            showHidden: model.mode != .reader)
             }
-            .accessibilityIdentifier("browse.row.\(item.location.id)")
+            .accessibilityIdentifier("browse.row.\(item.locationID)")
             .onAppear {
-                if item.location.id == loader.items.last?.location.id {
+                if item.locationID == loader.items.last?.locationID {
                     Task { await loader.loadMore(reader: services.reader, location: locationID) }
                 }
             }
@@ -327,14 +327,14 @@ public struct ContentDetailView: View {
                             .font(.title3.weight(.semibold))
                             .accessibilityAddTraits(.isHeader)
                         LazyVStack(alignment: .leading, spacing: 0) {
-                            ForEach(children.items, id: \.location.id) { child in
-                                Button { pushed = .location(child.location.id) } label: {
+                            ForEach(children.items, id: \.locationID) { child in
+                                Button { pushed = .location(child.locationID) } label: {
                                     ContentRow(item: child, thumbnailAlias: model.config.media.thumbnailAlias, showHidden: model.mode != .reader)
                                 }
                                 .buttonStyle(.plain)
                                 .onAppear {
-                                    if child.location.id == children.items.last?.location.id {
-                                        Task { await children.loadMore(reader: services.reader, location: content.location.id) }
+                                    if child.locationID == children.items.last?.locationID {
+                                        Task { await children.loadMore(reader: services.reader, location: content.locationID) }
                                     }
                                 }
                                 Divider()
@@ -374,13 +374,13 @@ public struct ContentDetailView: View {
                 }
                 .accessibilityIdentifier("content.bookmark")
             }
-            if model.config.features.share, let url = services.site.webURL(for: content.url) {
+            if model.config.features.share, let url = services.site.webURL(for: content.webPath) {
                 ShareLink(item: url, subject: Text(content.name)) {
                     Label(L10n.t("content_share_action"), systemImage: "square.and.arrow.up")
                 }
             }
             Menu {
-                if let url = services.site.webURL(for: content.url) {
+                if let url = services.site.webURL(for: content.webPath) {
                     Button { openURL(url) } label: {
                         Label(L10n.t("content_open_browser_action"), systemImage: "safari")
                     }
@@ -389,7 +389,7 @@ public struct ContentDetailView: View {
                     Button {
                         Task {
                             isPinned.toggle()
-                            await services.reader.setPinned(isPinned, location: content.location.id, title: content.name)
+                            await services.reader.setPinned(isPinned, location: content.locationID, title: content.name)
                             model.toast = isPinned ? L10n.t("content_saved_offline_toast") : L10n.t("content_removed_offline_toast")
                         }
                     } label: {
@@ -399,15 +399,15 @@ public struct ContentDetailView: View {
                 }
                 if model.canEdit {
                     Divider()
-                    if content.location.hidden {
+                    if content.isHidden {
                         Button {
-                            Task { await locationAction { try await $0.reveal(nodeID: content.location.id) } }
+                            Task { await locationAction { try await $0.reveal(nodeID: content.locationID) } }
                         } label: {
                             Label(L10n.t("content_reveal_action"), systemImage: "eye")
                         }
                     } else {
                         Button {
-                            Task { await locationAction { try await $0.hide(nodeID: content.location.id) } }
+                            Task { await locationAction { try await $0.hide(nodeID: content.locationID) } }
                         } label: {
                             Label(L10n.t("content_hide_action"), systemImage: "eye.slash")
                         }
@@ -433,12 +433,12 @@ public struct ContentDetailView: View {
             }
             .confirmationDialog(L10n.t("content_trash_confirm", content.name), isPresented: $confirmTrash, titleVisibility: .visible) {
                 Button(L10n.t("content_trash_action"), role: .destructive) {
-                    Task { await locationAction { try await $0.trash(nodeID: content.location.id) } }
+                    Task { await locationAction { try await $0.trash(nodeID: content.locationID) } }
                 }
             }
             .sheet(isPresented: $moving) {
                 LocationPicker(services: services, title: L10n.t("content_move_action")) { target in
-                    Task { await locationAction { try await $0.move(nodeID: content.location.id, to: target.location.id) } }
+                    Task { await locationAction { try await $0.move(nodeID: content.locationID, to: target.locationID) } }
                 }
             }
         }
@@ -450,7 +450,7 @@ public struct ContentDetailView: View {
             editingDraft = existing.id
             return
         }
-        let draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location.parentId,
+        let draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location?.parentId,
                                classIdentifier: content.classIdentifier, className: content.className, language: content.language,
                                name: content.name)
         model.saveDraft(draft)
@@ -490,18 +490,18 @@ public struct ContentDetailView: View {
             case .content(let id): fetched = try await services.reader.content(id)
             }
             item = .loaded(fetched)
-            isPinned = await services.reader.isPinned(location: fetched.value.location.id)
+            isPinned = await services.reader.isPinned(location: fetched.value.locationID)
             contentClass = try? await services.reader.contentClass(fetched.value.classIdentifier).value
-            await children.reload(reader: services.reader, location: fetched.value.location.id)
-            await loadBreadcrumb(fetched.value.location)
+            await children.reload(reader: services.reader, location: fetched.value.locationID)
+            await loadBreadcrumb(path: fetched.value.locationPath)
         } catch {
             if item.value == nil { item = .failed(AppError.from(error)) }
         }
     }
 
-    private func loadBreadcrumb(_ location: ContentLocation) async {
+    private func loadBreadcrumb(path: String) async {
         let root = services.site.rootLocationID
-        let ids = location.pathString.split(separator: "/").compactMap { Int($0) }
+        let ids = path.split(separator: "/").compactMap { Int($0) }
         guard let rootIndex = ids.firstIndex(of: root) else { breadcrumb = []; return }
         let chain = Array(ids[rootIndex...].dropLast().suffix(4))
         var result: [(Int, String)] = []
@@ -540,7 +540,7 @@ struct MetaLine: View {
     var body: some View {
         let languageNames = content.languages.map { code in translations.first { $0.code == code }?.name ?? code }
         VStack(alignment: .leading, spacing: Tokens.Space.xxs) {
-            Text(L10n.t("content_meta_line", content.className, content.published.formatted(date: .long, time: .omitted)))
+            Text(L10n.t("content_meta_line", content.className, content.publishedDate.formatted(date: .long, time: .omitted)))
             if content.languages.count > 1 {
                 Text(L10n.t("content_languages_line", languageNames.joined(separator: ", ")))
             }

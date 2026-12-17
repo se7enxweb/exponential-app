@@ -17,6 +17,8 @@ public enum EditorDestination: Hashable {
 public struct DraftsView: View {
     @Environment(AppModel.self) private var model
     let services: SiteServices
+    @State private var serverDrafts: [ServerDraft] = []
+    @State private var opened: UUID?
 
     public init(services: SiteServices) {
         self.services = services
@@ -55,14 +57,55 @@ public struct DraftsView: View {
                 let list = model.currentDrafts
                 for index in offsets { model.removeDraft(list[index].id) }
             }
+            let onDevice = Set(model.currentDrafts.compactMap { d in d.contentID.flatMap { id in d.serverVersion.map { "\(id)/\($0)" } } })
+            let remote = serverDrafts.filter { !onDevice.contains("\($0.objectId)/\($0.version)") }
+            if !remote.isEmpty {
+                Section(L10n.t("drafts_server_heading")) {
+                    ForEach(remote, id: \.version) { d in
+                        Button {
+                            open(d)
+                        } label: {
+                            VStack(alignment: .leading, spacing: Tokens.Space.xxs) {
+                                Text(d.name).font(.headline).foregroundStyle(Tokens.textPrimary)
+                                HStack(spacing: Tokens.Space.xs) {
+                                    Text(d.classIdentifier)
+                                    Text(verbatim: "· \(d.language) · v\(d.version)")
+                                }
+                                .font(.subheadline)
+                                .foregroundStyle(Tokens.textSecondary)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                        .accessibilityIdentifier("drafts.server.\(d.objectId)")
+                    }
+                }
+            }
         }
         .listStyle(.plain)
+        .task { await loadServerDrafts() }
+        .refreshable { await loadServerDrafts() }
+        .navigationDestination(item: $opened) { id in ContentEditorView(services: services, draftID: id) }
         .overlay {
-            if model.currentDrafts.isEmpty {
+            if model.currentDrafts.isEmpty && serverDrafts.isEmpty {
                 StateView(systemImage: "doc.badge.ellipsis", title: L10n.t("drafts_empty_title"), message: L10n.t("drafts_empty_message"))
             }
         }
         .navigationTitle(L10n.t("drafts_title"))
+    }
+
+    /// The drafts of the requester on the site (editorial.myDrafts, gap G3), when the site offers it.
+    private func loadServerDrafts() async {
+        serverDrafts = (try? await model.writer(for: services).myDrafts()) ?? []
+    }
+
+    private func open(_ d: ServerDraft) {
+        var draft = LocalDraft(siteID: services.site.id, contentID: d.objectId, parentLocationID: nil,
+                               classIdentifier: d.classIdentifier, className: d.classIdentifier, language: d.language, name: d.name)
+        draft.serverVersion = d.version
+        draft.fromServerDraft = true
+        draft.hasUnsentChanges = false
+        model.saveDraft(draft)
+        opened = draft.id
     }
 
     private func badge(_ text: String, _ symbol: String, _ color: Color) -> some View {
@@ -173,14 +216,14 @@ public struct CreateContentView: View {
     private func loadAllowed(parent: ContentItem) async {
         allowedClasses = nil
         guard model.currentCapabilities?.featureSets.contains("access") == true else { return }
-        if let answer = try? await services.operations.get("access/capabilities", query: ["nodeIds": String(parent.location.id)]),
+        if let answer = try? await services.operations.get("access/capabilities", query: ["nodeIds": String(parent.locationID)]),
            let node = answer["nodes"]?.arrayValue?.first {
             allowedClasses = Set(node["createClasses"]?.arrayValue?.compactMap(\.stringValue) ?? [])
         }
     }
 
     private func start(_ cls: ContentClass, parent: ContentItem) {
-        let draft = LocalDraft(siteID: services.site.id, parentLocationID: parent.location.id, classIdentifier: cls.identifier,
+        let draft = LocalDraft(siteID: services.site.id, parentLocationID: parent.locationID, classIdentifier: cls.identifier,
                                className: cls.name, language: language)
         model.saveDraft(draft)
         opened = draft.id
@@ -196,6 +239,7 @@ public struct ContentEditorView: View {
     let draftID: UUID
     @State private var editor: EditorModel?
     @State private var confirmDiscard = false
+    @State private var showingPreview = false
 
     public init(services: SiteServices, draftID: UUID) {
         self.services = services
@@ -227,6 +271,7 @@ public struct ContentEditorView: View {
                         if result != nil { dismiss() }
                     }
                     .onDisappear { editor.stop() }
+                    .sheet(isPresented: $showingPreview) { DraftPreview(editor: editor, site: services.site) }
             } else {
                 StateView(systemImage: "doc.questionmark", title: L10n.t("error_notfound_message"))
             }
@@ -265,6 +310,12 @@ public struct ContentEditorView: View {
             .disabled(editor.isWorking || editor.isLoading)
             .accessibilityIdentifier("editor.publish")
             Menu {
+                Button {
+                    Task { await editor.preview(); showingPreview = true }
+                } label: {
+                    Label(L10n.t("editor_preview_action"), systemImage: "eye")
+                }
+                .disabled(editor.isWorking || editor.isLoading)
                 Button(role: .destructive) { confirmDiscard = true } label: {
                     Label(L10n.t("editor_discard_action"), systemImage: "trash")
                 }
@@ -334,6 +385,54 @@ struct EditorForm: View {
             }
             .formStyle(.grouped)
             .readingColumn()
+        }
+    }
+}
+
+/// The draft through the reading renderers of R3, and the preview token the site issued for the saved version.
+struct DraftPreview: View {
+    let editor: EditorModel
+    let site: SiteDescriptor
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Tokens.Space.xl) {
+                    Text(editor.displayName).font(.largeTitle.weight(.bold))
+                    ForEach(editor.editableFields, id: \.identifier) { field in
+                        if let value = Self.display(editor.draft.values[field.identifier]) {
+                            FieldView(identifier: field.identifier, name: field.name, value: value, site: site,
+                                      imageAlias: "original", open: { _ in }, onImage: { _ in })
+                        }
+                    }
+                    if let token = editor.previewToken {
+                        Label(L10n.t("editor_preview_token_note"), systemImage: "key")
+                            .font(.footnote)
+                            .foregroundStyle(Tokens.textSecondary)
+                        Text(token).font(.caption.monospaced()).textSelection(.enabled).accessibilityIdentifier("preview.token")
+                    }
+                }
+                .padding(Tokens.Space.lg)
+                .readingColumn()
+            }
+            .navigationTitle(L10n.t("editor_preview_action"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.t("common_close_button")) { dismiss() } } }
+        }
+    }
+
+    static func display(_ value: EditorValue?) -> FieldValue? {
+        switch value {
+        case .text(let t)? where !t.isEmpty: return .text(t)
+        case .richText(let html)? where !html.isEmpty: return .richText(html: html, text: "")
+        case .integer(let i?)?: return .number(Double(i))
+        case .decimal(let d?)?: return .number(d)
+        case .boolean(let b)?: return .boolean(b)
+        case .date(let d?)?, .dateTime(let d?)?: return .date(d)
+        case .url(let u, let label)?: return URL(string: u).map { .link(url: $0, label: label.isEmpty ? nil : label) }
+        case .keywords(let k)? where !k.isEmpty: return .tags(k)
+        case .selection(let s)? where !s.isEmpty: return .selection(s)
+        default: return nil
         }
     }
 }
@@ -701,14 +800,14 @@ struct LocationPickerLevel: View {
                 }
             }
             Section {
-                ForEach(loader.items, id: \.location.id) { item in
+                ForEach(loader.items, id: \.locationID) { item in
                     NavigationLink {
-                        LocationPickerLevel(services: services, locationID: item.location.id, choose: choose)
+                        LocationPickerLevel(services: services, locationID: item.locationID, choose: choose)
                     } label: {
                         Text(item.name)
                     }
                     .onAppear {
-                        if item.location.id == loader.items.last?.location.id {
+                        if item.locationID == loader.items.last?.locationID {
                             Task { await loader.loadMore(reader: services.reader, location: locationID) }
                         }
                     }
@@ -732,7 +831,7 @@ struct ContentSearchPicker: View {
 
     var body: some View {
         NavigationStack {
-            List(search.results, id: \.location.id) { item in
+            List(search.results, id: \.locationID) { item in
                 Button {
                     choose(item)
                     dismiss()
@@ -819,7 +918,7 @@ struct TranslationsView: View {
     }
 
     private func translate(into code: String) {
-        var draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location.parentId,
+        var draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location?.parentId,
                                classIdentifier: content.classIdentifier, className: content.className, language: code,
                                name: content.name)
         draft.isTranslation = true
@@ -958,7 +1057,7 @@ public struct MediaUploadView: View {
             let image = queue[index]
             do {
                 let result = try await writer.uploadImage(data: image.data, fileName: image.fileName, mimeType: image.mimeType,
-                                                          parentID: folder.location.id, name: image.name,
+                                                          parentID: folder.locationID, name: image.name,
                                                           alt: image.decorative ? "" : image.alt, language: nil)
                 queue[index].state = result.status == .cancelled ? .failed(L10n.t("editor_cancelled_message")) : .done
             } catch {

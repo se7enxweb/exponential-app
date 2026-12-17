@@ -44,6 +44,12 @@ final class StubTransport: HTTPTransport, @unchecked Sendable {
     }
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        // OAuth discovery is not part of a canned conversation: an older kernel without the metadata document
+        let path = request.url?.path ?? ""
+        if path.hasPrefix("/.well-known/") || path.hasSuffix("/oauth/metadata") {
+            return (Data(#"{"error_message":"Not Found"}"#.utf8),
+                    HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: [:])!)
+        }
         let next = record(request)
         let canned = try next.get()
         let response = HTTPURLResponse(url: request.url!, statusCode: canned.status, httpVersion: "HTTP/1.1", headerFields: canned.headers)!

@@ -152,8 +152,8 @@ public struct ContentRow: View {
                 HStack(spacing: Tokens.Space.xs) {
                     Text(item.className)
                     Text(verbatim: "·").accessibilityHidden(true)
-                    Text(item.modified, format: .dateTime.day().month(.abbreviated).year())
-                    if showHidden && (item.location.hidden || item.location.invisible) {
+                    Text(item.modifiedDate, format: .dateTime.day().month(.abbreviated).year())
+                    if showHidden && (item.isHidden || item.isInvisible) {
                         Label(L10n.t("content_hidden_badge"), systemImage: "eye.slash")
                             .labelStyle(.titleAndIcon)
                             .foregroundStyle(Tokens.warning)
@@ -204,7 +204,7 @@ public struct ContentCard: View {
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
                 }
-                Text(item.published, format: .dateTime.day().month(.wide).year())
+                Text(item.publishedDate, format: .dateTime.day().month(.wide).year())
                     .font(.footnote)
                     .foregroundStyle(Tokens.textSecondary)
             }
@@ -224,17 +224,17 @@ public enum ContentPresentation {
 
     public static func firstImage(of item: ContentItem) -> FieldValue.ImageValue? {
         for key in imageFields {
-            if let value = item.fields[key], case .image(let image)? = FieldInterpreter.interpret(value) { return image }
+            if let value = item.fieldMap[key], case .image(let image)? = FieldInterpreter.interpret(value) { return image }
         }
-        for key in item.fields.keys.sorted() {
-            if case .image(let image)? = FieldInterpreter.interpret(item.fields[key]!) { return image }
+        for key in item.fieldMap.keys.sorted() {
+            if case .image(let image)? = FieldInterpreter.interpret(item.fieldMap[key]!) { return image }
         }
         return nil
     }
 
     public static func summary(of item: ContentItem) -> String? {
         for key in summaryFields {
-            guard let value = item.fields[key], let interpreted = FieldInterpreter.interpret(value) else { continue }
+            guard let value = item.fieldMap[key], let interpreted = FieldInterpreter.interpret(value) else { continue }
             switch interpreted {
             case .richText(_, let text):
                 let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -255,13 +255,17 @@ public enum ContentPresentation {
             order = contentClass.fields.map { ($0.identifier, $0.name, $0.datatype) }
         } else {
             let keys = body.map(JSONFieldOrder.fieldKeys(in:)) ?? []
-            let known = keys.isEmpty ? item.fields.keys.sorted() : keys
+            let known = keys.isEmpty ? item.fieldMap.keys.sorted() : keys
             order = known.map { ($0, FieldInterpreter.humanize($0), nil) }
         }
         let titleKeys: Set<String> = ["title", "name", "headline", "short_name", "short_title"]
         return order.compactMap { identifier, name, datatype in
-            guard !readerHiddenFieldIdentifiers.contains(identifier), let raw = item.fields[identifier],
-                  let value = FieldInterpreter.interpret(raw, datatype: datatype) else { return nil }
+            // eztags: the structured <field>_tags of 6.0.15 wins over the raw string; the _tags key itself is not a field
+            if identifier.hasSuffix("_tags"), item.fieldMap[String(identifier.dropLast(5))] != nil { return nil }
+            guard !readerHiddenFieldIdentifiers.contains(identifier),
+                  let raw = item.fieldMap[identifier + "_tags"].flatMap({ $0.arrayValue == nil ? nil : $0 }) ?? item.fieldMap[identifier],
+                  let value = FieldInterpreter.interpret(raw, datatype: item.fieldMap[identifier + "_tags"]?.arrayValue == nil ? datatype : nil)
+            else { return nil }
             // the title is the screen's title already
             if titleKeys.contains(identifier), case .text(let t) = value, t == item.name { return nil }
             return (identifier, name, value)
