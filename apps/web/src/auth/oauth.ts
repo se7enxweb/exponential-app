@@ -2,7 +2,7 @@
 // OAuth 2 authorization code flow with PKCE for a public client (spec section 6).
 import type { SiteConfig } from '../config/config';
 import { AppError } from '../api/errors';
-import { apiOrigin } from '../api/site';
+import { apiOrigin, publicOrigin } from '../api/site';
 import { challengeS256, createState, createVerifier } from './pkce';
 
 export const DEFAULT_CLIENT_ID = 'exponential-app';
@@ -42,7 +42,21 @@ export interface AuthServer {
 /** The reason `beginSignIn` gives for a site that offers no sign-in for apps (no discovery document, no PKCE). */
 export const NO_APP_SIGN_IN = 'no_app_sign_in';
 
-const DISCOVERY_PATHS = ['/.well-known/oauth-authorization-server', '/api/auth/v1/oauth/metadata'];
+/** An address on the site's own host, over https (or http when the site itself is http) */
+function sameSite(address: string, site: SiteConfig): boolean {
+  let url: URL;
+  let own: URL;
+  try {
+    url = new URL(address);
+    own = new URL(publicOrigin(site));
+  } catch {
+    return false;
+  }
+  if (url.host !== own.host) return false;
+  return url.protocol === 'https:' || (url.protocol === 'http:' && own.protocol === 'http:');
+}
+
+const DISCOVERY_PATHS =['/.well-known/oauth-authorization-server', '/api/auth/v1/oauth/metadata'];
 
 /**
  * Reads the site's authorization server metadata: /.well-known/oauth-authorization-server, else the same document
@@ -72,7 +86,8 @@ export async function discoverAuthServer(site: SiteConfig, fetchImpl: typeof fet
     }
     const endpoint = json.authorization_endpoint;
     const methods = json.code_challenge_methods_supported;
-    if (typeof endpoint !== 'string' || !/^https?:\/\//.test(endpoint)) continue;
+    // the sign-in page must be the site's own: a wrong or tampered document cannot send the PKCE request elsewhere
+    if (typeof endpoint !== 'string' || !sameSite(endpoint, site)) continue;
     if (!Array.isArray(methods) || !methods.includes('S256')) continue;
     return { authorizationEndpoint: endpoint };
   }

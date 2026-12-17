@@ -20,9 +20,9 @@ function metadata(document: Record<string, unknown> = { authorization_endpoint: 
 
 describe('OAuth discovery', () => {
   it('reads the authorization address from /.well-known first', async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ authorization_endpoint: 'https://demo.example.com/custom/authorize', code_challenge_methods_supported: ['S256'] }), { status: 200 }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ authorization_endpoint: 'https://demo.example.com/custom/authorize', code_challenge_methods_supported: ['S256'] }), { status: 200 }));
     const url = new URL(await beginSignIn(site, { returnTo: '/', keepSignedIn: false }, new MemoryStorage(), fetchMock as unknown as typeof fetch));
-    expect(fetchMock.mock.calls[0][0]).toBe('https://demo.example.com/.well-known/oauth-authorization-server');
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://demo.example.com/.well-known/oauth-authorization-server');
     expect(url.origin + url.pathname).toBe('https://demo.example.com/custom/authorize');
   });
 
@@ -32,7 +32,7 @@ describe('OAuth discovery', () => {
         ? new Response('<html>not found</html>', { status: 404 })
         : new Response(JSON.stringify({ authorization_endpoint: 'https://demo.example.com/oauth/authorize', code_challenge_methods_supported: ['S256'] }), { status: 200 }));
     await expect(discoverAuthServer(site, fetchMock as unknown as typeof fetch)).resolves.toEqual({ authorizationEndpoint: 'https://demo.example.com/oauth/authorize' });
-    expect(fetchMock.mock.calls[1][0]).toBe('https://demo.example.com/api/auth/v1/oauth/metadata');
+    expect(fetchMock.mock.calls[1]![0]).toBe('https://demo.example.com/api/auth/v1/oauth/metadata');
   });
 
   it('refuses a site without sign-in for apps before the user leaves the app', async () => {
@@ -40,6 +40,10 @@ describe('OAuth discovery', () => {
     const notFound = vi.fn(async () => new Response('not found', { status: 404 })) as unknown as typeof fetch;
     await expect(beginSignIn(site, { returnTo: '/', keepSignedIn: false }, storage, notFound)).rejects.toMatchObject({ kind: 'disabled', detail: NO_APP_SIGN_IN });
     expect(storage.length).toBe(0);
+  });
+
+  it('refuses a sign-in address on another host', async () => {
+    await expect(discoverAuthServer(site, metadata({ authorization_endpoint: 'https://elsewhere.example.net/oauth/authorize', code_challenge_methods_supported: ['S256'] }))).resolves.toBeNull();
   });
 
   it('refuses a site that does not offer PKCE with S256', async () => {
