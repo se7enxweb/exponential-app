@@ -81,7 +81,7 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=$PWD/apps/haiku/cmake/haiku-cross.cmake -DHAIKU_ARCH=${{ matrix.arch }} \
             -DEXP_BUILD_INFO=$PWD/build_info.json
       - name: Build (the app, and its sources preprocessed for the catalogs)
-        run: cmake --build build -j 4
+        run: cmake --build build -j 4 -- -k 0
       - name: The app is a Haiku binary on the system's kits
         run: |
           file -L build/Exponential

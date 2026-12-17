@@ -15,6 +15,7 @@
 #include <Directory.h>
 #include <File.h>
 #include <FindDirectory.h>
+#include <InterfaceDefs.h>
 #include <Key.h>
 #include <KeyStore.h>
 #include <Mime.h>
