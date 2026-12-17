@@ -102,6 +102,8 @@
   "auth_continue_to_site": "Weiter zu {host}",
   "auth_keep_signed_in": "In diesem Tab angemeldet bleiben",
   "auth_keep_signed_in_help": "Sie bleiben beim Neuladen angemeldet. Nach dem Schließen des Tabs wird nichts gespeichert.",
+  "auth_no_app_sign_in_body": "{host} bietet noch keine Anmeldung für Apps an. Dafür braucht die Website Exponential 6.0.15 oder neuer mit OAuth für Apps, und diese App muss als öffentlicher Client registriert sein. Sie können weiterhin einen persönlichen API-Schlüssel verwenden (unten).",
+  "auth_no_app_sign_in_title": "Diese Website bietet noch keine Anmeldung für Apps an",
   "auth_sign_in": "Anmelden",
   "auth_sign_in_intro": "Sie melden sich direkt bei {host} an, auf der eigenen Anmeldeseite. Die App sieht Ihr Passwort nie.",
   "auth_sign_in_title": "Bei {site} anmelden",

@@ -34,8 +34,80 @@ export function clientIdOf(site: SiteConfig): string {
   return site.oauth?.clientId || DEFAULT_CLIENT_ID;
 }
 
-/** Builds the authorization address and remembers the verifier for the callback (sessionStorage, this tab only). */
-export async function beginSignIn(site: SiteConfig, options: { returnTo: string; keepSignedIn: boolean }, storage: Storage = sessionStorage): Promise<string> {
+/** The authorization server of a site, from its discovery document (RFC 8414). */
+export interface AuthServer {
+  authorizationEndpoint: string;
+}
+
+/** The reason `beginSignIn` gives for a site that offers no sign-in for apps (no discovery document, no PKCE). */
+export const NO_APP_SIGN_IN = 'no_app_sign_in';
+
+/** An address on the site's own host, over https (or http when the site itself is http) */
+function sameSite(address: string, site: SiteConfig): boolean {
+  let url: URL;
+  let own: URL;
+  try {
+    url = new URL(address);
+    own = new URL(publicOrigin(site));
+  } catch {
+    return false;
+  }
+  if (url.host !== own.host) return false;
+  return url.protocol === 'https:' || (url.protocol === 'http:' && own.protocol === 'http:');
+}
+
+const DISCOVERY_PATHS =['/.well-known/oauth-authorization-server', '/api/auth/v1/oauth/metadata'];
+
+/**
+ * Reads the site's authorization server metadata: /.well-known/oauth-authorization-server, else the same document
+ * below the API (a site whose web server does not pass /.well-known/ on). Returns null when the site has neither or
+ * does not offer PKCE with S256: sites before Exponential 6.0.15 have no sign-in for public apps, and sending the
+ * user to /oauth/authorize there only ends on a bare "400 Bad Request". Throws a network error when the site could
+ * not be reached at all.
+ */
+export async function discoverAuthServer(site: SiteConfig, fetchImpl: typeof fetch = fetch): Promise<AuthServer | null> {
+  let reached = false;
+  let lastCause: unknown = null;
+  for (const path of DISCOVERY_PATHS) {
+    let response: Response;
+    try {
+      response = await fetchImpl(`${apiOrigin(site)}${path}`, { headers: { Accept: 'application/json' } });
+    } catch (cause) {
+      lastCause = cause;
+      continue;
+    }
+    reached = true;
+    if (!response.ok) continue;
+    let json: Record<string, unknown>;
+    try {
+      json = (await response.json()) as Record<string, unknown>;
+    } catch {
+      continue;
+    }
+    const endpoint = json.authorization_endpoint;
+    const methods = json.code_challenge_methods_supported;
+    // the sign-in page must be the site's own: a wrong or tampered document cannot send the PKCE request elsewhere
+    if (typeof endpoint !== 'string' || !sameSite(endpoint, site)) continue;
+    if (!Array.isArray(methods) || !methods.includes('S256')) continue;
+    return { authorizationEndpoint: endpoint };
+  }
+  if (!reached) throw new AppError('network', { cause: lastCause });
+  return null;
+}
+
+/**
+ * Builds the authorization address and remembers the verifier for the callback (sessionStorage, this tab only).
+ * The address comes from the site's discovery document; a site without one is refused with
+ * AppError('disabled', { detail: NO_APP_SIGN_IN }) before the user leaves the app.
+ */
+export async function beginSignIn(
+  site: SiteConfig,
+  options: { returnTo: string; keepSignedIn: boolean },
+  storage: Storage = sessionStorage,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string> {
+  const server = await discoverAuthServer(site, fetchImpl);
+  if (!server) throw new AppError('disabled', { detail: NO_APP_SIGN_IN });
   const verifier = createVerifier(64);
   const state = createState();
   const challenge = await challengeS256(verifier);
@@ -50,7 +122,7 @@ export async function beginSignIn(site: SiteConfig, options: { returnTo: string;
     createdAt: Date.now(),
   };
   storage.setItem(PENDING_KEY, JSON.stringify(pending));
-  const url = new URL(`${publicOrigin(site)}/oauth/authorize`);
+  const url = new URL(server.authorizationEndpoint);
   url.search = new URLSearchParams({
     response_type: 'code',
     client_id: pending.clientId,
