@@ -48,16 +48,12 @@ parts:
   exponentialcms-client-qt:
     plugin: cmake
     source: https://github.com/se7enxweb/exponentialcms-client-qt.git
-    source-tag: v0.0.1
+    source-tag: v0.0.2
     source-subdir: client
     cmake-parameters:
       - -DCMAKE_INSTALL_PREFIX=/usr
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
-    # The client's own install rule names no headers (HEADER_FILES is empty in v0.0.1): install them here.
-    override-build: |
-      craftctl default
-      install -Dm644 -t "$CRAFT_PART_INSTALL/usr/include/ExponentialClient" "$CRAFT_PART_SRC_WORK"/*.h
     prime: ['-usr/include', '-usr/lib/*/cmake', '-usr/lib/*.a', '-usr/lib/cmake']
 
   qtkeychain:

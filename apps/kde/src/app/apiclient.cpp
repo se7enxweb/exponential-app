@@ -165,28 +165,22 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
         case ContentOp::Version: {
             auto *api = new ExpContractApi();
             configure(api, m_nam, baseUrl, token, sa);
-            if (!c.ifNoneMatch.isEmpty())
-                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpContractApi::getVersionSignalFull, &ExpContractApi::getVersionSignalErrorFull, cb);
-            api->getVersion();
+            api->getVersion(inm);
             break;
         }
         case ContentOp::Classes: {
             auto *api = new ExpClassesApi();
             configure(api, m_nam, baseUrl, token, sa);
-            if (!c.ifNoneMatch.isEmpty())
-                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpClassesApi::listClassesSignalFull, &ExpClassesApi::listClassesSignalErrorFull, cb);
-            api->listClasses();
+            api->listClasses(inm);
             break;
         }
         case ContentOp::Class: {
             auto *api = new ExpClassesApi();
             configure(api, m_nam, baseUrl, token, sa);
-            if (!c.ifNoneMatch.isEmpty())
-                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpClassesApi::getClassSignalFull, &ExpClassesApi::getClassSignalErrorFull, cb);
-            api->getClass(c.identifier);
+            api->getClass(c.identifier, inm);
             break;
         }
         case ContentOp::Content: {
@@ -206,29 +200,25 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
         case ContentOp::Children: {
             auto *api = new ExpContentApi();
             configure(api, m_nam, baseUrl, token, sa);
-            if (!c.ifNoneMatch.isEmpty())
-                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpContentApi::listChildrenSignalFull, &ExpContentApi::listChildrenSignalErrorFull, cb);
             api->listChildren(qint32(c.id), lang, aliases, opt<qint32>(c.limit, c.limit > 0), opt<qint32>(c.offset, c.offset > 0),
                               OptionalParam<QString>(), opt(c.sort, !c.sort.isEmpty()), opt(c.order, !c.order.isEmpty()),
-                              opt(c.classes, !c.classes.isEmpty()), OptionalParam<qint32>());
+                              opt(c.classes, !c.classes.isEmpty()), OptionalParam<qint32>(), inm);
             break;
         }
         case ContentOp::Resolve: {
             auto *api = new ExpContentApi();
             configure(api, m_nam, baseUrl, token, sa);
             wire(api, &ExpContentApi::resolvePathSignalFull, &ExpContentApi::resolvePathSignalErrorFull, cb);
-            api->resolvePath(c.identifier, lang, aliases, inm);
+            api->resolvePath(OptionalParam<QString>(c.identifier), OptionalParam<QString>(), lang, aliases, inm); // urlAlias (path is deprecated)
             break;
         }
         case ContentOp::Search: {
             auto *api = new ExpContentApi();
             configure(api, m_nam, baseUrl, token, sa);
-            if (!c.ifNoneMatch.isEmpty())
-                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpContentApi::searchSignalFull, &ExpContentApi::searchSignalErrorFull, cb);
             api->search(c.q, opt(c.classes, !c.classes.isEmpty()), opt<qint32>(qint32(c.parent), c.parent > 0), lang, aliases,
-                        opt<qint32>(c.limit, c.limit > 0), opt<qint32>(c.offset, c.offset > 0), OptionalParam<QString>());
+                        opt<qint32>(c.limit, c.limit > 0), opt<qint32>(c.offset, c.offset > 0), OptionalParam<QString>(), inm);
             break;
         }
         }

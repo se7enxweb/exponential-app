@@ -117,7 +117,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/content/v1/version":
             return self.send_json(200, fixture("version.json"), {"X-Exponential-Schema": "da5fb4df49c5"})
         if path == "/api/content/v1/resolve":
-            if q.get("path", [""])[0] in ("/", ""):
+            alias = q.get("urlAlias", q.get("path", [""]))[0]  # urlAlias since 6.0.15, path before
+            if alias in ("/", ""):
                 return self.with_etag(fixture("root.json"), '"root-1"')
             return self.problem(404, "not_found", "Not found")
         if path == "/api/content/v1/locations/2":

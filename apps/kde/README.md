@@ -80,7 +80,7 @@ cmake -S apps/kde -B build -G Ninja && cmake --build build && ctest --test-dir b
 ./build/bin/exponential-app-kde
 ```
 
-The generated client is found with `find_package(ExponentialClient)` or fetched (tag v0.0.1) at configure time.
+The generated client is found with `find_package(ExponentialClient)` or fetched (tag v0.0.2) at configure time.
 
 Flatpak: `flatpak-builder --user --install build-flatpak apps/kde/packaging/flatpak/earth.exponential.AppKde.json`.
 Snap (from the repository root): `cp apps/kde/packaging/snap/snapcraft.yaml . && snapcraft`.

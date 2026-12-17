@@ -68,12 +68,9 @@
                 {
                     "type": "git",
                     "url": "https://github.com/se7enxweb/exponentialcms-client-qt.git",
-                    "tag": "v0.0.1",
-                    "commit": "b6c2f248e87b1e4221fa3a784ef0df7280757553"
+                    "tag": "v0.0.2",
+                    "commit": "d956c6ea8e34f254f0566b0c2a3010ef0b643df6"
                 }
-            ],
-            "post-install": [
-                "install -Dm644 -t /app/include/ExponentialClient *.h"
             ]
         },
         {

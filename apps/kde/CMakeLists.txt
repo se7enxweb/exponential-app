@@ -25,13 +25,13 @@ if(NOT ExponentialClient_FOUND)
     include(FetchContent)
     FetchContent_Declare(exponentialcms_client_qt
         GIT_REPOSITORY https://github.com/se7enxweb/exponentialcms-client-qt.git
-        GIT_TAG v0.0.1
+        GIT_TAG v0.0.2
         GIT_SHALLOW TRUE
         SOURCE_SUBDIR client
         EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(exponentialcms_client_qt)
     set_target_properties(ExponentialClient PROPERTIES POSITION_INDEPENDENT_CODE ON)
-    message(STATUS "exponentialcms-client-qt: fetched v0.0.1")
+    message(STATUS "exponentialcms-client-qt: fetched v0.0.2")
 endif()
 
 include(KDEInstallDirs)

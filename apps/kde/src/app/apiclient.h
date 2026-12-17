@@ -44,7 +44,7 @@ struct ContentCall {
     int limit = 0, offset = 0;
     QString sort, order;
     qint64 parent = 0;      // Search below a location
-    QByteArray ifNoneMatch; // every operation: the contract of Exponential 6.0.15 takes If-None-Match on lists too
+    QByteArray ifNoneMatch; // every operation (client v0.0.2: an If-None-Match parameter on each cacheable read)
     /** The canonical path + query, used as the cache key. */
     QString cacheKeyPath() const;
 };
