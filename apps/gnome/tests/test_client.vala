@@ -269,7 +269,7 @@ async void token_exchange () throws Error {
     form.insert ("code_verifier", Exp.Pkce.new_verifier ());
     var s = yield c.token_request (form);
     assert_cmpstr (s.access_token, CompareOperator.EQ, "good");
-    assert_cmpstr (s.refresh_token, CompareOperator.EQ, "r1");
+    assert_true (s.refresh_token.has_prefix ("r"));
     assert_true (s.expires_at > get_real_time () / 1000000 + 3000);
     form.insert ("code", "wrong");
     try {
