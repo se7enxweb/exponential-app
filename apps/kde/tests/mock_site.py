@@ -117,7 +117,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/content/v1/version":
             return self.send_json(200, fixture("version.json"), {"X-Exponential-Schema": "da5fb4df49c5"})
         if path == "/api/content/v1/resolve":
-            alias = q.get("urlAlias", q.get("path", [""]))[0]  # urlAlias since 6.0.15, path before
+            # Like a kernel before 6.0.15: path is required; urlAlias wins where it is known.
+            if "path" not in q:
+                return self.problem(400, "invalid_parameter", "path is required")
+            alias = q.get("urlAlias", q["path"])[0]
             if alias in ("/", ""):
                 return self.with_etag(fixture("root.json"), '"root-1"')
             return self.problem(404, "not_found", "Not found")
