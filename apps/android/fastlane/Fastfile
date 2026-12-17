@@ -1,0 +1,40 @@
+# Exponential for Android (native): Google Play uploads. These lanes check the listing or upload to internal
+# testing as a draft only. Nothing is submitted for review: that is the owner's decision in the Play Console
+# (store/OWNER-CHECKLIST.md, section C2).
+#
+#   cd apps/android && bundle exec fastlane android validate                 (checks the EN/DE listing, uploads nothing)
+#   cd apps/android && bundle exec fastlane android listing                  (uploads the EN/DE listing texts only)
+#   cd apps/android && bundle exec fastlane android internal aab=<path.aab>  (internal track, draft)
+
+default_platform(:android)
+
+platform :android do
+  desc "Check the listing texts against Google Play without changing anything"
+  lane :validate do
+    upload_to_play_store(
+      validate_only: true,
+      skip_upload_apk: true, skip_upload_aab: true, skip_upload_changelogs: false,
+      skip_upload_images: true, skip_upload_screenshots: true,
+      metadata_path: "./fastlane/metadata/android",
+    )
+  end
+
+  desc "Upload the EN/DE listing texts (no build, no review)"
+  lane :listing do
+    upload_to_play_store(
+      skip_upload_apk: true, skip_upload_aab: true,
+      skip_upload_images: true, skip_upload_screenshots: true,
+      metadata_path: "./fastlane/metadata/android",
+    )
+  end
+
+  desc "Upload an AAB to the internal testing track as a draft, with the listing texts"
+  lane :internal do |options|
+    upload_to_play_store(
+      track: "internal",
+      release_status: "draft",
+      aab: options[:aab],
+      metadata_path: "./fastlane/metadata/android",
+    )
+  end
+end

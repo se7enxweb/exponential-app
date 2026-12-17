@@ -388,6 +388,34 @@
           "maximum": 65535
         }
       }
+    },
+    "android": {
+      "type": "object",
+      "description": "The separate native Android app (Kotlin and Jetpack Compose, its own Google Play listing). Defaults: app.bundleId + '.android', app.urlScheme + '.android', app.name + ' for Android'.",
+      "properties": {
+        "applicationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+        },
+        "deepLinkScheme": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9+.-]*$"
+        },
+        "displayName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 50
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": [

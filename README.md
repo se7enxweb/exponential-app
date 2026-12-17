@@ -38,6 +38,7 @@ configuration and an About screen that leads to the documentation on
 | Exponential for Windows | Windows 10 and 11 | WinUI 3 / C# | [apps/windows](apps/windows) | `windows-v*` |
 | Exponential for KDE | Linux (KDE Plasma) | Qt 6 / QML / Kirigami | [apps/kde](apps/kde) | `linux-v*` |
 | Exponential for GNOME | Linux (GNOME) | GTK 4 / libadwaita / Vala | [apps/gnome](apps/gnome) | `linux-v*` |
+| Exponential for Android | Android phones, foldables, tablets | Kotlin / Jetpack Compose | [apps/android](apps/android) | `android-v*` |
 | Exponential for Haiku | Haiku | C++ on Haiku's own kits (Interface, Network, Locale) | [apps/haiku](apps/haiku) | `haiku-v*` |
 
 **Try it online:** the [Flutter web app](https://se7enxweb.github.io/exponential-app/) and the

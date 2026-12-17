@@ -1,0 +1,35 @@
+Exponential für Android ist die native Android-App von Exponential, gebaut mit Kotlin und Jetpack Compose. Sie folgt der Plattform: Material-You-Farben, die Zurück-Geste, TalkBack, große Schrift und ein Layout für Smartphones, Foldables und Tablets.
+
+Exponential bringt jede Exponential-Website auf Ihr Smartphone, Tablet, Ihren Desktop und in den Browser. Eine App mit drei Modi.
+
+LESEN
+• Den gesamten Inhaltsbaum einer Website durchsuchen, mit Navigationspfad
+• Formatierter Text, Bilder mit Zoom, Dateien, Links, Karten und verwandte Inhalte, nativ dargestellt
+• Schnelle Suche mit Filtern und letzten Suchen
+• Lesezeichen und Links zum Teilen, die für alle funktionieren
+• Offline lesen: Alles Gelesene bleibt verfügbar, und Sie können Artikel dauerhaft behalten
+• Mehrere Websites nebeneinander
+
+BEARBEITEN (Anmeldung mit Ihrem Konto der Website)
+• Inhalte überall dort erstellen, wo Sie dürfen: erst den Ort, dann die Art wählen
+• Ein Formular aus der Inhaltsklasse, mit einem passenden Editor für jede Art von Feld: Text, formatierter Text, Zahlen, Daten, Links, Auswahlen, Schlagwörter, verwandte Inhalte, Bilder und Dateien
+• Entwürfe speichern und veröffentlichen; hat jemand anderes zuerst veröffentlicht, entscheiden Sie
+• Fotos mit Alternativtext hochladen
+• Orte, Übersetzungen und Versionsverlauf mit Vergleich Feld für Feld
+
+BETREIBEN (für die Administration)
+• Übersicht mit Systemzustand, wartenden Freigaben, ungelesenen Benachrichtigungen und Veröffentlichungsstatistik
+• Inhalte freigeben oder ablehnen, kommentieren
+• Benachrichtigungen, Benutzersuche, Cache leeren, Systemstatus
+
+Die App bietet nur, was Ihre Website anbietet. Sie zeigt nie einen Bildschirm, der nicht funktionieren kann, und erklärt, wie die Administration eine Funktion einschaltet.
+
+FÜR ALLE GEMACHT
+• Bildschirmleser, Text bis 200 %, hoher Kontrast, hell und dunkel
+• Deutsch und Englisch
+• Ihr Passwort geben Sie nur auf der Anmeldeseite Ihrer Website ein
+
+FREIE SOFTWARE
+Exponential ist freie Software unter der GNU General Public License v2.0 oder später. Die App erhebt keine Daten und enthält kein Tracking. Organisationen können sie mit einer einzigen Konfigurationsdatei an ihre Marke anpassen.
+
+Benötigt eine Website mit Exponential 6.0.15 oder neuer und eingeschalteter Inhalts-API.
