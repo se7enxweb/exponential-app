@@ -14,6 +14,16 @@ Kirigami.ScrollablePage {
 
     title: i18nc("@title", "My Drafts")
 
+    // G3 closed: the user's drafts on the site (editorial/my-drafts), next to the ones only on this computer
+    property Query siteDrafts: Caps.sets.indexOf("editorial") >= 0 && Auth.signedIn ? Repo.operation("GET", "/editorial/my-drafts", { limit: 50 }) : null
+    readonly property var onSite: {
+        if (!siteDrafts || !siteDrafts.data || !siteDrafts.data.items) return [];
+        const local = [];
+        for (let i = 0; i < Drafts.count; ++i) local.push(Drafts.data(Drafts.index(i, 0), Qt.UserRole + 2));
+        return siteDrafts.data.items.filter(d => local.indexOf(d.objectId) < 0);
+    }
+    function refresh() { if (siteDrafts) siteDrafts.refresh(); }
+
     actions: [
         Kirigami.Action {
             icon.name: "document-new"
@@ -56,6 +66,32 @@ Kirigami.ScrollablePage {
         id: list
         model: Drafts
         Accessible.name: page.title
+
+        footer: ColumnLayout {
+            width: list.width
+            spacing: 0
+            visible: page.onSite.length > 0
+            Kirigami.ListSectionHeader {
+                Layout.fillWidth: true
+                text: i18nc("@title:group", "On the Site")
+            }
+            Repeater {
+                model: page.onSite
+                delegate: QQC2.ItemDelegate {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    objectName: "site-draft"
+                    icon.name: "document-edit"
+                    text: modelData.name || i18nc("@info:placeholder", "Untitled")
+                    Accessible.name: text + ", " + i18nc("@info accessible", "draft on the site")
+                    onClicked: applicationWindow().openEdit({ contentId: modelData.objectId, version: modelData.version,
+                                                              language: modelData.language || "" }, page)
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.text: [Repo.classMap[modelData.classIdentifier] ? Repo.classMap[modelData.classIdentifier].name : modelData.classIdentifier,
+                                        modelData.language, i18nc("@info %1 version", "version %1", modelData.version)].filter(s => s).join(" · ")
+                }
+            }
+        }
 
         delegate: QQC2.ItemDelegate {
             id: row
@@ -116,7 +152,7 @@ Kirigami.ScrollablePage {
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: list.count === 0
+            visible: list.count === 0 && page.onSite.length === 0
             icon.name: "document-edit"
             text: i18nc("@info:placeholder", "No drafts")
             explanation: i18nc("@info", "Drafts you create or edit in the app appear here.")

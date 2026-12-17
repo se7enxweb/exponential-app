@@ -3,6 +3,7 @@
 #include "oauth.h"
 #include "pkce.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QUrlQuery>
@@ -15,7 +16,8 @@ QByteArray TokenSet::toJson() const
                   {QStringLiteral("refreshToken"), refreshToken},
                   {QStringLiteral("expiresAt"), expiresAt.isValid() ? expiresAt.toString(Qt::ISODate) : QString()},
                   {QStringLiteral("apiKey"), isApiKey},
-                  {QStringLiteral("sessionId"), sessionId}};
+                  {QStringLiteral("sessionId"), sessionId},
+                  {QStringLiteral("tokenEndpoint"), tokenEndpoint}};
     return QJsonDocument(o).toJson(QJsonDocument::Compact);
 }
 
@@ -30,12 +32,61 @@ TokenSet TokenSet::fromJson(const QByteArray &json)
         t.expiresAt = QDateTime::fromString(exp, Qt::ISODate);
     t.isApiKey = o.value(QStringLiteral("apiKey")).toBool();
     t.sessionId = o.value(QStringLiteral("sessionId")).toString();
+    t.tokenEndpoint = o.value(QStringLiteral("tokenEndpoint")).toString();
     return t;
+}
+
+ServerMetadata ServerMetadata::defaults(const QString &baseUrl)
+{
+    ServerMetadata m;
+    m.issuer = baseUrl;
+    m.authorizationEndpoint = baseUrl + QStringLiteral("/oauth/authorize");
+    m.tokenEndpoint = baseUrl + QStringLiteral("/api/auth/v1/oauth/token");
+    return m;
+}
+
+ServerMetadata ServerMetadata::fromJson(const QByteArray &json, const QString &baseUrl)
+{
+    auto m = defaults(baseUrl);
+    const auto o = QJsonDocument::fromJson(json).object();
+    const auto auth = o.value(QStringLiteral("authorization_endpoint")).toString();
+    const auto token = o.value(QStringLiteral("token_endpoint")).toString();
+    // Only https endpoints (http only on the loopback of a test site) are taken from the document.
+    const auto acceptable = [](const QString &u) {
+        const QUrl url(u);
+        return url.isValid() && (url.scheme() == QStringLiteral("https")
+                                 || (url.scheme() == QStringLiteral("http") && (url.host() == QStringLiteral("127.0.0.1") || url.host() == QStringLiteral("::1"))));
+    };
+    if (auth.isEmpty() || token.isEmpty() || !acceptable(auth) || !acceptable(token))
+        return m;
+    m.found = true;
+    m.issuer = o.value(QStringLiteral("issuer")).toString(baseUrl);
+    m.authorizationEndpoint = auth;
+    m.tokenEndpoint = token;
+    const auto methods = o.value(QStringLiteral("code_challenge_methods_supported")).toArray();
+    m.s256 = methods.isEmpty() || methods.contains(QStringLiteral("S256"));
+    m.loopbackAnyPort = o.value(QStringLiteral("exp_loopback_redirect_any_port")).toBool();
+    m.refreshTokenRotation = o.value(QStringLiteral("exp_refresh_token_rotation")).toBool();
+    return m;
+}
+
+QList<QUrl> metadataUrls(const QString &baseUrl)
+{
+    // The document lives at the root of the host (RFC 8414); a site below a path also serves the REST copy.
+    const QUrl base(baseUrl);
+    QUrl root = base;
+    root.setPath(QStringLiteral("/.well-known/oauth-authorization-server"));
+    return {root, QUrl(baseUrl + QStringLiteral("/api/auth/v1/oauth/metadata"))};
+}
+
+QString loopbackRedirect(quint16 port)
+{
+    return QStringLiteral("http://127.0.0.1:%1/oauth/callback").arg(port);
 }
 
 QUrl authorizeUrl(const Pending &p)
 {
-    QUrl url(p.baseUrl + QStringLiteral("/oauth/authorize"));
+    QUrl url(p.authorizationEndpoint.isEmpty() ? p.baseUrl + QStringLiteral("/oauth/authorize") : p.authorizationEndpoint);
     QUrlQuery q;
     q.addQueryItem(QStringLiteral("response_type"), QStringLiteral("code"));
     q.addQueryItem(QStringLiteral("client_id"), p.clientId);

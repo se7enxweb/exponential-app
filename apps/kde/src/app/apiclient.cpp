@@ -364,6 +364,33 @@ void ApiClient::graphql(const QString &siteId, const QString &document, const QV
     });
 }
 
+void ApiClient::putFile(const QUrl &url, const QHash<QByteArray, QByteArray> &headers, const QString &path, Callback done)
+{
+    auto *file = new QFile(path);
+    if (!url.isValid() || !file->open(QIODevice::ReadOnly)) {
+        delete file;
+        Response r;
+        r.error.kind = ApiError::BadInput;
+        r.error.code = QStringLiteral("file_unreadable");
+        done(r);
+        return;
+    }
+    QNetworkRequest req(url);
+    req.setTransferTimeout(120000);
+    for (auto it = headers.begin(); it != headers.end(); ++it)
+        req.setRawHeader(it.key(), it.value());
+    auto *reply = m_nam->put(req, file);
+    file->setParent(reply);
+    connect(reply, &QNetworkReply::finished, this, [reply, done] {
+        reply->deleteLater();
+        Response r;
+        r.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        r.body = reply->readAll();
+        r.error = ApiError::fromHttp(r.status, r.body, reply->rawHeader("X-Request-Id"), reply->rawHeader("Retry-After"));
+        done(r);
+    });
+}
+
 QString ApiClient::document(const QString &operationName)
 {
     static const QHash<QString, QString> documents = [] {

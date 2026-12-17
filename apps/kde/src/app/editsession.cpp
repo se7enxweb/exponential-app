@@ -1,11 +1,15 @@
 // SPDX-FileCopyrightText: 2026 7x and the Exponential contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "editsession.h"
+#include "capabilities.h"
 #include "draftstore.h"
 #include "repository.h"
 #include "core/fieldcodec.h"
 
+#include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QMimeDatabase>
 #include <QJsonObject>
 #include <QPointer>
 #include <QUuid>
@@ -14,6 +18,7 @@ namespace Exp {
 
 Repository *EditSession::s_repository = nullptr;
 DraftStore *EditSession::s_drafts = nullptr;
+Capabilities *EditSession::s_capabilities = nullptr;
 
 struct UploadRef {
     int index;
@@ -83,7 +88,13 @@ QString EditSession::name() const
 
 bool EditSession::canDiscardOnServer() const
 {
-    return m_contentId > 0 && m_version > 0 && m_draftEditing != 0;
+    // editorialDraftsDiscard works without DraftEditing; the GraphQL discardDraft needs it
+    return m_contentId > 0 && m_version > 0 && (editorialOn() || m_draftEditing != 0);
+}
+
+bool EditSession::editorialOn() const
+{
+    return s_capabilities && s_capabilities->hasSet(QStringLiteral("editorial"));
 }
 
 int EditSession::invalidCount() const
@@ -445,6 +456,12 @@ void EditSession::handleWriteAnswer(const QJsonObject &payload)
 
 void EditSession::runSave(std::function<void(bool)> then)
 {
+    if (s_capabilities && m_draftEditing < 0 && s_capabilities->draftEditing() >= 0)
+        m_draftEditing = s_capabilities->draftEditing(); // editorial/capabilities says it: no trial and error
+    if (editorialOn()) {
+        restSave(then);
+        return;
+    }
     QList<UploadRef> refs;
     const auto fields = fieldInputs(&refs);
     QList<ApiClient::Upload> uploads;
@@ -516,6 +533,279 @@ void EditSession::runSave(std::function<void(bool)> then)
     }, uploads);
 }
 
+void EditSession::saveFailed(const ApiError &e, std::function<void(bool)> then)
+{
+    if (e.kind == ApiError::Network) {
+        persist(Pending::Set); // queued, sent when online (spec 8)
+        m_busy = false;
+        Q_EMIT stateChanged();
+        Q_EMIT saved(true);
+        then(false);
+        return;
+    }
+    fail(e);
+    then(false);
+}
+
+void EditSession::saveDone(std::function<void(bool)> then)
+{
+    for (auto &f : m_fields) {
+        f.stored = FieldCodec::encodeValue(f.datatype, f.value);
+        f.file.clear();
+    }
+    m_dirty = false;
+    persist(Pending::Clear);
+    m_error = ApiError{};
+    Q_EMIT stateChanged();
+    then(true);
+}
+
+void EditSession::restSave(std::function<void(bool)> then)
+{
+    QList<UploadRef> unused;
+    QVariantList values;
+    QList<QVariantMap> files;
+    for (const auto &v : fieldInputs(&unused)) {
+        const auto m = v.toMap();
+        bool isFile = false;
+        for (const auto &f : std::as_const(m_fields)) {
+            if (f.identifier == m.value(QStringLiteral("identifier")).toString() && !f.file.isEmpty()) {
+                // File fields go through the media uploads (sign, PUT, commit) with their alt text (closes G10).
+                QVariantMap up = f.file;
+                up.insert(QStringLiteral("attribute"), f.identifier);
+                up.insert(QStringLiteral("text"), m.value(QStringLiteral("value")));
+                files.append(up);
+                isFile = true;
+            }
+        }
+        if (!isFile)
+            values.append(m);
+    }
+    QPointer<EditSession> self(this);
+    auto afterValues = [self, files, then](bool ok) {
+        if (!self || !ok)
+            return;
+        if (files.isEmpty()) {
+            self->saveDone(then);
+            return;
+        }
+        self->ensureDraft([self, files, then](bool ok) {
+            if (!self || !ok)
+                return;
+            self->uploadFiles(files, [self, then](bool ok) {
+                if (self && ok)
+                    self->saveDone(then);
+            });
+        });
+    };
+    if (m_contentId <= 0) {
+        // editorialContentCreate: the object as a draft (publish false), its fields in one request
+        QJsonObject body{{QStringLiteral("parentNodeId"), m_parent},
+                         {QStringLiteral("classIdentifier"), m_class},
+                         {QStringLiteral("fields"), QJsonArray::fromVariantList(values)},
+                         {QStringLiteral("remoteId"), m_remoteId},
+                         {QStringLiteral("publish"), false}};
+        if (!m_language.isEmpty())
+            body.insert(QStringLiteral("language"), m_language);
+        s_repository->api()->operation(s_repository->currentSite(), "POST", QStringLiteral("/editorial/content"), {}, body,
+                                       [self, afterValues, then](const Response &r) {
+            if (!self)
+                return;
+            if (r.error.isError()) {
+                self->saveFailed(r.error, then);
+                return;
+            }
+            self->handleWriteAnswer(r.json());
+            afterValues(true);
+        });
+        return;
+    }
+    if (values.isEmpty()) {
+        afterValues(true);
+        return;
+    }
+    // Field values of existing content: no REST operation writes them into a draft yet, so GraphQL does it
+    // (updateDraft with DraftEditing, else updateContent with publish false: a new draft version).
+    if (m_version <= 0 && m_draftEditing == 1) {
+        ensureDraft([self, values, afterValues](bool ok) {
+            if (self && ok)
+                self->writeValues(values, afterValues);
+        });
+        return;
+    }
+    writeValues(values, afterValues);
+}
+
+void EditSession::ensureDraft(std::function<void(bool)> then)
+{
+    if (m_version > 0) {
+        then(true);
+        return;
+    }
+    QJsonObject body;
+    if (!m_language.isEmpty())
+        body.insert(QStringLiteral("language"), m_language);
+    QPointer<EditSession> self(this);
+    s_repository->api()->operation(s_repository->currentSite(), "POST", QStringLiteral("/editorial/objects/%1/drafts").arg(m_contentId), {}, body,
+                                   [self, then](const Response &r) {
+        if (!self)
+            return;
+        if (r.error.isError()) {
+            self->saveFailed(r.error, then);
+            return;
+        }
+        self->m_version = r.json().value(QStringLiteral("version")).toInt();
+        then(self->m_version > 0);
+    });
+}
+
+void EditSession::writeValues(const QVariantList &values, std::function<void(bool)> then)
+{
+    const bool inPlace = m_version > 0 && m_draftEditing != 0;
+    const QString op = inPlace ? QStringLiteral("UpdateDraft") : QStringLiteral("UpdateContent");
+    QVariantMap vars{{QStringLiteral("id"), m_contentId}, {QStringLiteral("fields"), values}};
+    if (!m_language.isEmpty())
+        vars.insert(QStringLiteral("language"), m_language);
+    if (inPlace)
+        vars.insert(QStringLiteral("version"), m_version);
+    else
+        vars.insert(QStringLiteral("publish"), false);
+    QPointer<EditSession> self(this);
+    s_repository->api()->graphql(s_repository->currentSite(), ApiClient::document(op), vars, [self, op, values, then](const Response &r) {
+        if (!self)
+            return;
+        if (r.error.isError()) {
+            if (op == QStringLiteral("UpdateDraft") && r.error.code == QStringLiteral("GRAPHQL_VALIDATION_FAILED")) {
+                self->m_draftEditing = 0; // an older site without editorial/capabilities
+                self->writeValues(values, then);
+                return;
+            }
+            self->saveFailed(r.error, then);
+            return;
+        }
+        const auto data = r.json().value(QStringLiteral("data")).toObject();
+        self->handleWriteAnswer(data.begin() != data.end() ? data.begin().value().toObject() : QJsonObject());
+        then(true);
+    });
+}
+
+void EditSession::uploadFiles(QList<QVariantMap> files, std::function<void(bool)> then)
+{
+    if (files.isEmpty()) {
+        then(true);
+        return;
+    }
+    const auto file = files.takeFirst();
+    const QFileInfo info(file.value(QStringLiteral("path")).toString());
+    const qint64 limit = s_capabilities ? s_capabilities->maxUploadSize() : 0;
+    if (!info.isReadable() || (limit > 0 && info.size() > limit)) {
+        ApiError e;
+        e.kind = ApiError::BadInput;
+        e.code = info.isReadable() ? QStringLiteral("too_large") : QStringLiteral("file_unreadable");
+        e.field = file.value(QStringLiteral("attribute")).toString();
+        e.detail = info.fileName();
+        fail(e);
+        then(false);
+        return;
+    }
+    QJsonObject sign{{QStringLiteral("contentId"), m_contentId},
+                     {QStringLiteral("version"), m_version},
+                     {QStringLiteral("attribute"), file.value(QStringLiteral("attribute")).toString()},
+                     {QStringLiteral("name"), info.fileName()},
+                     {QStringLiteral("type"), QMimeDatabase().mimeTypeForFile(info).name()},
+                     {QStringLiteral("size"), info.size()}};
+    if (!m_language.isEmpty())
+        sign.insert(QStringLiteral("language"), m_language);
+    const QString text = file.value(QStringLiteral("text")).toString();
+    QPointer<EditSession> self(this);
+    auto *api = s_repository->api();
+    const auto site = s_repository->currentSite();
+    api->operation(site, "POST", QStringLiteral("/media/uploads"), {}, sign, [self, api, site, info, text, files, then](const Response &r) {
+        if (!self)
+            return;
+        if (r.error.isError()) {
+            self->saveFailed(r.error, then);
+            return;
+        }
+        const auto signed_ = r.json();
+        const auto uploadId = signed_.value(QStringLiteral("upload")).toObject().value(QStringLiteral("uploadId")).toString();
+        QHash<QByteArray, QByteArray> headers;
+        const auto h = signed_.value(QStringLiteral("headers")).toObject();
+        for (auto it = h.begin(); it != h.end(); ++it)
+            headers.insert(it.key().toLatin1(), it.value().toString().toLatin1());
+        api->putFile(QUrl(signed_.value(QStringLiteral("url")).toString()), headers, info.absoluteFilePath(),
+                     [self, api, site, uploadId, text, files, then](const Response &put) {
+            if (!self)
+                return;
+            if (put.error.isError()) {
+                self->saveFailed(put.error, then);
+                return;
+            }
+            api->operation(site, "POST", QStringLiteral("/media/uploads/%1/commit").arg(uploadId), {},
+                           QJsonObject{{QStringLiteral("text"), text}}, [self, files, then](const Response &c) {
+                if (!self)
+                    return;
+                if (c.error.isError()) {
+                    self->saveFailed(c.error, then);
+                    return;
+                }
+                self->uploadFiles(files, then);
+            });
+        });
+    });
+}
+
+void EditSession::restPublish(bool ignoreConflict)
+{
+    QPointer<EditSession> self(this);
+    auto *api = s_repository->api();
+    const auto site = s_repository->currentSite();
+    auto doPublish = [self, api, site] {
+        api->operation(site, "POST", QStringLiteral("/editorial/objects/%1/versions/%2/publish").arg(self->m_contentId).arg(self->m_version),
+                       {}, {}, [self](const Response &r) {
+            if (!self)
+                return;
+            if (r.error.isError()) {
+                if (r.error.kind == ApiError::Conflict) {
+                    self->setBusy(false);
+                    Q_EMIT self->conflict();
+                    return;
+                }
+                self->fail(r.error);
+                return;
+            }
+            const auto status = r.json().value(QStringLiteral("status")).toString().toUpper(); // draft|published|pending|cancelled
+            if (status == QStringLiteral("PUBLISHED") || status == QStringLiteral("PENDING"))
+                s_drafts->remove(self->m_key);
+            self->m_publishedVersion = self->m_version;
+            self->m_version = 0;
+            self->m_dirty = false;
+            self->setBusy(false);
+            Q_EMIT self->published(status, self->m_locationId);
+        });
+    };
+    if (ignoreConflict || m_publishedVersion <= 0) {
+        doPublish();
+        return;
+    }
+    // The publish operation takes no expectedVersion: the app compares the published version first (CONFLICT dialog).
+    QUrlQuery q;
+    q.addQueryItem(QStringLiteral("status"), QStringLiteral("published"));
+    q.addQueryItem(QStringLiteral("limit"), QStringLiteral("1"));
+    api->operation(site, "GET", QStringLiteral("/editorial/objects/%1/versions").arg(m_contentId), q, {}, [self, doPublish](const Response &r) {
+        if (!self)
+            return;
+        const auto items = r.json().value(QStringLiteral("items")).toArray();
+        const int published = items.isEmpty() ? 0 : items.first().toObject().value(QStringLiteral("version")).toInt();
+        if (!r.error.isError() && published > 0 && published != self->m_publishedVersion) {
+            self->setBusy(false);
+            Q_EMIT self->conflict();
+            return;
+        }
+        doPublish();
+    });
+}
+
 void EditSession::saveDraft()
 {
     if (m_busy || !validateAll())
@@ -539,6 +829,10 @@ void EditSession::publish(bool ignoreConflict)
     auto doPublish = [self, ignoreConflict] {
         if (!self)
             return;
+        if (self->editorialOn()) {
+            self->restPublish(ignoreConflict);
+            return;
+        }
         QVariantMap vars{{QStringLiteral("id"), self->m_contentId}, {QStringLiteral("version"), self->m_version}};
         if (!ignoreConflict && self->m_publishedVersion > 0)
             vars.insert(QStringLiteral("expectedVersion"), self->m_publishedVersion);
@@ -595,6 +889,21 @@ void EditSession::discard()
         self->setBusy(false);
         Q_EMIT self->discarded();
     };
+    if (canDiscardOnServer() && editorialOn()) {
+        setBusy(true);
+        s_repository->api()->operation(s_repository->currentSite(), "POST",
+                                       QStringLiteral("/editorial/objects/%1/versions/%2/discard").arg(m_contentId).arg(m_version), {}, {},
+                                       [self, local](const Response &r) {
+            if (!self)
+                return;
+            if (r.error.isError() && r.error.kind != ApiError::NotFound) {
+                self->fail(r.error);
+                return;
+            }
+            local();
+        });
+        return;
+    }
     if (canDiscardOnServer()) {
         setBusy(true);
         s_repository->api()->graphql(s_repository->currentSite(), ApiClient::document(QStringLiteral("DiscardDraft")),

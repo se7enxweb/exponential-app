@@ -82,6 +82,9 @@ public:
     void graphql(const QString &siteId, const QString &document, const QVariantMap &variables, Callback done,
                  const QList<Upload> &uploads = {}, std::function<void(qint64, qint64)> progress = {});
 
+    /** PUT a file to a signed upload address (media uploads): no key is sent, only the given headers. */
+    void putFile(const QUrl &url, const QHash<QByteArray, QByteArray> &headers, const QString &path, Callback done);
+
     /** A GraphQL document of contract/graphql by operation name ("CreateContent"), built into the app. */
     static QString document(const QString &operationName);
 

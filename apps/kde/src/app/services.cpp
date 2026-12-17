@@ -42,6 +42,7 @@ Services Services::create(const AppConfig &config, const QString &appId, const Q
     ContentListModel::s_repository = s.repo;
     EditSession::s_repository = s.repo;
     EditSession::s_drafts = s.drafts;
+    EditSession::s_capabilities = s.caps;
 
     auto *auth = s.auth;
     s.app->oauthHandler = [auth](const QUrl &url) { return auth->handleCallback(url); };

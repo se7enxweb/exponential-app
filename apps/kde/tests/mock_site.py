@@ -100,8 +100,19 @@ class Handler(BaseHTTPRequestHandler):
         STATE["requests"].append(("GET", self.path, self.headers.get("Authorization"), self.headers.get("X-Siteaccess")))
         if path == "/__requests":
             return self.send_json(200, STATE["requests"])
+        if path == "/__state":
+            return self.send_json(200, {"last_redirect": STATE.get("last_redirect"), "uploads": STATE.get("uploads", {}),
+                                        "published": {str(k): v for k, v in STATE["published"].items()}})
         if self.bearer() == "expired":
             return self.problem(401, "expired_token", "Expired")
+        if path in ("/.well-known/oauth-authorization-server", "/api/auth/v1/oauth/metadata"):
+            if STATE.get("no_metadata"):
+                return self.problem(404, "not_found")
+            return self.send_json(200, {"issuer": BASE, "authorization_endpoint": BASE + "/oauth/authorize",
+                                        "token_endpoint": BASE + "/api/auth/v1/oauth/token",
+                                        "response_types_supported": ["code"], "grant_types_supported": ["authorization_code", "refresh_token"],
+                                        "code_challenge_methods_supported": ["S256"], "exp_refresh_token_rotation": True,
+                                        "exp_refresh_token_reuse_detection": "public", "exp_loopback_redirect_any_port": True})
         if path == "/api/content/v1/version":
             return self.send_json(200, fixture("version.json"), {"X-Exponential-Schema": "da5fb4df49c5"})
         if path == "/api/content/v1/resolve":
@@ -136,6 +147,7 @@ class Handler(BaseHTTPRequestHandler):
                                         "links": {"self": "", "next": None, "prev": None}})
         if path == "/api/content/v1/operations":
             sets = [{"set": "health", "version": "1", "operations": 3}, {"set": "operations", "version": "1", "operations": 2},
+                    {"set": "editorial", "version": "1", "operations": 30}, {"set": "media", "version": "1", "operations": 8},
                     {"set": "notifications", "version": "1", "operations": 9}, {"set": "cache", "version": "1", "operations": 2},
                     {"set": "access", "version": "1", "operations": 2}]
             ops = [{"id": "health.status", "set": "health"}, {"id": "notifications.unreadCount", "set": "notifications"},
@@ -147,6 +159,23 @@ class Handler(BaseHTTPRequestHandler):
             fns = q.get("functions", [""])[0].split(",")
             return self.send_json(200, {"items": [{"module": f.split("/")[0], "function": f.split("/")[1],
                                                    "access": "yes" if f != "user/read" else "no"} for f in fns]})
+        if path == "/api/content/v1/editorial/capabilities":
+            if not self.bearer():
+                return self.problem(401, "unauthorized")
+            return self.send_json(200, {"mutationsEnabled": True, "draftEditing": DRAFT_EDITING, "editLocks": False,
+                                        "maxUploadSize": 10 * 1024 * 1024, "languages": ["eng-GB", "ger-DE"]})
+        if path == "/api/content/v1/editorial/my-drafts":
+            items = [{"objectId": cid, "version": v, "status": "draft", "creatorId": 14, "mine": True, "created": "2026-12-17T08:00:00+00:00",
+                      "modified": "2026-12-17T09:00:00+00:00", "initialLanguage": "eng-GB", "languages": ["eng-GB"], "language": "eng-GB",
+                      "name": STATE.get("names", {}).get(cid, f"Draft {cid}"), "classIdentifier": "article"}
+                     for cid, v in STATE["drafts"].items() if v > STATE["published"].get(cid, 0)]
+            return self.send_json(200, {"items": items, "total": len(items), "offset": 0, "limit": 25})
+        m = re.match(r"^/api/content/v1/editorial/objects/(\d+)/versions$", path)
+        if m:
+            cid = int(m.group(1))
+            pub = STATE["published"].get(cid, 0)
+            items = [{"objectId": cid, "version": pub, "status": "published"}] if pub else []
+            return self.send_json(200, {"items": items, "total": len(items), "offset": 0, "limit": 1})
         if path == "/api/content/v1/health/status":
             if not self.bearer():
                 return self.problem(403, "forbidden")
@@ -196,16 +225,70 @@ class Handler(BaseHTTPRequestHandler):
                 challenge = STATE["codes"].pop(form.get("code"), None)
                 verifier = form.get("code_verifier", "")
                 computed = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+                STATE["last_redirect"] = form.get("redirect_uri")
                 if challenge is None or computed != challenge or not form.get("redirect_uri"):
                     return self.send_json(400, {"error": "invalid_grant", "error_description": "The code is not valid."})
                 return self.send_json(200, {"access_token": "access-1", "refresh_token": "refresh-1", "expires_in": 3600})
             if form.get("grant_type") == "refresh_token":
-                if form.get("refresh_token") in ("refresh-1", "refresh-2"):
-                    return self.send_json(200, {"access_token": "access-2", "refresh_token": "refresh-2", "expires_in": 3600})
+                # rotation with reuse detection (kernel guide oauth-for-apps.md): every refresh token works once
+                token = form.get("refresh_token")
+                used = STATE.setdefault("used_refresh", set())
+                if token in used:
+                    return self.send_json(400, {"error": "invalid_grant",
+                                                "error_description": "Specified refresh-token was already used; the sign-in was revoked."})
+                if token and token.startswith("refresh-"):
+                    used.add(token)
+                    n = STATE.get("refresh_n", 1) + 1
+                    STATE["refresh_n"] = n
+                    return self.send_json(200, {"access_token": f"access-{n}", "refresh_token": f"refresh-{n}", "expires_in": 3600})
                 return self.send_json(400, {"error": "invalid_grant"})
             return self.send_json(400, {"error": "unsupported_grant_type"})
         if url.path == "/api/graphql":
             return self.graphql(raw)
+        m = re.match(r"^/api/content/v1/editorial/(content|objects/(\d+)/drafts|objects/(\d+)/versions/(\d+)/(publish|discard))$", url.path)
+        if m:
+            if not self.bearer():
+                return self.problem(401, "unauthorized")
+            body = json.loads(raw or b"{}")
+            if m.group(1) == "content":
+                title = next((f.get("value") for f in body.get("fields", []) if f.get("identifier") == "title"), None)
+                if not title or title == "REJECT":
+                    return self.send_json(400, {"type": "about:blank", "title": "Bad request", "status": 400, "code": "bad_request",
+                                                "detail": "The title is required."})
+                STATE["next_content"] += 1
+                cid = STATE["next_content"]
+                STATE["drafts"][cid] = 1
+                STATE["published"][cid] = 0
+                STATE.setdefault("names", {})[cid] = title
+                return self.send_json(200, {"status": "draft", "contentId": cid, "nodeId": None, "version": 1})
+            if m.group(2):
+                cid = int(m.group(2))
+                ver = max(STATE["published"].get(cid, 1), STATE["drafts"].get(cid, 0)) + 1
+                STATE["drafts"][cid] = ver
+                return self.send_json(200, {"objectId": cid, "version": ver, "status": "draft", "creatorId": 14, "mine": True,
+                                            "created": "", "modified": "", "initialLanguage": "eng-GB", "languages": ["eng-GB"]})
+            cid, ver, action = int(m.group(3)), int(m.group(4)), m.group(5)
+            if action == "publish":
+                STATE["published"][cid] = ver
+                return self.send_json(200, {"objectId": cid, "version": ver, "publishAt": None, "takeDownAt": None,
+                                            "deferred": False, "status": "published"})
+            STATE["drafts"].pop(cid, None)
+            return self.send_json(200, {"objectId": cid, "version": ver, "status": "discarded"})
+        if url.path == "/api/content/v1/media/uploads":
+            body = json.loads(raw)
+            uid = f"up{len(STATE.setdefault('uploads', {})) + 1}"
+            STATE["uploads"][uid] = {"meta": body, "bytes": 0, "state": "waiting"}
+            return self.send_json(200, {"upload": {"uploadId": uid, "state": "waiting"}, "url": BASE + "/__upload/" + uid,
+                                        "method": "PUT", "headers": {"Content-Type": body.get("type", "application/octet-stream")},
+                                        "maxBytes": body["size"]})
+        m = re.match(r"^/api/content/v1/media/uploads/(\w+)/commit$", url.path)
+        if m:
+            up = STATE.get("uploads", {}).get(m.group(1))
+            if not up or up["bytes"] == 0:
+                return self.problem(400, "bad_request", "Nothing uploaded")
+            up["state"] = "committed"
+            up["text"] = json.loads(raw or b"{}").get("text")
+            return self.send_json(200, {"uploadId": m.group(1), "state": "committed"})
         if url.path == "/api/content/v1/cache/purge":
             body = json.loads(raw or b"{}")
             return self.send_json(200, {"purged": body.get("tags", []) or ["ez-all"], "dryRun": body.get("dryRun", False)})
@@ -284,6 +367,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, {"errors": [{"message": "No file", "extensions": {"code": "BAD_USER_INPUT"}}]})
             return self.send_json(200, {"data": {"uploadImage": {"status": "PUBLISHED", "contentId": 777, "nodeId": 778, "version": 1}}})
         return self.send_json(200, {"errors": [{"message": f"Unknown operation {op}", "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}]})
+
+    def do_PUT(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length)
+        m = re.match(r"^/__upload/(\w+)$", self.path)
+        if m and m.group(1) in STATE.get("uploads", {}):
+            if self.headers.get("Authorization"):
+                return self.problem(400, "bad_request", "A signed upload takes no key")
+            STATE["uploads"][m.group(1)]["bytes"] = len(raw)
+            STATE["uploads"][m.group(1)]["contentType"] = self.headers.get("Content-Type")
+            return self.send_json(200, {"ok": True})
+        return self.problem(404, "not_found")
 
     def do_DELETE(self):
         STATE["requests"].append(("DELETE", self.path, self.headers.get("Authorization"), self.headers.get("X-Siteaccess")))

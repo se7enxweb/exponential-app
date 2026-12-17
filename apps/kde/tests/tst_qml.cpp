@@ -117,7 +117,8 @@ class QmlTest : public QObject
             browserUrl = url;
             return true;
         };
-        auth->signIn();
+        auth->signIn(); // discovery first, then the browser
+        QTRY_VERIFY_WITH_TIMEOUT(browserUrl.isValid(), 8000);
         const QUrlQuery q(browserUrl);
         QNetworkRequest req(QUrl(m_base + QStringLiteral("/__code")));
         req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));

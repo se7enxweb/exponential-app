@@ -73,7 +73,12 @@ QString AuthManager::cacheUser(const QString &siteId) const
 QString AuthManager::redirectUri() const
 {
     const auto *s = m_sites->current();
-    return s && s->loopbackRedirect ? AppConfig::loopbackRedirectUri() : m_scheme + QStringLiteral(":/oauth/callback");
+    if (!s || !s->loopbackRedirect)
+        return m_scheme + QStringLiteral(":/oauth/callback");
+    if (m_loopback)
+        return OAuth::loopbackRedirect(m_loopback->serverPort());
+    const auto meta = m_metadata.value(s->id);
+    return meta.loopbackAnyPort ? QStringLiteral("http://127.0.0.1/oauth/callback") : AppConfig::loopbackRedirectUri();
 }
 
 void AuthManager::loadSession(const QString &siteId)
@@ -118,18 +123,86 @@ void AuthManager::scheduleRefresh()
 void AuthManager::signIn()
 {
     const auto *site = m_sites->current();
+    if (!site || m_discovering)
+        return;
+    // The end points come from the site's discovery document (kernel guide oauth-for-apps.md, "Discovery").
+    m_discovering = true;
+    Q_EMIT stateChanged();
+    discover(site->id, [this](const OAuth::ServerMetadata &meta) {
+        m_discovering = false;
+        continueSignIn(meta);
+    });
+}
+
+void AuthManager::discover(const QString &siteId, std::function<void(const OAuth::ServerMetadata &)> done)
+{
+    const auto *site = m_sites->site(siteId);
+    if (!site) {
+        done(OAuth::ServerMetadata{});
+        return;
+    }
+    if (m_metadata.contains(siteId)) {
+        done(m_metadata.value(siteId));
+        return;
+    }
+    const auto baseUrl = site->baseUrl;
+    auto urls = std::make_shared<QList<QUrl>>(OAuth::metadataUrls(baseUrl));
+    auto next = std::make_shared<std::function<void()>>();
+    *next = [this, siteId, baseUrl, urls, next, done]() {
+        if (urls->isEmpty()) {
+            const auto meta = OAuth::ServerMetadata::defaults(baseUrl); // an older site: the fixed addresses
+            m_metadata.insert(siteId, meta);
+            done(meta);
+            return;
+        }
+        QNetworkRequest req(urls->takeFirst());
+        req.setRawHeader("Accept", "application/json");
+        req.setTransferTimeout(10000);
+        auto *reply = m_nam->get(req);
+        connect(reply, &QNetworkReply::finished, this, [this, reply, siteId, baseUrl, next, done] {
+            reply->deleteLater();
+            const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            const auto meta = status == 200 ? OAuth::ServerMetadata::fromJson(reply->readAll(), baseUrl) : OAuth::ServerMetadata{};
+            if (meta.found) {
+                m_metadata.insert(siteId, meta);
+                done(meta);
+                return;
+            }
+            if (status == 0) { // offline: try the defaults without caching them
+                done(OAuth::ServerMetadata::defaults(baseUrl));
+                return;
+            }
+            (*next)();
+        });
+    };
+    (*next)();
+}
+
+void AuthManager::continueSignIn(const OAuth::ServerMetadata &meta)
+{
+    const auto *site = m_sites->current();
     if (!site)
         return;
     OAuth::Pending p;
     p.siteId = site->id;
     p.baseUrl = site->baseUrl;
     p.clientId = site->clientId.isEmpty() ? QStringLiteral("exponential-app") : site->clientId;
-    p.redirectUri = redirectUri();
     p.state = Pkce::generateState();
     p.verifier = Pkce::generateVerifier(64);
-    if (site->loopbackRedirect && !startLoopback()) {
-        Q_EMIT signInFailed(QStringLiteral("loopbackBusy"), QString::number(AppConfig::LoopbackPort));
-        return;
+    p.authorizationEndpoint = meta.authorizationEndpoint;
+    p.tokenEndpoint = meta.tokenEndpoint;
+    if (site->loopbackRedirect) {
+        // RFC 8252 7.3: a port the system gives us when the site matches loopback redirects on any port, else the
+        // fixed port of older sites (one exact redirect URI per client).
+        const quint16 port = meta.loopbackAnyPort ? 0 : AppConfig::LoopbackPort;
+        if (!startLoopback(port)) {
+            Q_EMIT signInFailed(QStringLiteral("loopbackBusy"), QString::number(AppConfig::LoopbackPort));
+            Q_EMIT stateChanged();
+            return;
+        }
+        p.redirectUri = OAuth::loopbackRedirect(m_loopback->serverPort());
+    } else {
+        p.redirectUri = m_scheme + QStringLiteral(":/oauth/callback");
     }
     m_pending.clear(); // one sign-in at a time
     m_pending.insert(p.state, p);
@@ -176,7 +249,7 @@ void AuthManager::exchange(const OAuth::Pending &p, const QString &code)
 {
     m_busy = true;
     Q_EMIT stateChanged();
-    QNetworkRequest req(OAuth::tokenEndpoint(p.baseUrl));
+    QNetworkRequest req(p.tokenEndpoint.isEmpty() ? OAuth::tokenEndpoint(p.baseUrl) : QUrl(p.tokenEndpoint));
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
     req.setRawHeader("Accept", "application/json");
     req.setTransferTimeout(20000);
@@ -192,6 +265,7 @@ void AuthManager::exchange(const OAuth::Pending &p, const QString &code)
         }
         auto tokens = answer.tokens;
         tokens.sessionId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        tokens.tokenEndpoint = p.tokenEndpoint;
         storeSession(p.siteId, tokens, [this, siteId = p.siteId](bool ok) {
             m_busy = false;
             Q_EMIT stateChanged();
@@ -296,7 +370,7 @@ void AuthManager::refresh(const QString &siteId, std::function<void(const QStrin
             w(QString());
         return;
     }
-    QNetworkRequest req(OAuth::tokenEndpoint(site->baseUrl));
+    QNetworkRequest req(t.tokenEndpoint.isEmpty() ? OAuth::tokenEndpoint(site->baseUrl) : QUrl(t.tokenEndpoint));
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
     req.setRawHeader("Accept", "application/json");
     req.setTransferTimeout(20000);
@@ -311,14 +385,18 @@ void AuthManager::refresh(const QString &siteId, std::function<void(const QStrin
             if (tokens.refreshToken.isEmpty())
                 tokens.refreshToken = m_sessions.value(siteId).refreshToken;
             tokens.sessionId = m_sessions.value(siteId).sessionId;
+            tokens.tokenEndpoint = m_sessions.value(siteId).tokenEndpoint;
             storeSession(siteId, tokens);
             token = tokens.accessToken;
         } else if (status != 0) {
-            // A failed refresh signs the site out; Reader keeps working anonymously (spec 6, step 5).
+            // A failed refresh signs the site out; Reader keeps working anonymously (spec 6, step 5). A refresh token
+            // that was used before revokes the whole sign-in on the server (rotation with reuse detection).
             m_sessions.remove(siteId);
             m_secrets->remove(SecretStore::tokenKey(siteId));
             Q_EMIT stateChanged();
             Q_EMIT signedOutOf(siteId);
+            if (answer.error == QStringLiteral("invalid_grant") && answer.errorDescription.contains(QStringLiteral("already used")))
+                Q_EMIT signInFailed(QStringLiteral("revoked"), answer.errorDescription);
         } else {
             token = m_sessions.value(siteId).accessToken; // offline: keep the session, try later
         }
@@ -327,12 +405,11 @@ void AuthManager::refresh(const QString &siteId, std::function<void(const QStrin
     });
 }
 
-bool AuthManager::startLoopback()
+bool AuthManager::startLoopback(quint16 port)
 {
-    if (m_loopback && m_loopback->isListening())
-        return true;
+    stopLoopback();
     auto *server = new QTcpServer(this);
-    if (!server->listen(QHostAddress::LocalHost, AppConfig::LoopbackPort)) {
+    if (!server->listen(QHostAddress::LocalHost, port)) {
         delete server;
         return false;
     }
@@ -348,7 +425,7 @@ bool AuthManager::startLoopback()
                     socket->disconnectFromHost();
                     return;
                 }
-                const QUrl url(AppConfig::loopbackRedirectUri().section(QLatin1Char('/'), 0, 2) + QString::fromLatin1(parts.at(1)));
+                const QUrl url(QStringLiteral("http://127.0.0.1") + QString::fromLatin1(parts.at(1)));
                 const bool handled = url.path() == QStringLiteral("/oauth/callback") && handleCallback(url);
                 const QString title = handled ? i18nc("@title browser page after sign-in", "Signed in")
                                               : i18nc("@title browser page", "Not found");

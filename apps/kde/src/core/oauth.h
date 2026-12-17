@@ -17,6 +17,7 @@ struct TokenSet {
     QDateTime expiresAt; // UTC; invalid = no expiry known
     bool isApiKey = false; // a personal API key (expk_...) instead of an OAuth token
     QString sessionId;     // random id of this sign-in on this device, kept across refreshes (cache key owner)
+    QString tokenEndpoint; // the token end point of the discovery document (empty: the default address)
 
     bool isValid() const { return !accessToken.isEmpty(); }
     /** Refresh 60 s before the expiry (spec 6, step 5). */
@@ -36,7 +37,26 @@ struct Pending {
     QString redirectUri;
     QString state;
     QString verifier;
+    QString authorizationEndpoint; // from the metadata; empty = {baseUrl}/oauth/authorize
+    QString tokenEndpoint;         // from the metadata; empty = {baseUrl}/api/auth/v1/oauth/token
 };
+
+/** RFC 8414 authorization server metadata (kernel guide oauth-for-apps.md, "Discovery"). */
+struct ServerMetadata {
+    QString issuer;
+    QString authorizationEndpoint;
+    QString tokenEndpoint;
+    bool s256 = true;
+    bool loopbackAnyPort = false;     // exp_loopback_redirect_any_port
+    bool refreshTokenRotation = false; // exp_refresh_token_rotation
+    bool found = false;               // false: the site has no metadata document (defaults apply)
+    static ServerMetadata fromJson(const QByteArray &json, const QString &baseUrl);
+    static ServerMetadata defaults(const QString &baseUrl);
+};
+/** Where to ask: the well-known address first, then the REST copy of the document. */
+QList<QUrl> metadataUrls(const QString &baseUrl);
+/** The loopback redirect for a port (RFC 8252 7.3): http://127.0.0.1:<port>/oauth/callback */
+QString loopbackRedirect(quint16 port);
 
 QUrl authorizeUrl(const Pending &p);
 

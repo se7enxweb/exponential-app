@@ -15,8 +15,11 @@
 #include "app/sitemanager.h"
 #include "app/uploadqueue.h"
 #include "core/appconfig.h"
+#include "core/oauth.h"
 
+#include <QFileInfo>
 #include <QImage>
+#include <QJsonObject>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QProcess>
@@ -76,8 +79,9 @@ class ServicesTest : public QObject
     {
         if (m_auth->signedIn())
             return;
-        m_auth->signIn();
-        QVERIFY(m_lastBrowserUrl.isValid());
+        m_lastBrowserUrl.clear();
+        m_auth->signIn(); // discovery first, then the browser
+        QTRY_VERIFY_WITH_TIMEOUT(m_lastBrowserUrl.isValid(), 8000);
         const QUrlQuery q(m_lastBrowserUrl);
         // the site would show its login page; the test registers the code the site would issue
         QNetworkRequest req(QUrl(m_base + QStringLiteral("/__code")));
@@ -134,6 +138,7 @@ private Q_SLOTS:
         ContentListModel::s_repository = m_repo;
         EditSession::s_repository = m_repo;
         EditSession::s_drafts = m_drafts;
+        EditSession::s_capabilities = m_caps;
     }
 
     void cleanupTestCase()
@@ -283,13 +288,66 @@ private Q_SLOTS:
     {
         QSignalSpy failed(m_auth, &AuthManager::signInFailed);
         m_auth->signIn();
-        QVERIFY(m_auth->waitingForBrowser());
+        QTRY_VERIFY_WITH_TIMEOUT(m_auth->waitingForBrowser(), 8000);
         QVERIFY(m_auth->handleCallback(QUrl(QStringLiteral("earth.exponential.app:/oauth/callback?code=x&state=forged"))));
         QCOMPARE(failed.size(), 1);
         QCOMPARE(failed.first().at(0).toString(), QStringLiteral("stateMismatch"));
         QVERIFY(!m_auth->signedIn());
         m_auth->cancelSignIn();
         QVERIFY(!m_auth->waitingForBrowser());
+    }
+
+    void discoveryDocument()
+    {
+        // RFC 8414 metadata: the authorize page and the token end point come from it (kernel guide oauth-for-apps.md)
+        const auto meta = OAuth::ServerMetadata::fromJson(
+            R"({"issuer":"https://s.example","authorization_endpoint":"https://s.example/oauth/authorize","token_endpoint":"https://s.example/api/auth/v1/oauth/token","code_challenge_methods_supported":["S256"],"exp_loopback_redirect_any_port":true,"exp_refresh_token_rotation":true})",
+            QStringLiteral("https://s.example"));
+        QVERIFY(meta.found);
+        QVERIFY(meta.loopbackAnyPort);
+        QVERIFY(meta.refreshTokenRotation);
+        // endpoints that are not https are refused (defaults stay)
+        QVERIFY(!OAuth::ServerMetadata::fromJson(R"({"authorization_endpoint":"http://evil.example/a","token_endpoint":"http://evil.example/t"})",
+                                                 QStringLiteral("https://s.example")).found);
+        QCOMPARE(OAuth::metadataUrls(QStringLiteral("https://s.example/de")).first().toString(),
+                 QStringLiteral("https://s.example/.well-known/oauth-authorization-server"));
+    }
+
+    void loopbackAnyPort()
+    {
+        // the site matches loopback redirects on any port: the system chooses the port, the token request repeats it
+        m_sites->update(QStringLiteral("mock"), {{QStringLiteral("loopback"), true}});
+        m_auth->signIn();
+        QTRY_VERIFY_WITH_TIMEOUT(m_lastBrowserUrl.isValid() && m_auth->waitingForBrowser(), 8000);
+        const QUrlQuery q(m_lastBrowserUrl);
+        QCOMPARE(m_lastBrowserUrl.path(), QStringLiteral("/oauth/authorize"));
+        const QUrl redirect(q.queryItemValue(QStringLiteral("redirect_uri"), QUrl::FullyDecoded));
+        QCOMPARE(redirect.host(), QStringLiteral("127.0.0.1"));
+        QVERIFY(redirect.port() > 0);
+        QVERIFY(redirect.port() != 47913);
+        // the browser comes back to the loopback with a code the site issued
+        QNetworkRequest reg(QUrl(m_base + QStringLiteral("/__code")));
+        reg.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+        auto *r1 = m_nam->post(reg, QJsonDocument(QJsonObject{{QStringLiteral("code"), QStringLiteral("loop-code")},
+                                                              {QStringLiteral("challenge"), q.queryItemValue(QStringLiteral("code_challenge"))}}).toJson());
+        QTRY_VERIFY(r1->isFinished());
+        r1->deleteLater();
+        QUrl back = redirect;
+        back.setQuery(QStringLiteral("code=loop-code&state=") + QString::fromLatin1(QUrl::toPercentEncoding(q.queryItemValue(QStringLiteral("state"), QUrl::FullyDecoded))));
+        auto *r2 = m_nam->get(QNetworkRequest(back));
+        QTRY_VERIFY_WITH_TIMEOUT(r2->isFinished(), 8000);
+        QCOMPARE(r2->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 200);
+        r2->deleteLater();
+        QTRY_VERIFY_WITH_TIMEOUT(m_auth->signedIn(), 8000);
+        auto *st = m_nam->get(QNetworkRequest(QUrl(m_base + QStringLiteral("/__state"))));
+        QTRY_VERIFY(st->isFinished());
+        QCOMPARE(QJsonDocument::fromJson(st->readAll()).object().value(QStringLiteral("last_redirect")).toString(), redirect.toString());
+        st->deleteLater();
+        // back to the custom scheme for the rest of the tests
+        m_auth->signOut();
+        QTRY_VERIFY(!m_auth->signedIn());
+        m_sites->update(QStringLiteral("mock"), {{QStringLiteral("loopback"), false}});
+        m_lastBrowserUrl.clear();
     }
 
     void signInPkce()
@@ -306,6 +364,9 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(m_caps->ready() && !m_caps->loading() && m_caps->editorAvailable(), 8000);
         QVERIFY(m_caps->adminAvailable());
         QCOMPARE(m_caps->accessFor(QStringLiteral("user/read")), QStringLiteral("no"));
+        // editorial/capabilities: DraftEditing is known, no trial and error (the stand-in site has it off)
+        QTRY_COMPARE_WITH_TIMEOUT(m_caps->draftEditing(), 0, 8000);
+        QCOMPARE(m_caps->maxUploadSize(), 10LL * 1024 * 1024);
     }
 
     void refreshAfter401()
@@ -317,8 +378,30 @@ private Q_SLOTS:
             done = true;
         });
         QTRY_VERIFY_WITH_TIMEOUT(done, 8000);
-        QCOMPARE(fresh, QStringLiteral("access-2"));
-        QVERIFY(m_secrets->values.value(SecretStore::tokenKey(QStringLiteral("mock"))).contains("refresh-2"));
+        QVERIFY(fresh.startsWith(QStringLiteral("access-")));
+        const auto stored = OAuth::TokenSet::fromJson(m_secrets->values.value(SecretStore::tokenKey(QStringLiteral("mock"))));
+        QVERIFY(stored.refreshToken != QStringLiteral("refresh-1")); // rotated: only the newest is kept
+        QVERIFY(stored.tokenEndpoint.endsWith(QStringLiteral("/api/auth/v1/oauth/token")));
+    }
+
+    void refreshTokenReuseRevokes()
+    {
+        // A used-up refresh token revokes the sign-in on the server; the app signs out and says why.
+        const auto key = SecretStore::tokenKey(QStringLiteral("mock"));
+        const auto saved = m_secrets->values.value(key);
+        auto old = OAuth::TokenSet::fromJson(saved);
+        old.refreshToken = QStringLiteral("refresh-1"); // the one rotated away before
+        old.expiresAt = QDateTime::currentDateTimeUtc();
+        m_secrets->values.insert(key, old.toJson());
+        AuthManager other(m_sites, m_secrets, m_nam, QStringLiteral("earth.exponential.app"));
+        QSignalSpy failed(&other, &AuthManager::signInFailed);
+        bool done = false;
+        other.withToken(QStringLiteral("mock"), [&](const QString &) { done = true; });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 8000);
+        QVERIFY(!other.hasSession(QStringLiteral("mock")));
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(failed.first().at(0).toString(), QStringLiteral("revoked"));
+        m_secrets->values.insert(key, saved); // the main session goes on
     }
 
     void editorCreateAndPublish()
@@ -339,7 +422,9 @@ private Q_SLOTS:
         s.setValue(0, QStringLiteral("REJECT"));
         s.saveDraft();
         QVERIFY(failed.wait(8000));
-        QCOMPARE(s.data(s.index(0), EditSession::ErrorRole).toString(), QStringLiteral("The title is required."));
+        // editorialContentCreate answers a problem document (no field name): the message is shown for the form
+        QCOMPARE(failed.first().at(0).toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("badInput"));
+        QCOMPARE(failed.first().at(0).toMap().value(QStringLiteral("detail")).toString(), QStringLiteral("The title is required."));
         // a real title: created as a draft, then published
         s.setValue(0, QStringLiteral("Written in the app"));
         s.saveDraft();
@@ -387,7 +472,7 @@ private Q_SLOTS:
         s.saveDraft(); // updateDraft is not in the schema without DraftEditing: falls back to a new draft
         QVERIFY(saved.wait(8000));
         QCOMPARE(s.version(), 5);
-        QVERIFY(!s.canDiscardOnServer());
+        QVERIFY(s.canDiscardOnServer()); // editorialDraftsDiscard works without DraftEditing
 
         QSignalSpy published(&s, &EditSession::published);
         s.publish();
@@ -412,6 +497,50 @@ private Q_SLOTS:
         QSignalSpy published(&s, &EditSession::published);
         s.publish(true); // "Publish anyway"
         QVERIFY(published.wait(8000));
+    }
+
+    void fieldUploadThroughMedia()
+    {
+        // A file field of a draft: media upload sign -> PUT (no key) -> commit with the alt text (closes G10)
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(Qt::red);
+        const auto path = m_dir.filePath(QStringLiteral("field.png"));
+        QVERIFY(img.save(path));
+        EditSession s;
+        s.open(57, 0, QStringLiteral("eng-GB"));
+        QTRY_VERIFY_WITH_TIMEOUT(!s.loading(), 8000);
+        int image = -1;
+        for (int i = 0; i < s.rowCount(); ++i)
+            if (s.data(s.index(i), EditSession::IdentifierRole).toString() == QStringLiteral("image"))
+                image = i;
+        QVERIFY(image >= 0);
+        s.setFile(image, {{QStringLiteral("path"), path}, {QStringLiteral("name"), QStringLiteral("field.png")}, {QStringLiteral("alt"), QStringLiteral("A red square")}});
+        QSignalSpy saved(&s, &EditSession::saved);
+        QSignalSpy failed(&s, &EditSession::failed);
+        s.saveDraft();
+        QTRY_VERIFY_WITH_TIMEOUT(saved.size() + failed.size() > 0, 8000);
+        QVERIFY2(failed.isEmpty(), failed.isEmpty() ? "" : QJsonDocument(QJsonObject::fromVariantMap(failed.first().at(0).toMap())).toJson().constData());
+        QVERIFY(s.version() > 0);
+        auto *st = m_nam->get(QNetworkRequest(QUrl(m_base + QStringLiteral("/__state"))));
+        QTRY_VERIFY(st->isFinished());
+        const auto uploads = QJsonDocument::fromJson(st->readAll()).object().value(QStringLiteral("uploads")).toObject();
+        st->deleteLater();
+        QCOMPARE(uploads.size(), 1);
+        const auto up = uploads.begin().value().toObject();
+        QCOMPARE(up.value(QStringLiteral("state")).toString(), QStringLiteral("committed"));
+        QCOMPARE(up.value(QStringLiteral("text")).toString(), QStringLiteral("A red square"));
+        QCOMPARE(up.value(QStringLiteral("bytes")).toInt(), int(QFileInfo(path).size()));
+        QCOMPARE(up.value(QStringLiteral("meta")).toObject().value(QStringLiteral("attribute")).toString(), QStringLiteral("image"));
+        s.discard();
+    }
+
+    void myDrafts()
+    {
+        // G3: the drafts of the user across objects (editorial/my-drafts)
+        std::unique_ptr<Query> q(m_repo->operation(QStringLiteral("GET"), QStringLiteral("/editorial/my-drafts")));
+        QTRY_VERIFY_WITH_TIMEOUT(!q->loading(), 8000);
+        QVERIFY(!q->hasError());
+        QVERIFY(q->data().toMap().contains(QStringLiteral("items")));
     }
 
     void autosaveRestores()

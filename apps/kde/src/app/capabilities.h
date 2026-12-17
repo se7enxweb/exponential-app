@@ -36,6 +36,8 @@ class Capabilities : public QObject
     Q_PROPERTY(bool editorAvailable READ editorAvailable NOTIFY changed)
     Q_PROPERTY(bool adminAvailable READ adminAvailable NOTIFY changed)
     Q_PROPERTY(QVariantMap access READ access NOTIFY changed)
+    /** GET /editorial/capabilities (set "editorial"): DraftEditing, edit locks, upload limit, languages. */
+    Q_PROPERTY(QVariantMap editorial READ editorial NOTIFY changed)
 
 public:
     Capabilities(SiteManager *sites, AuthManager *auth, ApiClient *api, const AppConfig &config, QObject *parent = nullptr);
@@ -54,6 +56,10 @@ public:
     bool editorAvailable() const;
     bool adminAvailable() const;
     QVariantMap access() const { return m_access; }
+    QVariantMap editorial() const { return m_editorial; }
+    /** 1 on, 0 off, -1 not known (the site does not offer editorial/capabilities). */
+    int draftEditing() const { return m_editorial.contains(QStringLiteral("draftEditing")) ? (m_editorial.value(QStringLiteral("draftEditing")).toBool() ? 1 : 0) : -1; }
+    qint64 maxUploadSize() const { return m_editorial.value(QStringLiteral("maxUploadSize")).toLongLong(); }
 
     Q_INVOKABLE bool hasSet(const QString &set) const { return m_sets.contains(set); }
     Q_INVOKABLE bool hasOperation(const QString &id) const { return m_operations.contains(id); }
@@ -86,6 +92,7 @@ private:
     QVariantMap m_siteaccess;
     QVariantList m_translations;
     QVariantMap m_access;
+    QVariantMap m_editorial;
     QTimer m_timer;
 };
 
