@@ -8,6 +8,7 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QTimer>
 #include <functional>
 
@@ -92,6 +93,7 @@ private:
     QString m_scheme;
     QHash<QString, OAuth::TokenSet> m_sessions; // site id -> tokens (memory only)
     QHash<QString, bool> m_loaded;
+    QSet<QString> m_loading;
     QHash<QString, QList<std::function<void(const QString &)>>> m_refreshWaiters;
     QHash<QString, std::function<void(const QString &)>> m_loadWaiters;
     QHash<QString, OAuth::Pending> m_pending; // state -> pending authorization

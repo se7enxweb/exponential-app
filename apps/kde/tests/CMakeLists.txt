@@ -37,6 +37,7 @@ target_compile_definitions(tst_qml PRIVATE
     QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/qml"
     MOCK_SITE="${CMAKE_CURRENT_SOURCE_DIR}/mock_site.py"
     PYTHON="${Python3_EXECUTABLE}")
+set_tests_properties(tst_services PROPERTIES TIMEOUT 300)
 set_tests_properties(tst_qml PROPERTIES TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_DATA_DIRS=${CMAKE_BINARY_DIR}/po:/usr/local/share:/usr/share")
 
 # The desktop file and the AppStream metadata are valid.

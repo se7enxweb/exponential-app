@@ -83,11 +83,14 @@ QString AuthManager::redirectUri() const
 
 void AuthManager::loadSession(const QString &siteId)
 {
-    if (siteId.isEmpty() || m_loaded.value(siteId))
+    if (siteId.isEmpty() || m_loaded.value(siteId) || m_loading.contains(siteId))
         return;
-    m_loaded.insert(siteId, true);
+    m_loading.insert(siteId);
     m_secrets->read(SecretStore::tokenKey(siteId), [this, siteId](bool ok, const QByteArray &secret) {
-        if (ok && !secret.isEmpty()) {
+        // Loaded only now: a request asked before the wallet answered waits for it instead of going out anonymously.
+        m_loading.remove(siteId);
+        m_loaded.insert(siteId, true);
+        if (ok && !secret.isEmpty() && !m_sessions.contains(siteId)) {
             m_sessions.insert(siteId, OAuth::TokenSet::fromJson(secret));
             if (siteId == m_sites->currentSiteId())
                 Q_EMIT stateChanged();
@@ -416,6 +419,7 @@ bool AuthManager::startLoopback(quint16 port)
     m_loopback = server;
     connect(server, &QTcpServer::newConnection, this, [this, server] {
         while (auto *socket = server->nextPendingConnection()) {
+            socket->setParent(this); // the server goes as soon as the callback is handled; the answer must still be sent
             connect(socket, &QTcpSocket::readyRead, socket, [this, socket] {
                 const auto request = socket->readAll();
                 const auto line = request.left(request.indexOf("\r\n"));

@@ -372,6 +372,7 @@ private Q_SLOTS:
 
     void signInPkce()
     {
+        m_sites->update(QStringLiteral("mock"), {{QStringLiteral("loopback"), false}}); // the custom scheme
         signIn();
         const QUrlQuery q(m_lastBrowserUrl);
         QCOMPARE(q.queryItemValue(QStringLiteral("code_challenge_method")), QStringLiteral("S256"));
