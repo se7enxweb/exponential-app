@@ -76,48 +76,14 @@ jobs:
       - name: Build unpackaged (${{ matrix.platform }})
         run: dotnet build src/Exponential.Windows/Exponential.Windows.csproj -c Release -p:Platform=${{ matrix.platform }} -p:RuntimeIdentifier=${{ matrix.rid }} -p:WindowsPackageType=None
 
-      - name: Start the app repeatedly under procdump (crash diagnosis)
+      - name: Watch the app for crashes during the UI tests (procdump)
         if: matrix.uitests
-        continue-on-error: true
-        env:
-          EXPONENTIAL_FIXTURES_DIR: ${{ github.workspace }}/contract/fixtures
-          EXPONENTIAL_MEMORY_SECRETS: '1'
         run: |
-          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
           Invoke-WebRequest https://download.sysinternals.com/files/Procdump.zip -OutFile "$env:RUNNER_TEMP\procdump.zip"
           Expand-Archive "$env:RUNNER_TEMP\procdump.zip" "$env:RUNNER_TEMP\procdump" -Force
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\dumps" | Out-Null
-          $exe = (Get-ChildItem -Recurse -Path src/Exponential.Windows/bin -Filter Exponential.exe | Where-Object { $_.FullName -match '${{ matrix.rid }}' } | Select-Object -First 1).FullName
-          $crashes = 0
-          for ($i = 1; $i -le 8; $i++) {
-            $env:EXPONENTIAL_DATA_DIR = "$env:RUNNER_TEMP\stress$i"
-            $p = Start-Process -FilePath "$env:RUNNER_TEMP\procdump\procdump64.exe" -ArgumentList '-accepteula','-ma','-e','-x',"$env:RUNNER_TEMP\dumps","`"$exe`"" -PassThru -WindowStyle Hidden
-            Start-Sleep -Seconds 5
-            # walk the whole UI Automation tree as the UI tests and screen readers do
-            for ($w = 0; $w -lt 4; $w++) {
-              try {
-                $proc = Get-Process -Name Exponential -ErrorAction Stop
-                $root = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children,
-                  (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id)))
-                if ($root) {
-                  $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-                  $n = 0; foreach ($e in $all) { $null = $e.Current.Name; $null = $e.Current.IsOffscreen; $null = $e.Current.HelpText; $n++ }
-                  Write-Host "start ${i} walk ${w}: $n elements"
-                }
-              } catch { Write-Host "start ${i} walk ${w}: $($_.Exception.Message)" }
-              Start-Sleep -Seconds 1
-            }
-            $app = Get-Process -Name Exponential -ErrorAction SilentlyContinue
-            if ($app) { Write-Host "start ${i}: running"; $app | Stop-Process -Force } else { Write-Host "start ${i}: the app had stopped"; $crashes++ }
-            $p.WaitForExit(20000) | Out-Null
-            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          }
-          Write-Host "crashed starts: $crashes of 8"
-          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
-          foreach ($d in (Get-ChildItem "$env:RUNNER_TEMP\dumps" -Filter *.dmp | Select-Object -First 2)) {
-            Write-Host "=== $($d.Name)"
-            & $cdb -z $d.FullName -c ".symfix; .reload; !analyze -v; .ecxr; kb 50; q" 2>&1 | Select-String -Pattern 'STACK_TEXT|FAULTING|EXCEPTION_CODE|ExceptionCode|BUCKET|FAILURE|![A-Za-z_]+[:+]' | Select-Object -First 160 | ForEach-Object { $_.Line }
-          }
+          # -w waits for the first start of the app; -e writes a full dump on an unhandled exception or fatal error
+          Start-Process -FilePath "$env:RUNNER_TEMP\procdump\procdump64.exe" -ArgumentList '-accepteula','-ma','-e','-w','Exponential.exe',"$env:RUNNER_TEMP\dumps" -WindowStyle Hidden
 
       - name: UI Automation smoke tests (recorded answers, no live server)
         if: matrix.uitests
@@ -129,16 +95,16 @@ jobs:
           $env:EXPONENTIAL_APP_EXE = $exe.FullName
           dotnet test tests/Exponential.Windows.UITests/Exponential.Windows.UITests.csproj -c Release --logger "console;verbosity=normal"
 
-      - name: Why the app stopped (on failure)
-        if: failure() && matrix.uitests
+      - name: Crashes of the app during the UI tests
+        if: always() && matrix.uitests
         run: |
-          $dumps = Get-ChildItem "$env:RUNNER_TEMP\dumps" -Filter *.dmp -ErrorAction SilentlyContinue
-          $cdb = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe' -ErrorAction SilentlyContinue
-          Write-Host "dumps: $($dumps.Count), cdb: $($null -ne $cdb)"
+          $dumps = @(Get-ChildItem "$env:RUNNER_TEMP\dumps" -Filter *.dmp -ErrorAction SilentlyContinue)
+          Write-Host "crash dumps: $($dumps.Count)"
+          if ($dumps.Count -gt 0) { Write-Host "::warning::The app crashed during the UI tests; the dump is attached as an artifact" }
+          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
           foreach ($d in ($dumps | Select-Object -First 1)) {
-            if ($cdb) { & $cdb.FullName -z $d.FullName -c ".symfix; .reload; !analyze -v; .ecxr; kb 50; q" 2>&1 | Select-String -Pattern 'STACK_TEXT|FAULTING|EXCEPTION_CODE|ExceptionCode|BUCKET|FAILURE|![A-Za-z_]+[:+]' | Select-Object -First 160 | ForEach-Object { $_.Line } }
+            & $cdb -z $d.FullName -c ".symfix; .reload; !analyze -v; .ecxr; kb 50; q" 2>&1 | Select-String -Pattern 'STACK_TEXT|FAULTING|EXCEPTION_CODE|ExceptionCode|BUCKET|FAILURE|![A-Za-z_]+[:+]' | Select-Object -First 160 | ForEach-Object { $_.Line }
           }
-          Get-WinEvent -LogName Application -MaxEvents 40 | Where-Object { $_.ProviderName -match '.NET Runtime|Application Error|Windows Error Reporting' } | Format-List TimeCreated, ProviderName, Message | Out-String -Width 400
 
       - name: Zip the unpackaged app
         run: |
@@ -162,7 +128,7 @@ jobs:
           /p:AppxBundle=Never /p:AppxPackageDir=${{ github.workspace }}\apps\windows\artifacts\msix\
 
       - uses: actions/upload-artifact@v4
-        if: failure() && matrix.uitests
+        if: always() && matrix.uitests
         with:
           name: crash-dumps-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dumps
