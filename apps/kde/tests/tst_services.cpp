@@ -238,6 +238,26 @@ private Q_SLOTS:
         QVERIFY(!model.canFetchMore({}));
     }
 
+    void listRevalidation()
+    {
+        // A stored list is sent with If-None-Match and answered 304 (exponential-core 1.1: lists revalidate too)
+        ContentListModel again;
+        again.setLocationId(2);
+        QTRY_VERIFY_WITH_TIMEOUT(!again.loading() && again.rowCount() == 25 && !again.stale(), 8000);
+        auto *reply = m_nam->get(QNetworkRequest(QUrl(m_base + QStringLiteral("/__requests"))));
+        QTRY_VERIFY(reply->isFinished());
+        const auto log = QJsonDocument::fromJson(reply->readAll()).array();
+        reply->deleteLater();
+        QString sent;
+        for (const auto &entry : log) {
+            const auto e = entry.toArray();
+            if (e.at(0).toString() == QStringLiteral("GET") && e.at(1).toString().contains(QStringLiteral("/locations/2/children"))
+                && !e.at(1).toString().contains(QStringLiteral("offset=25")))
+                sent = e.at(4).toString(); // the last one wins
+        }
+        QCOMPARE(sent, QStringLiteral("\"children-0-25\""));
+    }
+
     void search()
     {
         ContentListModel model;

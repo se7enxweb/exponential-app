@@ -184,8 +184,7 @@ void Repository::fetch(const QString &siteId, ContentCall call, JsonCallback don
         done(QJsonDocument::fromJson(cached->body).object(), true, storeOnly, ApiError{});
         if (storeOnly)
             return;
-        if (call.op == ContentOp::Content || call.op == ContentOp::Location || call.op == ContentOp::Resolve)
-            call.ifNoneMatch = cached->etag;
+        call.ifNoneMatch = cached->etag; // lists, classes and the version revalidate too (304)
     } else if (storeOnly) {
         ApiError e;
         e.kind = ApiError::Network;

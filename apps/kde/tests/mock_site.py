@@ -97,7 +97,8 @@ class Handler(BaseHTTPRequestHandler):
         path = url.path
         if path.startswith("/other/"):
             path = path[len("/other"):]  # a second site on the same server (site checks)
-        STATE["requests"].append(("GET", self.path, self.headers.get("Authorization"), self.headers.get("X-Siteaccess")))
+        STATE["requests"].append(("GET", self.path, self.headers.get("Authorization"), self.headers.get("X-Siteaccess"),
+                                  self.headers.get("If-None-Match")))
         if path == "/__requests":
             return self.send_json(200, STATE["requests"])
         if path == "/__state":
@@ -127,13 +128,13 @@ class Handler(BaseHTTPRequestHandler):
             limit = int(q.get("limit", ["25"])[0])
             items = page["items"][offset:offset + limit]
             page.update(items=items, offset=offset, limit=limit)
-            return self.send_json(200, page)
+            return self.with_etag(page, '"children-%d-%d"' % (offset, limit))
         if path == "/api/content/v1/locations/60":
             return self.with_etag(fixture("article.json"), '"article-1"')
         if path == "/api/content/v1/content/57":
             return self.with_etag(fixture("article.json"), '"article-1"')
         if path == "/api/content/v1/classes":
-            return self.send_json(200, fixture("classes.json"))
+            return self.with_etag(fixture("classes.json"), '"classes-1"')
         if path.startswith("/api/content/v1/classes/"):
             ident = path.rsplit("/", 1)[1]
             for c in fixture("classes.json")["items"]:
