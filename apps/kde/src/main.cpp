@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
     about.addAuthor(QStringLiteral("7x"), i18nc("@info:credit", "Development"), QStringLiteral("info@se7enx.com"),
                     QStringLiteral("https://se7enx.com"));
     about.addComponent(QStringLiteral("exponentialcms-client-qt"), i18nc("@info", "Client of the Exponential content API"),
-                       QStringLiteral("0.0.1"), QStringLiteral("https://github.com/se7enxweb/exponentialcms-client-qt"),
+                       QStringLiteral("0.0.2"), QStringLiteral("https://github.com/se7enxweb/exponentialcms-client-qt"),
                        KAboutLicense::LGPL_V2_1);
     about.addComponent(QStringLiteral("QtKeychain"), i18nc("@info", "Secure storage of the sign-in"), QString(),
                        QStringLiteral("https://github.com/frankosterfeld/qtkeychain"), KAboutLicense::BSDL);
