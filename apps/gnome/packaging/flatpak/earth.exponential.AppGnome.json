@@ -34,8 +34,8 @@
         {
           "type": "git",
           "url": "https://github.com/se7enxweb/exponentialcms-client-vala.git",
-          "tag": "v0.0.1",
-          "commit": "36764488add6ab0c9e6533e2c65c9b849cae7f59",
+          "tag": "v0.0.2",
+          "commit": "df084a3544564786e1573b984f3fdf3e231531fd",
           "dest": "apps/gnome/subprojects/exponentialcms-client"
         }
       ]
