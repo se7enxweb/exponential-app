@@ -48,6 +48,7 @@ public:
     ~EditSession() override;
     static Repository *s_repository;
     static DraftStore *s_drafts;
+    static class Capabilities *s_capabilities;
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -118,6 +119,15 @@ private:
     bool validateAll();
     QVariantList fieldInputs(QList<struct UploadRef> *uploads) const;
     void runSave(std::function<void(bool ok)> then);
+    // The editorial feature set (REST, exponential-core 1.1): create, drafts, uploads, publish, discard.
+    bool editorialOn() const;
+    void restSave(std::function<void(bool ok)> then);
+    void writeValues(const QVariantList &values, std::function<void(bool ok)> then);
+    void ensureDraft(std::function<void(bool ok)> then);
+    void uploadFiles(QList<QVariantMap> files, std::function<void(bool ok)> then);
+    void saveFailed(const ApiError &e, std::function<void(bool ok)> then);
+    void saveDone(std::function<void(bool ok)> then);
+    void restPublish(bool ignoreConflict);
     void handleWriteAnswer(const QJsonObject &payload);
     void setBusy(bool b);
     void fail(const ApiError &e);

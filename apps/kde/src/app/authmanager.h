@@ -8,6 +8,7 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QTimer>
 #include <functional>
 
@@ -40,7 +41,7 @@ public:
 
     bool signedIn() const;
     bool usesApiKey() const;
-    bool busy() const { return m_busy; }
+    bool busy() const { return m_busy || m_discovering; }
     bool waitingForBrowser() const { return !m_pending.isEmpty(); }
     QString redirectUri() const;
 
@@ -79,9 +80,12 @@ private:
     void storeSession(const QString &siteId, const OAuth::TokenSet &t, std::function<void(bool)> done = {});
     void refresh(const QString &siteId, std::function<void(const QString &)> done);
     void scheduleRefresh();
-    bool startLoopback();
     void stopLoopback();
     void exchange(const OAuth::Pending &p, const QString &code);
+    /** The site's RFC 8414 metadata (cached per site; defaults when it publishes none). */
+    void discover(const QString &siteId, std::function<void(const OAuth::ServerMetadata &)> done);
+    void continueSignIn(const OAuth::ServerMetadata &meta);
+    bool startLoopback(quint16 port);
 
     SiteManager *m_sites;
     SecretStore *m_secrets;
@@ -89,9 +93,12 @@ private:
     QString m_scheme;
     QHash<QString, OAuth::TokenSet> m_sessions; // site id -> tokens (memory only)
     QHash<QString, bool> m_loaded;
+    QSet<QString> m_loading;
     QHash<QString, QList<std::function<void(const QString &)>>> m_refreshWaiters;
     QHash<QString, std::function<void(const QString &)>> m_loadWaiters;
     QHash<QString, OAuth::Pending> m_pending; // state -> pending authorization
+    QHash<QString, OAuth::ServerMetadata> m_metadata; // site id -> discovery document
+    bool m_discovering = false;
     QPointer<QTcpServer> m_loopback;
     QTimer m_refreshTimer;
     bool m_busy = false;

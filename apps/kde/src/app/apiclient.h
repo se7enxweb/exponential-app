@@ -44,7 +44,7 @@ struct ContentCall {
     int limit = 0, offset = 0;
     QString sort, order;
     qint64 parent = 0;      // Search below a location
-    QByteArray ifNoneMatch; // Content, Location, Resolve (the other operations have no If-None-Match in the contract)
+    QByteArray ifNoneMatch; // every operation: the contract of Exponential 6.0.15 takes If-None-Match on lists too
     /** The canonical path + query, used as the cache key. */
     QString cacheKeyPath() const;
 };
@@ -81,6 +81,9 @@ public:
      */
     void graphql(const QString &siteId, const QString &document, const QVariantMap &variables, Callback done,
                  const QList<Upload> &uploads = {}, std::function<void(qint64, qint64)> progress = {});
+
+    /** PUT a file to a signed upload address (media uploads): no key is sent, only the given headers. */
+    void putFile(const QUrl &url, const QHash<QByteArray, QByteArray> &headers, const QString &path, Callback done);
 
     /** A GraphQL document of contract/graphql by operation name ("CreateContent"), built into the app. */
     static QString document(const QString &operationName);

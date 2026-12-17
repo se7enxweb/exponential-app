@@ -263,6 +263,8 @@ QString AppContext::signInFailedMessage(const QString &kind, const QString &deta
         return i18nc("@info", "The web browser could not be opened.");
     if (kind == QStringLiteral("storeFailed"))
         return i18nc("@info", "The sign-in could not be stored in the system wallet. You stay signed in until the app closes.");
+    if (kind == QStringLiteral("revoked"))
+        return i18nc("@info", "Your sign-in was used twice and the site ended it for safety. Please sign in again.");
     if (kind == QStringLiteral("loopbackBusy"))
         return i18nc("@info %1 is a port number", "Port %1 is in use by another program, so the sign-in cannot return to the app.", detail);
     return detail.isEmpty() ? i18nc("@info", "The sign-in failed.") : i18nc("@info %1 is the server's reason", "The sign-in failed: %1", detail);

@@ -177,6 +177,11 @@ msgid "The sign-in could not be stored in the system wallet. You stay signed in 
 msgstr "Die Anmeldung konnte nicht in der Brieftasche des Systems gespeichert werden. Sie bleiben angemeldet, bis die App geschlossen wird."
 
 #, kde-format
+msgctxt "@info"
+msgid "Your sign-in was used twice and the site ended it for safety. Please sign in again."
+msgstr "Ihre Anmeldung wurde doppelt verwendet und die Website hat sie zur Sicherheit beendet. Bitte melden Sie sich erneut an."
+
+#, kde-format
 msgctxt "@info %1 is a port number"
 msgid "Port %1 is in use by another program, so the sign-in cannot return to the app."
 msgstr "Port %1 wird von einem anderen Programm verwendet, daher kann die Anmeldung nicht zur App zurückkehren."
@@ -1463,6 +1468,26 @@ msgid "Keep"
 msgstr "Behalten"
 
 #, kde-format
+msgctxt "@title:group"
+msgid "On the Site"
+msgstr "Auf der Website"
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Untitled"
+msgstr "Ohne Titel"
+
+#, kde-format
+msgctxt "@info accessible"
+msgid "draft on the site"
+msgstr "Entwurf auf der Website"
+
+#, kde-format
+msgctxt "@info %1 version"
+msgid "version %1"
+msgstr "Version %1"
+
+#, kde-format
 msgctxt "@info accessible"
 msgid "waiting for a connection"
 msgstr "wartet auf eine Verbindung"
@@ -1471,11 +1496,6 @@ msgstr "wartet auf eine Verbindung"
 msgctxt "@info accessible"
 msgid "only on this computer"
 msgstr "nur auf diesem Computer"
-
-#, kde-format
-msgctxt "@info:placeholder"
-msgid "Untitled"
-msgstr "Ohne Titel"
 
 #, kde-format
 msgctxt "@info:status"

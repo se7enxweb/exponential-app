@@ -165,6 +165,8 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
         case ContentOp::Version: {
             auto *api = new ExpContractApi();
             configure(api, m_nam, baseUrl, token, sa);
+            if (!c.ifNoneMatch.isEmpty())
+                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpContractApi::getVersionSignalFull, &ExpContractApi::getVersionSignalErrorFull, cb);
             api->getVersion();
             break;
@@ -172,6 +174,8 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
         case ContentOp::Classes: {
             auto *api = new ExpClassesApi();
             configure(api, m_nam, baseUrl, token, sa);
+            if (!c.ifNoneMatch.isEmpty())
+                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpClassesApi::listClassesSignalFull, &ExpClassesApi::listClassesSignalErrorFull, cb);
             api->listClasses();
             break;
@@ -179,6 +183,8 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
         case ContentOp::Class: {
             auto *api = new ExpClassesApi();
             configure(api, m_nam, baseUrl, token, sa);
+            if (!c.ifNoneMatch.isEmpty())
+                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpClassesApi::getClassSignalFull, &ExpClassesApi::getClassSignalErrorFull, cb);
             api->getClass(c.identifier);
             break;
@@ -200,6 +206,8 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
         case ContentOp::Children: {
             auto *api = new ExpContentApi();
             configure(api, m_nam, baseUrl, token, sa);
+            if (!c.ifNoneMatch.isEmpty())
+                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpContentApi::listChildrenSignalFull, &ExpContentApi::listChildrenSignalErrorFull, cb);
             api->listChildren(qint32(c.id), lang, aliases, opt<qint32>(c.limit, c.limit > 0), opt<qint32>(c.offset, c.offset > 0),
                               OptionalParam<QString>(), opt(c.sort, !c.sort.isEmpty()), opt(c.order, !c.order.isEmpty()),
@@ -216,6 +224,8 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
         case ContentOp::Search: {
             auto *api = new ExpContentApi();
             configure(api, m_nam, baseUrl, token, sa);
+            if (!c.ifNoneMatch.isEmpty())
+                api->addHeaders(QStringLiteral("If-None-Match"), QString::fromLatin1(c.ifNoneMatch)); // one API object per request
             wire(api, &ExpContentApi::searchSignalFull, &ExpContentApi::searchSignalErrorFull, cb);
             api->search(c.q, opt(c.classes, !c.classes.isEmpty()), opt<qint32>(qint32(c.parent), c.parent > 0), lang, aliases,
                         opt<qint32>(c.limit, c.limit > 0), opt<qint32>(c.offset, c.offset > 0), OptionalParam<QString>());
@@ -361,6 +371,33 @@ void ApiClient::graphql(const QString &siteId, const QString &document, const QV
             r.error = ApiError::fromHttp(r.status, r.body, r.header("x-request-id"), r.header("retry-after"));
             finish(r);
         });
+    });
+}
+
+void ApiClient::putFile(const QUrl &url, const QHash<QByteArray, QByteArray> &headers, const QString &path, Callback done)
+{
+    auto *file = new QFile(path);
+    if (!url.isValid() || !file->open(QIODevice::ReadOnly)) {
+        delete file;
+        Response r;
+        r.error.kind = ApiError::BadInput;
+        r.error.code = QStringLiteral("file_unreadable");
+        done(r);
+        return;
+    }
+    QNetworkRequest req(url);
+    req.setTransferTimeout(120000);
+    for (auto it = headers.begin(); it != headers.end(); ++it)
+        req.setRawHeader(it.key(), it.value());
+    auto *reply = m_nam->put(req, file);
+    file->setParent(reply);
+    connect(reply, &QNetworkReply::finished, this, [reply, done] {
+        reply->deleteLater();
+        Response r;
+        r.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        r.body = reply->readAll();
+        r.error = ApiError::fromHttp(r.status, r.body, reply->rawHeader("X-Request-Id"), reply->rawHeader("Retry-After"));
+        done(r);
     });
 }
 

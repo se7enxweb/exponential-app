@@ -56,6 +56,7 @@ void Capabilities::reset()
     m_siteaccess.clear();
     m_translations.clear();
     m_access.clear();
+    m_editorial.clear();
     Q_EMIT changed();
 }
 
@@ -92,6 +93,15 @@ void Capabilities::refresh()
         }
         self->m_sets = sets;
         self->m_operations = ops;
+        if (sets.contains(QStringLiteral("editorial")) && self->m_auth->hasSession(siteId)) {
+            ++self->m_pending;
+            self->m_api->operation(siteId, "GET", QStringLiteral("/editorial/capabilities"), {}, {}, [self, gen](const Response &r) {
+                if (!self || gen != self->m_generation)
+                    return;
+                self->m_editorial = r.error.isError() ? QVariantMap() : r.json().toVariantMap();
+                self->done();
+            });
+        }
         // access.check decides the modes when the set is on (spec 2)
         if (sets.contains(QStringLiteral("access")) && self->m_auth->hasSession(siteId)) {
             ++self->m_pending;
