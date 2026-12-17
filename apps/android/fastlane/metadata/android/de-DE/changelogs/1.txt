@@ -1,0 +1,1 @@
+Erste Version der nativen Android-App: Lese-, Bearbeitungs- und Verwaltungsmodus, Offline-Lesen, Lesezeichen, mehrere Websites, Deutsch und Englisch.

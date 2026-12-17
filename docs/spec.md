@@ -633,6 +633,14 @@ The optional object `windows` names the separate native Windows app (WinUI 3, it
 `app.urlScheme + ".windows"`. `oauthRedirect` is `scheme` (the shared `{urlScheme}:/oauth/callback`) or `loopback`
 (`http://<loopbackHost>:<loopbackPort>/oauth/callback`).
 
+The optional object `android` names the separate native Android app (Kotlin and Jetpack Compose, its own Google Play
+listing): `{"applicationId": null, "deepLinkScheme": null, "displayName": null}`. Defaults for null or missing values:
+`app.bundleId + ".android"`, `app.urlScheme + ".android"` and `app.name + " for Android"`. The default native app is
+therefore `earth.exponential.app.android`, listed as "Exponential for Android" / "Exponential für Android". Its deep links use
+its own scheme, so it never claims the Flutter app's links. Sign-in uses the shared redirect `{urlScheme}:/oauth/callback`
+and the same OAuth client. The app also declares the verified https redirect `{webOrigin}/android/oauth/callback` for the
+time a site or the web origin publishes `assetlinks.json` (gaps G2, G9).
+
 Rules: unknown keys are ignored with a warning; missing keys take the defaults above; `modes.*: false` removes a
 mode completely (for a reader-only branded app); the build fails when `brand.primary` cannot be made accessible.
 
@@ -860,13 +868,13 @@ introspection and use the shared documents of `contract/graphql/`. The anonymous
 
 ## 20. Releases and stores
 
-- Versions: SemVer `MAJOR.MINOR.PATCH`, tag `v{version}` on `main` for the Flutter app. Each native app has its own tag line in the same repository, with its own numbers (owner decision, 2026-12-16): `windows-v{version}` (WinUI), `apple-v{version}` (SwiftUI), `linux-v{version}` (KDE and GNOME). Each line's workflow checks that the tag matches the app's version file before it releases. **A pushed tag is permanent** (never moved,
+- Versions: SemVer `MAJOR.MINOR.PATCH`, tag `v{version}` on `main` for the Flutter app. Each native app has its own tag line in the same repository, with its own numbers (owner decision, 2026-12-16): `windows-v{version}` (WinUI), `apple-v{version}` (SwiftUI), `linux-v{version}` (KDE and GNOME), `android-v{version}` (Kotlin and Compose, decided by the owner 2026-12-16). Each line's workflow checks that the tag matches the app's version file before it releases. **A pushed tag is permanent** (never moved,
   deleted or re-cut); a mistake is fixed by the next version. Build numbers increase monotonically per store.
 - Every release attaches: Android APK + AAB, Linux bundle (tar.gz), Windows zip (+ MSIX when signed), macOS app
   (zip/dmg, unsigned until certificates exist), web zip; checksums `SHA256SUMS`.
 - Store metadata (names, descriptions, keywords, screenshots, privacy answers) per store in `store/` in EN and DE.
   Owner account steps: `store/OWNER-CHECKLIST.md`.
-- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Windows native app (WinUI 3) `earth.exponential.app.windows`, display name "Exponential for Windows" / "Exponential für Windows", a separate Partner Center product from the Flutter "Exponential"; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; bundle/application id `earth.exponential.app`, Flathub id
+- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Android native app (Kotlin and Compose) `earth.exponential.app.android`, Google Play listing "Exponential for Android" / "Exponential für Android", a separate Play app from the Flutter "Exponential"; Windows native app (WinUI 3) `earth.exponential.app.windows`, display name "Exponential for Windows" / "Exponential für Windows", a separate Partner Center product from the Flutter "Exponential"; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; bundle/application id `earth.exponential.app`, Flathub id
   `earth.exponential.App`, Snap name `exponential-app`, Microsoft Store display name "Exponential".
 
 ## 21. Repository layout
@@ -885,7 +893,7 @@ contract/fixtures/           recorded API answers for tests
 l10n/                        shared message catalogs (ARB, en + de)
 apps/flutter/                Flutter app (iOS, Android, macOS, Windows, Linux, web)
 apps/apple/                  SwiftUI app
-apps/android/                Kotlin/Compose app (if built)
+apps/android/                Kotlin/Compose app (Exponential for Android)
 apps/web/                    TypeScript web app (if built)
 apps/linux/                  GTK app (if built)
 store/                       store metadata, screenshots, owner checklist

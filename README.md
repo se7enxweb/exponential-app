@@ -22,6 +22,7 @@ white-label: one configuration file sets the name, colors, logo and default site
 | [config/](config/) | the white-label configuration (`app.config.json`) and its JSON Schema |
 | [contract/](contract/) | the GraphQL documents every app sends, and recorded API answers for tests |
 | `apps/flutter/` | the Flutter app: iOS, Android, macOS, Windows, Linux and web |
+| [apps/android/](apps/android/) | the native Android app (Kotlin, Jetpack Compose): "Exponential for Android", `earth.exponential.app.android` |
 | `apps/*` | native apps of other platform teams |
 | `store/` | store listings and the owner checklist |
 

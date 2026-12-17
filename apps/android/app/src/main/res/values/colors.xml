@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- design/tokens.json color.light.background and the launcher background -->
+    <color name="window_background">#FFFFFF</color>
+    <color name="launcher_background">#FFFFFF</color>
+</resources>

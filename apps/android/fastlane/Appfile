@@ -1,0 +1,4 @@
+# The native Android app has its own Google Play identity, separate from the Flutter app (earth.exponential.app).
+# Credentials come from the environment, never from this file:
+#   SUPPLY_JSON_KEY   Google Play service account JSON (path)
+package_name("earth.exponential.app.android")

@@ -60,6 +60,29 @@ configurations. CI builds every platform. A release tag attaches APK, AAB, the d
     all ages (no ads, no purchases).
 17. Upload with `bundle exec fastlane android internal aab=...` (internal track, draft).
 
+### C2. Native Android app (Kotlin and Compose), a separate Play app
+
+17a. **Decided (owner 2026-12-16):** the native Android app is its own Play app, separate from the Flutter app:
+     package **`earth.exponential.app.android`**, listing **"Exponential for Android"** / "Exponential für Android". The
+     package name is permanent once uploaded; change it before the first upload through `android.applicationId` in
+     `config/app.config.json`.
+17b. In the same Play Console account create the app **Exponential for Android**, free, category Productivity.
+17c. **Upload key** of its own (`keytool -genkeypair -v -keystore upload-native.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload`).
+     Keep it offline. Add GitHub secrets `ANDROID_NATIVE_KEYSTORE_BASE64`, `ANDROID_NATIVE_KEYSTORE_PASSWORD`,
+     `ANDROID_NATIVE_KEY_ALIAS`, `ANDROID_NATIVE_KEY_PASSWORD`. The release workflow (`android-release.yml`) then signs
+     the APK and AAB; until then it publishes them unsigned. Enroll in **Play App Signing**.
+17d. The service account of step 15 can serve both apps: grant it access to the new app in Play Console > Users and
+     permissions.
+17e. Data safety form: "No data collected, no data shared" (the same answers as step 16). Content rating questionnaire.
+17f. Listing texts in English and German are in `apps/android/fastlane/metadata/android/`. Check them without
+     changing anything: `cd apps/android && bundle exec fastlane android validate`.
+17g. Screenshots: phone and 7"/10" tablet. Take them from a CI build of main on an emulator; they are not in the
+     repository yet.
+17h. Release tags: the native Android app has its own tag line **`android-v*`** (for example `android-v0.1.0`);
+     `v*` stays the Flutter app's. The tag must match `versionName` in `apps/android/version.properties`.
+17i. Upload with `cd apps/android && bundle exec fastlane android internal aab=...` (internal track, draft). You submit
+     for review in the Play Console.
+
 ## D. Microsoft Store
 
 18. Register a **Partner Center** developer account (individual: free since 2024; company: one-time fee).
