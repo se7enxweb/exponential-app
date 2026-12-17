@@ -1,0 +1,127 @@
+name: Haiku app
+
+# apps/haiku: the native Haiku app (C++, Interface/Locale/Network Kits) on the generated client
+# exponentialcms-client-haiku. Nothing here runs Haiku: the portable core is tested on the Linux host, the app is
+# cross-compiled with Haiku's own cross-compiler image (as the client's CI does), and the .hpkg is put together with
+# Haiku's host tools (rc, xres, collectcatkeys, linkcatkeys, package) from haiku/haiku-toolchains-ubuntu. The app's
+# windows are never started in CI (no emulator); apps/haiku/README.md says what that leaves untested.
+on:
+  push:
+    branches: [main]
+    paths: ['apps/haiku/**', 'config/**', 'design/**', 'contract/**', 'l10n/**', 'LICENSE', '.github/workflows/haiku.yml']
+  pull_request:
+    paths: ['apps/haiku/**', 'config/**', 'design/**', 'contract/**', 'l10n/**', 'LICENSE', '.github/workflows/haiku.yml']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haiku-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  HOSTTOOLS_URL: https://github.com/haiku/haiku-toolchains-ubuntu/releases/download/hosttools-hrev60523/x86_64-linux-hosttools-hrev60523.zip
+  HOSTTOOLS_SHA256: b4cac64834d75be1a3fc45d0024ccc86a93211dd087ce1feafd9fc8a682aca3e
+
+jobs:
+  host:
+    name: Core tests (Linux host), catalogs, icon, recipe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Configure and build the core and its tests
+        run: |
+          cmake -S apps/haiku -B build-host -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          cmake --build build-host -j 4
+      - name: Tests (JSON, configuration, PKCE and the loopback redirect, routes, errors, brand contrast, field values, rich text, offline store, the About test of spec S2, modes)
+        run: ctest --test-dir build-host --output-on-failure
+      - name: Every string of the app has a German text
+        run: python3 apps/haiku/tool/catalog_strings.py --check
+      - name: The vector icon is the mark
+        run: python3 apps/haiku/tool/hvif_icon.py --check apps/haiku/data/Exponential.rdef.in
+      - name: The HaikuPorts recipe is valid shell and names this version
+        run: |
+          version=$(cat apps/haiku/VERSION)
+          recipe=apps/haiku/haikuports/haiku-apps/exponential_app/exponential_app-$version.recipe
+          test -f "$recipe" || { echo "::error::$recipe is missing"; exit 1; }
+          bash -n "$recipe"
+          for v in SUMMARY DESCRIPTION HOMEPAGE COPYRIGHT LICENSE REVISION SOURCE_URI ARCHITECTURES PROVIDES REQUIRES BUILD_REQUIRES BUILD_PREREQUIRES; do
+            grep -q "^$v=" "$recipe" || { echo "::error::$recipe has no $v"; exit 1; }
+          done
+          echo "PASS $recipe"
+      - name: Build information (spec S2)
+        run: python3 apps/haiku/tool/build_info.py build_info.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haiku-build-info
+          path: build_info.json
+
+  cross:
+    name: Haiku ${{ matrix.arch }} (cross-compiled)
+    needs: host
+    runs-on: ubuntu-latest
+    container: ghcr.io/haiku/cross-compiler:${{ matrix.arch }}-r1beta5
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: haiku-build-info
+      - name: Configure
+        run: |
+          cmake --version
+          cmake -S apps/haiku -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=$PWD/apps/haiku/cmake/haiku-cross.cmake -DHAIKU_ARCH=${{ matrix.arch }} \
+            -DEXP_BUILD_INFO=$PWD/build_info.json
+      - name: Build (the app, and its sources preprocessed for the catalogs)
+        run: cmake --build build -j 4 -- -k 0
+      - name: The app is a Haiku binary on the system's kits
+        run: |
+          file -L build/Exponential
+          file -L build/Exponential | grep -q 'ELF 64-bit' || { echo "::error::not a 64-bit ELF"; exit 1; }
+          ${{ matrix.arch }}-unknown-haiku-readelf -d build/Exponential | grep NEEDED
+          for lib in libbe.so libbnetapi.so libnetwork.so libtranslation.so libtracker.so; do
+            ${{ matrix.arch }}-unknown-haiku-readelf -d build/Exponential | grep -q "$lib" || { echo "::error::Exponential does not link $lib"; exit 1; }
+          done
+          test -s build/Exponential.pre
+          grep -c 'B_CATKEY' build/Exponential.pre
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haiku-app-${{ matrix.arch }}
+          path: |
+            build/Exponential
+            build/Exponential.pre
+
+  package:
+    name: Package (.hpkg)
+    needs: cross
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: haiku-app-x86_64
+          path: build
+      - name: Haiku host tools (pinned, checked)
+        run: |
+          curl -fsSL -o hosttools.zip "$HOSTTOOLS_URL"
+          echo "$HOSTTOOLS_SHA256  hosttools.zip" | sha256sum -c -
+          mkdir hosttools && unzip -q hosttools.zip -d hosttools
+          ls hosttools
+      - name: Resources, catalogs (EN, DE), package
+        run: python3 apps/haiku/tool/package.py --binary build/Exponential --pre build/Exponential.pre --hosttools hosttools --out dist --arch x86_64
+      - name: Checksums
+        run: cd dist && sha256sum *.hpkg | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exponential-app-haiku-hpkg
+          path: |
+            dist/*.hpkg
+            dist/SHA256SUMS

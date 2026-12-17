@@ -1,0 +1,32 @@
+/*
+ * Resources of the Exponential app for Haiku: signature, flags, version, the deep-link scheme it opens, the
+ * bookmark files it opens, and the vector icon of the mark (tool/hvif_icon.py). tool/package.py fills the @...@
+ * values from VERSION and the white-label configuration, and draws the icon in its brand color.
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+resource app_signature "@EXP_SIGNATURE@";
+
+resource app_flags B_SINGLE_LAUNCH;
+
+resource app_version {
+	major  = @EXP_VERSION_MAJOR@,
+	middle = @EXP_VERSION_MINOR@,
+	minor  = @EXP_VERSION_PATCH@,
+	variety = B_APPV_FINAL,
+	internal = 0,
+	short_info = "@EXP_APP_NAME@",
+	long_info = "@EXP_APP_NAME@ @EXP_VERSION@ \xC2\xA9 @EXP_COPYRIGHT@"
+};
+
+resource file_types message {
+	"types" = "application/x-vnd.Be.URL.@EXP_URL_SCHEME@",
+	"types" = "application/x-vnd.@EXP_BUNDLE_ID@-bookmark"
+};
+
+resource vector_icon {
+	$"6E6369660303231F2003FFFFFF03F15A28040A04B6C9B6C9C472B6C9C472C4D7"
+	$"B6C9C4D70A04B78CB78CC3AFB78CC3AFC414B78CC4140A04BBFCBBC9C862BBC9"
+	$"C862C82FBBFCC82F0A04BCBFBC8CC79FBC8CC79FC76BBCBFC76B040A00010000"
+	$"0A010101000A000102000A02010300"
+};
