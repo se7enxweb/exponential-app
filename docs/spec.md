@@ -727,6 +727,12 @@ not offer today. Each gap names the operations that a contract extension should 
 kernel; until then apps use the workaround named, and never fake data.
 
 ### G1 — Writes and admin operations are not in the core contract (priority 1)
+**Status (2026-12-17): resolved in Exponential 6.0.15** by kernel PR #624 at 55ab9d5cb0 and the contract PR #625 at d867300022.
+- `share/api` has two documents. *core* holds the read API plus the editorial, media and access sets. *extended* holds core plus every kernel feature set.
+- New editorial operations: `editorialContentCreate`, `editorialTranslationAdd` and `editorialTranslationRemove`, `editorialLocationAdd`, `editorialLocationMove`, `editorialLocationHide`, `editorialLocationReveal` and `editorialLocationRemove`, `editorialMyDrafts`, `editorialPreviewToken`, and `editorialCapabilities` (with `draftEditing`).
+- Every feature-set operation is optional and answers 404 when the site has its set off.
+- The clients are regenerated as their next minor versions. Apps move from GraphQL to these operations when those clients are out. The GraphQL documents of `contract/graphql` stay valid.
+
 
 The generated clients (`exponentialcms_client` Dart 0.0.2, `exponentialcms-client-swift` 0.0.1, …) cover only the
 read-only core: `GET /version, /classes, /classes/{identifier}, /content/{contentId}, /content/remote/{remoteId},
@@ -766,6 +772,17 @@ Recommendation: either fold the editorial/notifications/users/cache/health opera
 publish a second contract `exponential-app.openapi.json` that the clients generate from.
 
 ### G2 — OAuth client registration and discovery
+**Status (2026-12-17): resolved in Exponential 6.0.15** (#624). The kernel now has:
+- public PKCE clients, registered with `./console exp:oauth:client create --public --client-id=exponential-app --redirect-uri=…`, in the admin, or with the extension `exp_app_connect`;
+- several redirect URIs per client; loopback `127.0.0.1`/`[::1]` matches any port; reverse-DNS schemes; https;
+- RFC 8414 metadata at `/.well-known/oauth-authorization-server` and `/api/auth/v1/oauth/metadata`;
+- consent asked on every sign-in, and the implicit grant off by default;
+- CORS through `rest.ini [CorsSettings]`, with `If-None-Match` allowed by default.
+
+**Refresh tokens rotate:** a reused refresh token revokes the sign-in. An app refreshes from one place only, one refresh at a time, and stores the new refresh token before it uses the new access token. The guide is `doc/eng-us/headless/oauth-for-apps.md`.
+
+The rest of this section describes the gap as it was.
+
 No `/.well-known/oauth-authorization-server` (RFC 8414) and no way to learn the `client_id`; Setup > oAuth admin
 creates only confidential clients (with a secret), and a public client must be stored without a secret. Need:
 (a) a metadata document with `authorization_endpoint`, `token_endpoint`, `code_challenge_methods_supported`,
@@ -788,6 +805,8 @@ avoid the question. The web app needs a
 second client registered with `{webOrigin}/oauth/callback`.
 
 ### G3 — "My drafts" across objects
+**Status (2026-12-17): resolved in Exponential 6.0.15** (#625): `editorialMyDrafts`.
+
 No operation lists the drafts of the current user across all objects (`editorial.versions` is per object). Need
 `GET /me/drafts`.
 
@@ -823,6 +842,8 @@ For `ezimage`, `FieldInput.value` carries the alternative text of the uploaded f
 that sets the alt text of the stored image.
 
 ### G11 — Values the core contract does not convert
+**Status (2026-12-17): resolved in Exponential 6.0.15** (#625): eztags fields are answered structured as `<field>_tags`.
+
 Found on the demo site: an `eztags` field arrives in `/api/content/v1` as the datatype's raw serialized string
 (`"32|#37|#38|...|#Workout|#Running|...|#eng-US|..."`) instead of a structured list of tags. Readers cannot render
 it, and apps hide such values. Need: a structured value (`[{id, keyword, parentId}]`) for every datatype the schema
@@ -839,6 +860,8 @@ API, GraphQL, the token endpoint and the OAuth metadata, with the OPTIONS prefli
 `doc/eng-us/headless/oauth-for-apps.md`, "Browser apps: CORS". The extension `exp_app_connect` writes these values.
 
 ### G13 — Generated client defect: `resolvePath` (Dart 0.0.2)
+**Status (2026-12-17): resolved in Exponential 6.0.15** (#625): `/resolve?urlAlias=`, with `path` deprecated. The regenerated clients take `urlAlias`.
+
 In `exponentialcms_client` 0.0.2 the parameter `path` of `ContentApi.resolvePath` is shadowed by the local route
 variable, so the request always sends `path=/resolve`. The Flutter app builds that request itself. The fix belongs
 in the generator settings (rename the parameter, as OpenAPI Generator does for reserved words) and in every
