@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
 import '../config/build_info.dart';
+import 'api/editorial_rest.dart';
 import 'api/errors.dart';
 import 'api/models.dart';
 import 'api/operations.dart';
@@ -27,7 +28,15 @@ class Capabilities {
     this.canEdit = false,
     this.canAdmin = false,
     this.loaded = false,
+    this.editorial,
+    this.signedUploads = false,
   });
+
+  /// The editorial operations of the site (6.0.15), null when it has none: the app writes with GraphQL then.
+  final EditorialCapabilities? editorial;
+
+  /// The media upload operations (signed uploads into drafts) are offered.
+  final bool signedUploads;
 
   final Set<String> operations;
   final SessionInfo? session;
@@ -136,7 +145,15 @@ class AppState extends ChangeNotifier {
 
   SiteApi get api => apiFor(_current!);
   SiteAuth get auth => authFor(_current!);
-  EditorOps get editor => EditorOps(api);
+  EditorOps get editor {
+    final c = caps;
+    return EditorOps(
+      api,
+      rest: c.editorial == null ? null : EditorialRest(api, uploadClient: _http),
+      draftEditing: c.editorial?.draftEditing ?? false,
+      signedUploads: c.signedUploads,
+    );
+  }
   AdminOps get admin => AdminOps(api);
   Capabilities get caps => _current == null ? const Capabilities() : (_caps[_current!.id] ?? const Capabilities());
   bool get signedIn => _current != null && auth.session.signedIn;
@@ -259,7 +276,21 @@ class AppState extends ChangeNotifier {
             o.startsWith('health.') || o.startsWith('cache.') || o.startsWith('users.') || o.startsWith('editorial.inbox'));
       }
     }
-    _caps[s.id] = Capabilities(operations: ops, session: info, canEdit: canEdit, canAdmin: canAdmin, loaded: true);
+    EditorialCapabilities? editorial;
+    if (signedIn) {
+      editorial = await EditorialRest.probe(api);
+      if (editorial != null && !editorial.mutationsEnabled) canEdit = false;
+    }
+    final signedUploads = editorial != null && ops.contains('media.upload.sign');
+    _caps[s.id] = Capabilities(
+      operations: ops,
+      session: info,
+      canEdit: canEdit,
+      canAdmin: canAdmin,
+      loaded: true,
+      editorial: editorial,
+      signedUploads: signedUploads,
+    );
     if (!availableModes.contains(mode)) mode = AppMode.reader;
     notifyListeners();
   }
