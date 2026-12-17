@@ -102,6 +102,8 @@
   "auth_continue_to_site": "Continue to {host}",
   "auth_keep_signed_in": "Stay signed in in this tab",
   "auth_keep_signed_in_help": "Keeps you signed in when you reload. Nothing is stored after you close the tab.",
+  "auth_no_app_sign_in_body": "{host} does not offer sign-in for apps yet. It needs Exponential 6.0.15 or later with OAuth for apps, and this app registered as a public client. You can still use a personal API key below.",
+  "auth_no_app_sign_in_title": "This site does not offer app sign-in yet",
   "auth_sign_in": "Sign in",
   "auth_sign_in_intro": "You sign in on {host} itself, on its own login page. The app never sees your password.",
   "auth_sign_in_title": "Sign in to {site}",

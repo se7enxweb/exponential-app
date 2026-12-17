@@ -2,7 +2,9 @@
 // Sign-in (spec section 6): the site's own login page in the browser (OAuth 2, PKCE S256), or a personal API key.
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { beginSignIn, clientIdOf } from '../auth/oauth';
+import { AppError } from '../api/errors';
+import { beginSignIn, clientIdOf, NO_APP_SIGN_IN } from '../auth/oauth';
+import { ErrorState } from '../components/States';
 import { sessions } from '../auth/sessionStore';
 import { Icon } from '../components/Icon';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -20,11 +22,22 @@ export function SignIn() {
   const [key, setKey] = useState('');
   useDocumentTitle(t('auth_sign_in'));
 
+  const [problem, setProblem] = useState<unknown>(null);
+
   const start = async () => {
     setBusy(true);
-    const url = await beginSignIn(site, { returnTo, keepSignedIn: keep });
-    window.location.assign(url);
+    setProblem(null);
+    try {
+      const url = await beginSignIn(site, { returnTo, keepSignedIn: keep });
+      window.location.assign(url);
+    } catch (error) {
+      // a site without sign-in for apps (before 6.0.15) or out of reach: say so here, never send the user to the
+      // site's bare "400 Bad Request"
+      setProblem(error);
+      setBusy(false);
+    }
   };
+  const noAppSignIn = problem instanceof AppError && problem.detail === NO_APP_SIGN_IN;
   const useKey = (e: FormEvent) => {
     e.preventDefault();
     if (!key.trim()) return;
@@ -55,11 +68,20 @@ export function SignIn() {
             {t('auth_continue_to_site', { host: new URL(site.baseUrl).host })}
           </button>
         </div>
+        {noAppSignIn ? (
+          <div className="state state-error" role="alert">
+            <Icon name="info" />
+            <h2>{t('auth_no_app_sign_in_title')}</h2>
+            <p>{t('auth_no_app_sign_in_body', { host: new URL(site.baseUrl).host })}</p>
+          </div>
+        ) : problem ? (
+          <ErrorState error={problem} onRetry={() => void start()} />
+        ) : null}
         <div className="gap-card">
           <h2><Icon name="info" />{t('auth_client_note_title')}</h2>
           <p>{t('auth_client_note_body', { clientId: clientIdOf(site) })}</p>
         </div>
-        <details className="settings-group" style={{ padding: 'var(--exp-space-md) var(--exp-space-xl)' }}>
+        <details className="settings-group" open={noAppSignIn || undefined} style={{ padding: 'var(--exp-space-md) var(--exp-space-xl)' }}>
           <summary className="t-headline" style={{ cursor: 'pointer', minHeight: 'var(--exp-touch-target)', display: 'flex', alignItems: 'center' }}>{t('auth_api_key_title')}</summary>
           <form className="stack" onSubmit={useKey} style={{ paddingBottom: 'var(--exp-space-md)', borderTop: 0 }}>
             <p className="muted">{t('auth_api_key_help')}</p>
