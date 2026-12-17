@@ -210,7 +210,7 @@ void ApiClient::content(const QString &siteId, const ContentCall &c, Callback do
             auto *api = new ExpContentApi();
             configure(api, m_nam, baseUrl, token, sa);
             wire(api, &ExpContentApi::resolvePathSignalFull, &ExpContentApi::resolvePathSignalErrorFull, cb);
-            api->resolvePath(OptionalParam<QString>(c.identifier), OptionalParam<QString>(), lang, aliases, inm); // urlAlias (path is deprecated)
+            api->resolvePath(OptionalParam<QString>(c.identifier), OptionalParam<QString>(c.identifier), lang, aliases, inm); // urlAlias and path: kernels before 6.0.15 require path, urlAlias wins where both are known
             break;
         }
         case ContentOp::Search: {
