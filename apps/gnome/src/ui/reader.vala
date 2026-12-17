@@ -70,7 +70,7 @@ namespace Exp {
             var c = fresh_cancellable ();
             var client = win.workspace.client;
             if (client == null) return;
-            var path = "/resolve?path=%2F";
+            var path = Exp.SiteClient.resolve_path ("/");
             var cached = client.cached (path);
             if (cached != null) render.begin (cached, c); else show_loading ();
             load.begin (path, c);
@@ -381,7 +381,7 @@ namespace Exp {
 
         string request_path () {
             var lang = language != null ? "lang=" + Uri.escape_string (language, null, false) : "";
-            if (path != null) return "/resolve?path=" + Uri.escape_string (path, null, false) + (lang != "" ? "&" + lang : "");
+            if (path != null) return Exp.SiteClient.resolve_path (path, lang);
             if (location_id > 0) return "/locations/%lld%s".printf (location_id, lang != "" ? "?" + lang : "");
             return "/content/%lld%s".printf (content_id, lang != "" ? "?" + lang : "");
         }

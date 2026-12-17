@@ -13,6 +13,13 @@ namespace Exp {
     }
 
     public class SiteClient : Object {
+        /** The /resolve request for a URL alias. urlAlias is the parameter since 6.0.15; path goes along too,
+         * because older kernels require it, and the contract lets urlAlias win when both are sent. */
+        public static string resolve_path (string url_alias, string? lang_query = null) {
+            var a = Uri.escape_string (url_alias, null, false);
+            return "/resolve?urlAlias=" + a + "&path=" + a + (lang_query != null && lang_query != "" ? "&" + lang_query : "");
+        }
+
         public Site site { get; construct; }
         public Soup.Session http { get; construct; }
         public Cache? cache { get; construct; }
