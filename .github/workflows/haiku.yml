@@ -91,7 +91,7 @@ jobs:
             ${{ matrix.arch }}-unknown-haiku-readelf -d build/Exponential | grep -q "$lib" || { echo "::error::Exponential does not link $lib"; exit 1; }
           done
           test -s build/Exponential.pre
-          grep -c 'B_TRANSLATE' build/Exponential.pre
+          grep -c 'B_CATKEY' build/Exponential.pre
       - uses: actions/upload-artifact@v4
         with:
           name: haiku-app-${{ matrix.arch }}
