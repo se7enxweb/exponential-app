@@ -15,7 +15,6 @@ namespace Exp {
 
     public class SignIn : Object {
         PendingSignIn? pending = null;
-        Soup.Server? loopback = null;
         public string scheme_redirect { get; construct; }
 
         /** A callback arrived and was exchanged; the session is not stored yet. */
@@ -30,50 +29,61 @@ namespace Exp {
             return site.redirect_uri ?? scheme_redirect;
         }
 
-        /** The authorize address of the site for a new sign-in (also used by the tests). */
-        public string authorize_url (Site site, out PendingSignIn p) {
-            p = new PendingSignIn ();
-            p.site_id = site.id;
-            p.verifier = Pkce.new_verifier ();
-            p.state = Pkce.new_state ();
-            p.redirect_uri = redirect_for (site);
-            p.started = get_real_time () / 1000000;
-            var base_url = site.base_url;
-            while (base_url.has_suffix ("/")) base_url = base_url.substring (0, base_url.length - 1);
-            return "%s/oauth/authorize?response_type=code&client_id=%s&redirect_uri=%s&state=%s&code_challenge=%s&code_challenge_method=S256".printf (
-                base_url, Uri.escape_string (site.client_id, null, false), Uri.escape_string (p.redirect_uri, null, false),
-                Uri.escape_string (p.state, null, false), Pkce.challenge (p.verifier));
+        public const uint16 FIXED_LOOPBACK_PORT = 47913;
+
+        public static bool is_loopback (string redirect) {
+            return redirect.has_prefix ("http://127.0.0.1:") || redirect.has_prefix ("http://127.0.0.1/");
         }
 
-        public async void start (Site site, Gtk.Window? parent) throws Error {
-            PendingSignIn p;
-            var url = authorize_url (site, out p);
+        /**
+         * Starts a sign-in: discovery (authorize and token end points), the loopback listener when the site uses
+         * one, then the system browser. A site that matches loopback redirects on any port (RFC 8252 section 7.3,
+         * exp_loopback_redirect_any_port) gets a port the system assigns; otherwise the fixed port 47913.
+         */
+        public async void start (SiteClient client, Gtk.Window? parent) throws Error {
+            client_for_exchange = client;
+            var meta = yield client.discover_oauth ();
+            var p = new PendingSignIn ();
+            p.site_id = client.site.id;
+            p.verifier = Pkce.new_verifier ();
+            p.state = Pkce.new_state ();
+            p.redirect_uri = redirect_for (client.site);
+            p.started = get_real_time () / 1000000;
+            if (is_loopback (p.redirect_uri)) {
+                var port = meta.loopback_any_port ? 0 : configured_port (p.redirect_uri);
+                p.redirect_uri = start_loopback (port);
+            } else {
+                stop_loopback ();
+            }
             pending = p;
-            if (p.redirect_uri.has_prefix ("http://127.0.0.1:") || p.redirect_uri.has_prefix ("http://localhost:")) start_loopback (p.redirect_uri);
-            var launcher = new Gtk.UriLauncher (url);
+            var launcher = new Gtk.UriLauncher (client.authorize_url (p.redirect_uri, p.state, Pkce.challenge (p.verifier)));
             yield launcher.launch (parent, null);
         }
 
-        void start_loopback (string redirect) throws Error {
+        static uint16 configured_port (string redirect) {
+            try {
+                var port = Uri.parse (redirect, UriFlags.NONE).get_port ();
+                return port > 0 ? (uint16) port : FIXED_LOOPBACK_PORT;
+            } catch (Error e) {
+                return FIXED_LOOPBACK_PORT;
+            }
+        }
+
+        LoopbackReceiver? receiver = null;
+
+        /** Listens on 127.0.0.1 (port 0: the system chooses) and gives the redirect URI with the real port. */
+        string start_loopback (uint16 port) throws Error {
             stop_loopback ();
-            var uri = Uri.parse (redirect, UriFlags.NONE);
-            var path = uri.get_path ();
-            loopback = new Soup.Server ("server-header", "");
-            loopback.add_handler (path, (server, msg, p, query) => {
-                var page = _("You are signed in. You can close this window and return to the app.");
-                msg.set_status (200, null);
-                msg.set_response ("text/html; charset=utf-8", Soup.MemoryUse.COPY,
-                    ("<!doctype html><meta charset=utf-8><title>Exponential</title><p style=\"font:16px system-ui;margin:3em\">%s</p>".printf (Markup.escape_text (page))).data);
-                var full = redirect + "?" + (msg.get_uri ().get_query () ?? "");
-                Idle.add (() => { handle_callback (full); return false; });
-            });
-            loopback.listen_local (uri.get_port (), Soup.ServerListenOptions.IPV4_ONLY);
+            receiver = new LoopbackReceiver ();
+            var redirect = receiver.start (port, _("You are signed in. You can close this window and return to the app."));
+            receiver.received.connect ((q) => handle_callback (redirect + "?" + q));
+            return redirect;
         }
 
         void stop_loopback () {
-            if (loopback != null) {
-                loopback.disconnect ();
-                loopback = null;
+            if (receiver != null) {
+                receiver.stop ();
+                receiver = null;
             }
         }
 

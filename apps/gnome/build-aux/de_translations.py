@@ -429,4 +429,6 @@ DE = {
 "website": "Website",
 "publish": "veröffentlichen",
 "The first version of the GNOME app: reader, editor and admin modes, sign-in with OAuth and PKCE, offline reading, English and German.": "Die erste Version der GNOME-App: Lesen, Bearbeiten und Verwalten, Anmeldung mit OAuth und PKCE, Offline-Lesen, Englisch und Deutsch.",
+"Scheduled for publication.": "Zur Veröffentlichung eingeplant.",
+"The file is too large (%s); the site takes at most %s.": "Die Datei ist zu groß (%s); die Site nimmt höchstens %s an.",
 }

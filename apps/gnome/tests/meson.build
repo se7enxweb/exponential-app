@@ -13,10 +13,13 @@ if get_option('tests')
     meson.project_source_root() / 'src' / 'http.vala',
     meson.project_source_root() / 'src' / 'secrets.vala',
     meson.project_source_root() / 'src' / 'store.vala',
+    meson.project_source_root() / 'src' / 'loopback.vala',
+    meson.project_source_root() / 'src' / 'drafts.vala',
     dependencies: [core_dep, soup_dep, secret_dep, expclient_dep],
     c_args: ['-w'])
   test('client', client_test, suite: 'integration',
-    env: ['LANGUAGE=C', 'LC_ALL=C.UTF-8', 'MOCK_SERVER=' + meson.current_source_dir() / 'mock_server.py'],
+    env: ['LANGUAGE=C', 'LC_ALL=C.UTF-8', 'MOCK_SERVER=' + meson.current_source_dir() / 'mock_server.py',
+          'CONTENT_GRAPHQL=' + repo_root / 'contract' / 'graphql' / 'content.graphql'],
     timeout: 60)
 
   # spec S2 required test: the About sections render the documentation and the online apps (needs a display:

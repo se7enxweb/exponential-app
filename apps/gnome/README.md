@@ -64,7 +64,8 @@ the same OKLCH tone shift the app applies at run time). Icons: replace `data/ico
 |---|---|
 | Configuration, PKCE, contrast, routes, errors, field values, rich text parser, offline cache (no GTK) | `src/*.vala` → `libexponential-core`, unit-tested |
 | Transport: REST with ETag cache, GraphQL, multipart uploads, feature sets, token refresh | `src/http.vala` |
-| Sign-in (scheme handler or loopback), tokens in the Secret Service | `src/auth.vala`, `src/secrets.vala` |
+| Sign-in (scheme handler or loopback, OAuth discovery), tokens in the Secret Service | `src/auth.vala`, `src/loopback.vala`, `src/secrets.vala` |
+| Capabilities, draft writes (set editorial over REST, GraphQL otherwise) | `src/drafts.vala` |
 | Capability discovery, modes, sites | `src/workspace.vala`, `src/store.vala` |
 | Screens | `src/ui/` (reader, editor, admin, dialogs) |
 | GraphQL documents | `contract/graphql/*.graphql`, built into the resources |
@@ -72,7 +73,8 @@ the same OKLCH tone shift the app applies at run time). Icons: replace `data/ico
 **Sign-in.** The app is a public client with PKCE S256. The browser is opened through `Gtk.UriLauncher` (the
 OpenURI portal inside Flatpak). The redirect is `{urlScheme}:/oauth/callback`; the desktop file registers the app as
 the handler of that scheme and the running instance receives it (`GApplication` open). A site entry may name a
-loopback redirect (`sites.list[].oauth.redirectUri: "http://127.0.0.1:47913/oauth/callback"`) that the app answers
+loopback redirect (`sites.list[].oauth.redirectUri: "http://127.0.0.1:47913/oauth/callback"`; on a site whose OAuth
+metadata says `exp_loopback_redirect_any_port`, on a port the system assigns) that the app answers
 itself. Tokens and API keys are stored only in the Secret Service (libsecret; in Flatpak through the secret portal).
 
 **Offline.** Every answer of the core API is kept in SQLite (`~/.cache/earth.exponential.AppGnome/cache.sqlite`) with its
@@ -112,11 +114,18 @@ None for the Linux column of the parity matrix. Notes:
   `X-Request-Id`, has no hook for token refresh and throws a plain error for every non-2xx answer. The app uses
   the generated **models** and its own transport (`src/http.vala`). Wanted in the client: conditional requests,
   response metadata, an auth provider callback, RFC 9457 problems as typed errors.
-- **OAuth redirect URIs (extends G2)**: the kernel compares `redirect_uri` by exact string with the single
-  `endpoint_uri` of a client (`ezpRestClient::isEndPointValid`). A client therefore has exactly one redirect URI, and
-  the loopback redirect of RFC 8252 (any port) cannot work: a loopback client must use a fixed port. Needed: several
-  redirect URIs per client and loopback port matching per RFC 8252 section 7.3.
-- **Access answers**: `access.check` and `access.capabilities` answer shapes are not in the core contract; the app
-  reads them defensively. They should join the contract (G1).
-- **Draft editing discovery (G4)**: nothing tells a client whether `DraftEditing` is on; the app tries
-  `updateDraft` and falls back to `updateContent` when it is refused.
+- **Remaining with contract 1.1 (schema 32822b8b68a6)**:
+  - There is no REST operation that writes field values into an existing draft: with the set `editorial` the app
+    creates, drafts, publishes, discards and uploads files over REST, but writes the fields of an existing object with
+    GraphQL (`updateDraft` when `draftEditing`, otherwise `updateContent` with `publish: false`, which makes a new
+    version on every save).
+  - `POST /editorial/objects/{id}/versions/{v}/publish` takes no expected version, so a newer publication by someone
+    else is not detected as a conflict on that path (the GraphQL `publishDraft` with `expectedVersion` is).
+  - The answer shapes of `access.check` and `access.capabilities` are still not in the core contract.
+
+Closed by contract 1.1 and used by the app: OAuth discovery (`/.well-known/oauth-authorization-server`, fallback
+`/api/auth/v1/oauth/metadata`) with loopback redirects on any port (`exp_loopback_redirect_any_port`), refresh token
+rotation with reuse detection (only the newest token is kept, one refresh in flight per site, `invalid_grant` signs
+out), `editorial.capabilities` (`draftEditing` instead of trying, `maxUploadSize` checked before uploading),
+`editorial.myDrafts` merged into My drafts (G3), signed media uploads with the alternative text on commit (G10), and
+`If-None-Match` on children, search and classes.

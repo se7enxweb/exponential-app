@@ -102,11 +102,15 @@ namespace Exp {
                 if (msg == null) throw new IOError.INVALID_ARGUMENT ("invalid address %s", url);
                 if (body != null) msg.set_request_body_from_bytes (content_type, body);
                 if (etag != null) msg.request_headers.replace ("If-None-Match", etag);
+                var sent_token = session != null ? session.access_token : null;
                 var bytes = yield send (msg, true, cancellable);
                 if (msg.status_code == 401 && attempt == 0 && session != null && !session.api_key && session.refresh_token != "") {
-                    try {
-                        yield refresh ();
-                    } catch (Error e) {
+                    // another request may have refreshed meanwhile: then the retry uses its token (one refresh per site)
+                    if (session.access_token == sent_token) {
+                        try {
+                            yield refresh ();
+                        } catch (Error e) {
+                        }
                     }
                     if (session != null) continue;
                 }
@@ -341,10 +345,103 @@ namespace Exp {
             return parse (resp.bytes);
         }
 
+        // ---------- media uploads into a draft (set media) ----------
+
+        /**
+         * A file for an image, file or media field of a draft: sign (POST /media/uploads), send the bytes to the
+         * address the site gives with its headers (PUT), commit with the alternative text or file name
+         * (POST /media/uploads/{id}/commit). Refused before sending when it is larger than max_bytes (0: no limit).
+         */
+        public async Json.Object upload_to_draft (int64 content_id, int64 version, string attribute, string? language,
+                                                  File file, string mime, string? text, int64 max_bytes = 0,
+                                                  Cancellable? cancellable = null) throws Error {
+            var info = yield file.query_info_async ("standard::size", FileQueryInfoFlags.NONE, Priority.DEFAULT, cancellable);
+            var size = info.get_size ();
+            if (max_bytes > 0 && size > max_bytes) throw too_large (size, max_bytes);
+            var b = new Json.Builder ();
+            b.begin_object ();
+            b.set_member_name ("contentId").add_int_value (content_id);
+            b.set_member_name ("version").add_int_value (version);
+            b.set_member_name ("attribute").add_string_value (attribute);
+            b.set_member_name ("name").add_string_value (file.get_basename ());
+            b.set_member_name ("size").add_int_value (size);
+            b.set_member_name ("type").add_string_value (mime);
+            if (language != null && language != "") b.set_member_name ("language").add_string_value (language);
+            b.end_object ();
+            var signed = (yield operation ("POST", "/media/uploads", b.get_root (), cancellable)).get_object ();
+            var upload = signed.get_object_member ("upload");
+            var id = upload.get_string_member ("uploadId");
+            var limit = signed.get_int_member_with_default ("maxBytes", 0);
+            if (limit > 0 && size > limit) throw too_large (size, limit);
+            var url = signed.get_string_member ("url");
+            if (url.has_prefix ("/")) url = base_url () + url;
+            var msg = new Soup.Message (signed.get_string_member_with_default ("method", "PUT"), url);
+            if (msg == null) throw new IOError.INVALID_ARGUMENT ("invalid upload address");
+            var contents = yield file.load_bytes_async (cancellable, null);
+            msg.set_request_body_from_bytes (mime, contents);
+            if (signed.has_member ("headers") && signed.get_member ("headers").get_node_type () == Json.NodeType.OBJECT)
+                signed.get_object_member ("headers").foreach_member ((o, k, v) => msg.request_headers.replace (k, v.get_string ()));
+            // no key on the PUT: the signature in the address is the permission (doc/eng-us/headless/media.md)
+            var put = yield send (msg, false, cancellable);
+            if (msg.status_code < 200 || msg.status_code >= 300) throw failure (msg, put);
+            var c = new Json.Builder ();
+            c.begin_object ();
+            if (text != null) c.set_member_name ("text").add_string_value (text);
+            c.end_object ();
+            return (yield operation ("POST", "/media/uploads/%s/commit".printf (Uri.escape_string (id, null, false)), c.get_root (), cancellable)).get_object ();
+        }
+
+        static Error too_large (int64 size, int64 limit) {
+            var f = new Failure ();
+            f.kind = FailureKind.BAD_INPUT;
+            f.detail = _("The file is too large (%s); the site takes at most %s.").printf (format_size ((uint64) size), format_size ((uint64) limit));
+            return f.to_error ();
+        }
+
         // ---------- OAuth ----------
 
+        /** The OAuth end points of the site (RFC 8414 metadata, or the defaults of Exponential 6.0.15). */
+        public OAuthMetadata metadata { get; set; default = new OAuthMetadata (); }
+        bool metadata_loaded = false;
+
         public string token_endpoint () {
-            return base_url () + "/api/auth/v1/oauth/token";
+            return metadata.token_endpoint ?? base_url () + "/api/auth/v1/oauth/token";
+        }
+
+        public string authorization_endpoint () {
+            return metadata.authorization_endpoint ?? base_url () + "/oauth/authorize";
+        }
+
+        /**
+         * Discovery: /.well-known/oauth-authorization-server, then /api/auth/v1/oauth/metadata (for web servers that
+         * do not pass /.well-known to the installation), then the defaults. Read once per client.
+         */
+        public async OAuthMetadata discover_oauth (Cancellable? cancellable = null) {
+            if (metadata_loaded) return metadata;
+            foreach (var path in new string[] { "/.well-known/oauth-authorization-server", "/api/auth/v1/oauth/metadata" }) {
+                try {
+                    var msg = new Soup.Message ("GET", base_url () + path);
+                    var bytes = yield send (msg, false, cancellable);
+                    if (msg.status_code != 200) continue;
+                    var m = OAuthMetadata.parse (parse (bytes));
+                    if (m != null) {
+                        metadata = m;
+                        break;
+                    }
+                } catch (Error e) {
+                    if (e is IOError.CANCELLED) break;
+                }
+            }
+            metadata_loaded = true;
+            return metadata;
+        }
+
+        /** The authorize address for a sign-in with PKCE S256. */
+        public string authorize_url (string redirect_uri, string state, string challenge) {
+            var ep = authorization_endpoint ();
+            return "%s%sresponse_type=code&client_id=%s&redirect_uri=%s&state=%s&code_challenge=%s&code_challenge_method=S256".printf (
+                ep, ep.contains ("?") ? "&" : "?", Uri.escape_string (site.client_id, null, false),
+                Uri.escape_string (redirect_uri, null, false), Uri.escape_string (state, null, false), challenge);
         }
 
         /** Token endpoint answer into a session. */
@@ -390,10 +487,16 @@ namespace Exp {
                 var old = session;
                 var fresh = yield token_request (form);
                 fresh.user_id = old.user_id; fresh.user_name = old.user_name; fresh.login = old.login;
+                // rotation: every refresh returns a new refresh token and uses up the old one; only the newest is
+                // kept. A server that does not rotate sends none, and the old one stays good.
+                if (fresh.refresh_token == "") fresh.refresh_token = old.refresh_token;
                 session = fresh;
                 if (secrets != null) yield secrets.save (fresh, site.name);
             } catch (Error e) {
-                if (Failures.kind_of (e) != FailureKind.NETWORK) {
+                // invalid_grant (a used-up token came back: the server revoked the sign-in) or another refusal
+                // signs the site out; a network or server failure keeps the session for the next attempt
+                var k = Failures.kind_of (e);
+                if (k == FailureKind.BAD_INPUT || k == FailureKind.UNAUTHORIZED || k == FailureKind.FORBIDDEN) {
                     yield sign_out_locally ();
                 }
                 refreshing = false;
@@ -454,6 +557,40 @@ namespace Exp {
         static Error failure_static (Soup.Message msg, Bytes body) {
             return Failure.from_http (msg.status_code, text_of (body), msg.response_headers.get_one ("X-Request-Id"),
                                       msg.response_headers.get_one ("Retry-After")).to_error ();
+        }
+    }
+}
+
+namespace Exp {
+    /** RFC 8414 authorization server metadata, with the Exponential extensions the app uses. */
+    public class OAuthMetadata : Object {
+        public string? issuer = null;
+        public string? authorization_endpoint = null;
+        public string? token_endpoint = null;
+        /** exp_loopback_redirect_any_port: a loopback redirect may use any port (RFC 8252 section 7.3). */
+        public bool loopback_any_port = false;
+        public bool refresh_token_rotation = false;
+        public bool from_server = false;
+
+        public static OAuthMetadata? parse (Json.Node n) {
+            if (n.get_node_type () != Json.NodeType.OBJECT) return null;
+            var o = n.get_object ();
+            var m = new OAuthMetadata ();
+            m.issuer = o.has_member ("issuer") ? o.get_string_member_with_default ("issuer", "") : null;
+            var a = o.get_string_member_with_default ("authorization_endpoint", "");
+            var t = o.get_string_member_with_default ("token_endpoint", "");
+            // only https end points, or http on a loopback address (development); anything else is ignored
+            if (safe (a)) m.authorization_endpoint = a;
+            if (safe (t)) m.token_endpoint = t;
+            if (m.authorization_endpoint == null && m.token_endpoint == null) return null;
+            m.loopback_any_port = o.get_boolean_member_with_default ("exp_loopback_redirect_any_port", false);
+            m.refresh_token_rotation = o.get_boolean_member_with_default ("exp_refresh_token_rotation", false);
+            m.from_server = true;
+            return m;
+        }
+
+        static bool safe (string u) {
+            return u.has_prefix ("https://") || u.has_prefix ("http://127.0.0.1") || u.has_prefix ("http://[::1]");
         }
     }
 }
