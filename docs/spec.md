@@ -633,6 +633,11 @@ The optional object `windows` names the separate native Windows app (WinUI 3, it
 `app.urlScheme + ".windows"`. `oauthRedirect` is `scheme` (the shared `{urlScheme}:/oauth/callback`) or `loopback`
 (`http://<loopbackHost>:<loopbackPort>/oauth/callback`).
 
+The optional object `haiku` names the native Haiku app: `{"signature": null, "loopbackHost": "127.0.0.1", "loopbackPort":
+47913}`. Defaults for null or missing values: the application signature `application/x-vnd.` + `app.bundleId` + `.haiku`,
+the deep-link scheme `app.urlScheme + ".haiku"`, and the loopback redirect `http://127.0.0.1:47913/oauth/callback`, which the
+Haiku app uses for the sign-in in WebPositive once a site has registered it (gap G2 e/f).
+
 Rules: unknown keys are ignored with a warning; missing keys take the defaults above; `modes.*: false` removes a
 mode completely (for a reader-only branded app); the build fails when `brand.primary` cannot be made accessible.
 
@@ -667,45 +672,45 @@ Legend: **M** must for 1.0, **S** should for 1.0, **L** later, **–** not appli
 apps; "Flutter" covers iOS, Android, macOS, Windows, Linux and web from one code base. Each native app keeps its
 own status in its README (`apps/<platform>/README.md`).
 
-| Feature | Flutter (all) | Apple (SwiftUI) | Android (Kotlin) | Web (TS) | Linux (GTK) | Windows (WinUI) |
-|---|---|---|---|---|---|---|
-| R1 Home, R2 Browse, R3 Content | M | M | M | M | M | M |
-| Rich text native renderer | M | M | M | M (DOM) | M | M |
-| Image gallery + zoom | M | M | M | M | S | M |
-| Media playback | S | M | M | M | S | M |
-| R4 Search (core) | M | M | M | M | M | M |
-| Search suggest/facets (set `search`) | S | S | S | S | L | S |
-| R5 Bookmarks (local) | M | M | M | M | M | M |
-| Bookmarks server sync (set) | S | S | S | S | L | S |
-| Offline cache (ETag, SWR) | M | M | M | M (Cache API) | M | M |
-| Pin for offline | M | M | M | S | S | M |
-| Share link | M | M | M | M (Web Share/copy) | M | M |
-| Multiple sites | M | M | M | M | M | M |
-| OAuth PKCE sign-in | M | M | M | M | M | M |
-| API key sign-in (advanced) | S | S | S | S | S | S |
-| E1–E3 drafts, edit, publish (Core editors) | M | M | M | M | S | M |
-| Extended field editors | S | S | S | S | L | S |
-| E4 image upload (camera on mobile) | M | M | M | M (file) | S | M |
-| E5 Locations | M | M | M | M | L | M |
-| E6 Translations | M | M | M | M | L | M |
-| E7 Versions + diff (set `editorial`) | M | S | S | M | L | S |
-| Edit locks (set `editorial`) | S | S | S | S | L | S |
-| A1 Dashboard | M | M | M | M | S | M |
-| A2 Approvals | M | M | M | M | L | M |
-| A3 Notifications (in-app) | M | M | M | M | S | M |
-| Push notifications | L (G7) | L (G7) | L (G7) | L (G7) | – | L (G7) |
-| A4 Users (read) | M | S | S | M | L | S |
-| A5 Cache purge | M | M | M | M | S | M |
-| A6 System/health | M | M | M | M | M | M |
-| Light/dark/high contrast | M | M | M | M | M | M |
-| Dynamic type to 200% | M | M | M | M | M | M |
-| EN + DE | M | M | M | M | M | M |
-| White-label config | M | M | M | M | M | M |
-| Deep links (custom scheme) | M | M | M | – (routes) | S | M |
-| Universal/App links (G9) | L | L | L | – | – | L |
-| Widgets / home screen | L | S | L | – | – | L |
-| S2 About (build info, license text, credits, support) | M | M | M | M | M | M |
-| S2 Documentation and Try it online sections, doc.exponential.earth in three places, the test of S2 | M | M | M | M | M | M |
+| Feature | Flutter (all) | Apple (SwiftUI) | Android (Kotlin) | Web (TS) | Linux (GTK) | Windows (WinUI) | Haiku (native) |
+|---|---|---|---|---|---|---|---|
+| R1 Home, R2 Browse, R3 Content | M | M | M | M | M | M | M |
+| Rich text native renderer | M | M | M | M (DOM) | M | M | M |
+| Image gallery + zoom | M | M | M | M | S | M | S |
+| Media playback | S | M | M | M | S | M | L |
+| R4 Search (core) | M | M | M | M | M | M | M |
+| Search suggest/facets (set `search`) | S | S | S | S | L | S | L |
+| R5 Bookmarks (local) | M | M | M | M | M | M | M |
+| Bookmarks server sync (set) | S | S | S | S | L | S | L |
+| Offline cache (ETag, SWR) | M | M | M | M (Cache API) | M | M | M |
+| Pin for offline | M | M | M | S | S | M | S |
+| Share link | M | M | M | M (Web Share/copy) | M | M | M |
+| Multiple sites | M | M | M | M | M | M | M |
+| OAuth PKCE sign-in | M | M | M | M | M | M | S (loopback, G2) |
+| API key sign-in (advanced) | S | S | S | S | S | S | S |
+| E1–E3 drafts, edit, publish (Core editors) | M | M | M | M | S | M | S |
+| Extended field editors | S | S | S | S | L | S | L |
+| E4 image upload (camera on mobile) | M | M | M | M (file) | S | M | S |
+| E5 Locations | M | M | M | M | L | M | L |
+| E6 Translations | M | M | M | M | L | M | L |
+| E7 Versions + diff (set `editorial`) | M | S | S | M | L | S | L |
+| Edit locks (set `editorial`) | S | S | S | S | L | S | L |
+| A1 Dashboard | M | M | M | M | S | M | S |
+| A2 Approvals | M | M | M | M | L | M | L |
+| A3 Notifications (in-app) | M | M | M | M | S | M | S |
+| Push notifications | L (G7) | L (G7) | L (G7) | L (G7) | – | L (G7) | – |
+| A4 Users (read) | M | S | S | M | L | S | L |
+| A5 Cache purge | M | M | M | M | S | M | S |
+| A6 System/health | M | M | M | M | M | M | M |
+| Light/dark/high contrast | M | M | M | M | M | M | M (system colors) |
+| Dynamic type to 200% | M | M | M | M | M | M | M |
+| EN + DE | M | M | M | M | M | M | M |
+| White-label config | M | M | M | M | M | M | M |
+| Deep links (custom scheme) | M | M | M | – (routes) | S | M | S |
+| Universal/App links (G9) | L | L | L | – | – | L | – |
+| Widgets / home screen | L | S | L | – | – | L | – |
+| S2 About (build info, license text, credits, support) | M | M | M | M | M | M | M |
+| S2 Documentation and Try it online sections, doc.exponential.earth in three places, the test of S2 | M | M | M | M | M | M | M |
 
 ## 18. API gaps
 
@@ -860,13 +865,13 @@ introspection and use the shared documents of `contract/graphql/`. The anonymous
 
 ## 20. Releases and stores
 
-- Versions: SemVer `MAJOR.MINOR.PATCH`, tag `v{version}` on `main` for the Flutter app. Each native app has its own tag line in the same repository, with its own numbers (owner decision, 2026-12-16): `windows-v{version}` (WinUI), `apple-v{version}` (SwiftUI), `linux-v{version}` (KDE and GNOME). Each line's workflow checks that the tag matches the app's version file before it releases. **A pushed tag is permanent** (never moved,
+- Versions: SemVer `MAJOR.MINOR.PATCH`, tag `v{version}` on `main` for the Flutter app. Each native app has its own tag line in the same repository, with its own numbers (owner decision, 2026-12-16): `windows-v{version}` (WinUI), `apple-v{version}` (SwiftUI), `linux-v{version}` (KDE and GNOME), `haiku-v{version}` (the native Haiku app, apps/haiku; owner decision, 2026-12-16). Each line's workflow checks that the tag matches the app's version file before it releases. **A pushed tag is permanent** (never moved,
   deleted or re-cut); a mistake is fixed by the next version. Build numbers increase monotonically per store.
 - Every release attaches: Android APK + AAB, Linux bundle (tar.gz), Windows zip (+ MSIX when signed), macOS app
-  (zip/dmg, unsigned until certificates exist), web zip; checksums `SHA256SUMS`.
+  (zip/dmg, unsigned until certificates exist), web zip, Haiku package (.hpkg, on the `haiku-v*` line); checksums `SHA256SUMS`.
 - Store metadata (names, descriptions, keywords, screenshots, privacy answers) per store in `store/` in EN and DE.
   Owner account steps: `store/OWNER-CHECKLIST.md`.
-- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Windows native app (WinUI 3) `earth.exponential.app.windows`, display name "Exponential for Windows" / "Exponential für Windows", a separate Partner Center product from the Flutter "Exponential"; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; bundle/application id `earth.exponential.app`, Flathub id
+- Store identifiers (default brand): Apple native app (SwiftUI) `earth.exponential.app.native`; Windows native app (WinUI 3) `earth.exponential.app.windows`, display name "Exponential for Windows" / "Exponential für Windows", a separate Partner Center product from the Flutter "Exponential"; Linux native desktop apps `earth.exponential.AppKde` (KDE/Qt) and `earth.exponential.AppGnome` (GTK), Snap names `exponential-app-kde` and `exponential-app-gnome`; Haiku native app: application signature `application/x-vnd.earth.exponential.app.haiku`, package `exponential_app` (HaikuPorts recipe in `apps/haiku/haikuports/`, not submitted); bundle/application id `earth.exponential.app`, Flathub id
   `earth.exponential.App`, Snap name `exponential-app`, Microsoft Store display name "Exponential".
 
 ## 21. Repository layout
@@ -888,6 +893,7 @@ apps/apple/                  SwiftUI app
 apps/android/                Kotlin/Compose app (if built)
 apps/web/                    TypeScript web app (if built)
 apps/linux/                  GTK app (if built)
+apps/haiku/                  native Haiku app (C++, Haiku kits; .hpkg and a HaikuPorts recipe)
 store/                       store metadata, screenshots, owner checklist
 .github/workflows/           CI per app (path filters)
 ```
