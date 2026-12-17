@@ -114,6 +114,24 @@ void main() {
     expect(find.byTooltip('Share'), findsOneWidget);
   });
 
+  testWidgets('The title of a content page is on the app bar, not over the main photo', (tester) async {
+    final s = await makeState();
+    await pumpApp(tester, s, size: const Size(1440, 900));
+    final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!;
+    (router as dynamic).push('/location/170');
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final hero = find.byKey(const ValueKey('content-hero'));
+    expect(hero, findsOneWidget);
+    final bar = find.byType(SliverAppBar);
+    expect(tester.widget<SliverAppBar>(bar).flexibleSpace, isNull);
+    final barTitle = find.descendant(of: bar, matching: find.text('Power-up Smoothie'));
+    expect(barTitle, findsOneWidget);
+    expect(tester.getRect(barTitle).overlaps(tester.getRect(hero)), isFalse);
+    expect(tester.getRect(hero).top, greaterThanOrEqualTo(tester.getRect(bar).bottom));
+  });
+
   testWidgets('Reader-only: no mode switcher for anonymous users', (tester) async {
     final s = await makeState();
     await pumpApp(tester, s);

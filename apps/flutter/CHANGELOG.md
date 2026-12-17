@@ -5,6 +5,8 @@
 - Updated: the web build shows the images of a site through HTML image elements, so they appear on sites that send
   no CORS header for their storage files. Image sources of rich text are resolved against the site, and an image
   that cannot be loaded shows a visible placeholder with its alt text instead of blank space.
+- Updated: the main photo of a content page is shown below the app bar instead of under it, so the title and the
+  actions keep their contrast in the light and the dark theme.
 
 ## 0.1.0 (2026-12-16)
 
