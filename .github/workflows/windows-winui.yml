@@ -83,6 +83,7 @@ jobs:
           EXPONENTIAL_FIXTURES_DIR: ${{ github.workspace }}/contract/fixtures
           EXPONENTIAL_MEMORY_SECRETS: '1'
         run: |
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
           Invoke-WebRequest https://download.sysinternals.com/files/Procdump.zip -OutFile "$env:RUNNER_TEMP\procdump.zip"
           Expand-Archive "$env:RUNNER_TEMP\procdump.zip" "$env:RUNNER_TEMP\procdump" -Force
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\dumps" | Out-Null
@@ -91,7 +92,21 @@ jobs:
           for ($i = 1; $i -le 8; $i++) {
             $env:EXPONENTIAL_DATA_DIR = "$env:RUNNER_TEMP\stress$i"
             $p = Start-Process -FilePath "$env:RUNNER_TEMP\procdump\procdump64.exe" -ArgumentList '-accepteula','-ma','-e','-x',"$env:RUNNER_TEMP\dumps","`"$exe`"" -PassThru -WindowStyle Hidden
-            Start-Sleep -Seconds 12
+            Start-Sleep -Seconds 5
+            # walk the whole UI Automation tree as the UI tests and screen readers do
+            for ($w = 0; $w -lt 4; $w++) {
+              try {
+                $proc = Get-Process -Name Exponential -ErrorAction Stop
+                $root = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children,
+                  (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id)))
+                if ($root) {
+                  $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+                  $n = 0; foreach ($e in $all) { $null = $e.Current.Name; $null = $e.Current.IsOffscreen; $null = $e.Current.HelpText; $n++ }
+                  Write-Host "start ${i} walk ${w}: $n elements"
+                }
+              } catch { Write-Host "start ${i} walk ${w}: $($_.Exception.Message)" }
+              Start-Sleep -Seconds 1
+            }
             $app = Get-Process -Name Exponential -ErrorAction SilentlyContinue
             if ($app) { Write-Host "start ${i}: running"; $app | Stop-Process -Force } else { Write-Host "start ${i}: the app had stopped"; $crashes++ }
             $p.WaitForExit(20000) | Out-Null
