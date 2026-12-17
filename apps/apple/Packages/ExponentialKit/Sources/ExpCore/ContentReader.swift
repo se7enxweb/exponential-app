@@ -9,6 +9,8 @@ import ExponentialClient
 public typealias ContentItem = ExponentialClient.Content
 /// JSON as the client reads it, for the layers that do not import the client.
 public typealias APIJSON = ExponentialClient.JSONValue
+/// A draft of the requester on the site (editorial.myDrafts), for the layers that do not import the client.
+public typealias ServerDraft = ExponentialClient.EditorialMyDraft
 public typealias ContentLocation = ExponentialClient.Location
 public typealias ContentClassField = ExponentialClient.ContentClassField
 public typealias ContentPage = ExponentialClient.ContentPage
@@ -75,23 +77,22 @@ public final class LiveContentReader: ContentReading, @unchecked Sendable {
     private let language: String?
     private let imageAliases: String?
     private let now: @Sendable () -> Date
-    private let responseQueue = DispatchQueue(label: "earth.exponential.app.api", qos: .userInitiated, attributes: .concurrent)
+
+    private let api: APIContext
 
     public init(site: SiteDescriptor, session: SessionManager, cache: ResponseCache, language: String? = nil,
-                imageAliases: [String] = [], now: @escaping @Sendable () -> Date = { Date() }) {
+                imageAliases: [String] = [], transport: HTTPTransport? = nil, now: @escaping @Sendable () -> Date = { Date() }) {
         self.site = site
         self.session = session
         self.cache = cache
+        self.api = APIContext(site: site, session: session, transport: transport ?? session.httpTransport)
         self.language = language
         self.imageAliases = imageAliases.isEmpty ? nil : imageAliases.joined(separator: ",")
         self.now = now
     }
 
     private func configuration(bearer: String?) -> ExponentialClientAPIConfiguration {
-        var headers = ["Accept": "application/json", "Accept-Language": Locale.preferredLanguages.prefix(3).joined(separator: ",")]
-        if let bearer { headers["Authorization"] = "Bearer \(bearer)" }
-        if let siteaccess = site.siteaccess { headers["X-Siteaccess"] = siteaccess }
-        return ExponentialClientAPIConfiguration(basePath: site.apiBasePath, customHeaders: headers, apiResponseQueue: responseQueue)
+        api.configuration(bearer: bearer)
     }
 
     public func version() async throws -> APIVersion {
@@ -112,7 +113,8 @@ public final class LiveContentReader: ContentReading, @unchecked Sendable {
 
     public func resolve(path: String) async throws -> Fetched<ContentItem> {
         try await fetch(title: nil) { [language, imageAliases] in
-            ContentAPI.resolvePathWithRequestBuilder(path: path, lang: language, imageAliases: imageAliases, apiConfiguration: $0)
+            // urlAlias is the parameter since 6.0.15; older kernels know only path and refuse urlAlias alone, so both go
+            ContentAPI.resolvePathWithRequestBuilder(urlAlias: path, path: path, lang: language, imageAliases: imageAliases, apiConfiguration: $0)
         }
     }
 
@@ -193,4 +195,18 @@ public final class LiveContentReader: ContentReading, @unchecked Sendable {
             throw mapped
         }
     }
+}
+
+/// Convenience over the 0.0.3 model, where location, dates and fields are optional or generic JSON.
+public extension ContentItem {
+    /// The location this answer was read at, else the main location.
+    var locationID: Int { location?.id ?? mainLocationId ?? 0 }
+    var isHidden: Bool { location?.hidden ?? false }
+    var isInvisible: Bool { location?.invisible ?? false }
+    var locationPath: String { location?.pathString ?? "" }
+    var fieldMap: [String: APIJSON] { fields.dictionaryValue ?? [:] }
+    var publishedDate: Date { published ?? modified ?? Date(timeIntervalSince1970: 0) }
+    var modifiedDate: Date { modified ?? published ?? Date(timeIntervalSince1970: 0) }
+    /// The address on the site (absolute URL alias), for sharing and the browser.
+    var webPath: String { url ?? location?.urlAlias.map { "/" + $0 } ?? "" }
 }

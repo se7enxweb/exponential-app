@@ -58,7 +58,7 @@ final class RichTextTests: XCTestCase {
     func testRecordedArticleBody() throws {
         let decoder = ExponentialClientAPIConfiguration().codableHelper.jsonDecoder
         let article = try decoder.decode(ContentItem.self, from: Fixture.data("location_article"))
-        guard case .richText(let html, _)? = FieldInterpreter.interpret(article.fields["body"]!) else { return XCTFail() }
+        guard case .richText(let html, _)? = FieldInterpreter.interpret(article.fieldMap["body"]!) else { return XCTFail() }
         let blocks = RichTextParser.parse(html)
         XCTAssertEqual(blocks.first, .heading(level: 2, [RichInline("Bodyweight Circuit with Running Pyramid Workout")]))
         XCTAssertTrue(blocks.contains { if case .image(let src, "Running", _) = $0 { return src.hasSuffix(".jpg") }; return false })

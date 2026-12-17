@@ -21,7 +21,7 @@ let package = Package(
         .library(name: "ExpUI", targets: ["ExpUI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.2"),
+        .package(url: "https://github.com/se7enxweb/exponentialcms-client-swift.git", from: "0.0.3"),
     ],
     targets: [
         .target(

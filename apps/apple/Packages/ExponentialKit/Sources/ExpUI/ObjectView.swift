@@ -107,12 +107,12 @@ struct LocationsPane: View {
         .refreshable { await load() }
         .sheet(isPresented: $adding) {
             LocationPicker(services: services, title: L10n.t("object_add_location_action")) { parent in
-                Task { await run { try await $0.addLocation(contentID: content.id, parentID: parent.location.id) } }
+                Task { await run { try await $0.addLocation(contentID: content.id, parentID: parent.locationID) } }
             }
         }
         .sheet(item: Binding(get: { moving.map(IdentifiedInt.init) }, set: { moving = $0?.value })) { node in
             LocationPicker(services: services, title: L10n.t("content_move_action")) { parent in
-                Task { await run { try await $0.move(nodeID: node.value, to: parent.location.id) } }
+                Task { await run { try await $0.move(nodeID: node.value, to: parent.locationID) } }
             }
         }
         .confirmationDialog(L10n.t("content_trash_confirm", content.name),
@@ -143,10 +143,10 @@ struct LocationsPane: View {
             error = nil
         } catch {
             // Without GraphQL the core contract still knows the main location.
-            locations = [.dictionary(["id": .int(content.location.id), "pathString": .string(content.location.pathString),
-                                      "urlAlias": content.location.urlAlias.map(APIJSON.string) ?? .null,
-                                      "hidden": .bool(content.location.hidden), "invisible": .bool(content.location.invisible)])]
-            mainLocationID = content.location.id
+            locations = [.dictionary(["id": .int(content.locationID), "pathString": .string(content.locationPath),
+                                      "urlAlias": content.location?.urlAlias.map(APIJSON.string) ?? .null,
+                                      "hidden": .bool(content.isHidden), "invisible": .bool(content.isInvisible)])]
+            mainLocationID = content.locationID
             self.error = AppError.from(error)
         }
     }

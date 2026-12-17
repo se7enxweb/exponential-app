@@ -110,6 +110,27 @@ public enum EditorValue: Codable, Equatable, Sendable {
         }
     }
 
+    /// The editor value of a draft's stored data (editorial.drafts.form: data_text, data_int, data_float).
+    public static func fromForm(datatype: String, text: String?, int: Int?, float: Double?) -> EditorValue {
+        switch datatype {
+        case "ezstring", "eztext", "ezemail", "ezisbn": return .text(text ?? "")
+        case "ezxmltext", "ezrichtext": return .richText(KernelXML.html(fromStored: text ?? ""))
+        case "ezinteger": return .integer(int)
+        case "ezfloat": return .decimal(float)
+        case "ezboolean": return .boolean((int ?? 0) != 0)
+        case "ezdate": return .date(int.flatMap { $0 > 0 ? Date(timeIntervalSince1970: TimeInterval($0)) : nil })
+        case "ezdatetime": return .dateTime(int.flatMap { $0 > 0 ? Date(timeIntervalSince1970: TimeInterval($0)) : nil })
+        case "eztime": return .time(int)
+        case "ezurl": return .url(text ?? "", label: "")
+        case "ezkeyword": return .keywords((text ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        case "ezobjectrelation": return .relation(int.flatMap { $0 > 0 ? $0 : nil })
+        case "ezobjectrelationlist": return .relations([])
+        case "ezselection": return .selection([])
+        case "ezimage", "ezbinaryfile", "ezmedia": return .file(nil, alt: "")
+        default: return .unsupported(text ?? "")
+        }
+    }
+
     /// True when nothing is entered (for the required check before sending).
     public var isEmpty: Bool {
         switch self {
@@ -215,6 +236,12 @@ public struct LocalDraft: Codable, Identifiable, Equatable, Sendable {
     }
     /// Optional so drafts saved by earlier versions still decode.
     var translation: Bool?
+    /// Opened from the site's list of my drafts: its values come from the draft's edit form.
+    public var fromServerDraft: Bool {
+        get { serverDraft ?? false }
+        set { serverDraft = newValue }
+    }
+    var serverDraft: Bool?
 
     public init(siteID: String, contentID: Int? = nil, parentLocationID: Int?, classIdentifier: String, className: String,
                 language: String?, name: String = "", values: [String: EditorValue] = [:], baseVersion: Int? = nil) {
@@ -254,6 +281,10 @@ public struct WriteResult: Equatable, Sendable {
         self.version = version
     }
 
+    init(_ result: EditorialContentResult) {
+        self.init(status: Status(rawValue: result.status.rawValue) ?? .done, contentID: result.contentId, nodeID: result.nodeId, version: result.version)
+    }
+
     init?(_ json: JSONValue?) {
         guard let json, let raw = json["status"]?.stringValue, let status = Status(rawValue: raw) else { return nil }
         self.init(status: status, contentID: json["contentId"]?.asInt, nodeID: json["nodeId"]?.asInt, version: json["version"]?.asInt)
@@ -263,12 +294,32 @@ public struct WriteResult: Equatable, Sendable {
 /// The writes of Editor mode through the shared GraphQL documents (spec 5.2, E3, E5).
 public struct ContentWriter: Sendable {
     let graphQL: GraphQLClient
+    /// The generated operations of the contract; with `capabilities` set (the site answers editorial.capabilities)
+    /// the writes that have one go through them, otherwise through the shared GraphQL documents (older kernels, or
+    /// the set editorial switched off).
+    let api: APIContext?
+    public let capabilities: EditorialCapabilities?
     /// Reads a stored upload; injected so tests need no files.
     let readFile: @Sendable (String) throws -> Data
 
-    public init(graphQL: GraphQLClient, readFile: @escaping @Sendable (String) throws -> Data = { try Data(contentsOf: URL(fileURLWithPath: $0)) }) {
+    public init(graphQL: GraphQLClient, api: APIContext? = nil, capabilities: EditorialCapabilities? = nil,
+                readFile: @escaping @Sendable (String) throws -> Data = { try Data(contentsOf: URL(fileURLWithPath: $0)) }) {
         self.graphQL = graphQL
+        self.api = api
+        self.capabilities = capabilities
         self.readFile = readFile
+    }
+
+    /// The contract's editorial operations are there.
+    var rest: APIContext? { capabilities == nil ? nil : api }
+
+    /// Reads what a site offers for editing; nil when the set editorial is off or the kernel predates it.
+    public static func editorialCapabilities(_ api: APIContext) async -> EditorialCapabilities? {
+        try? await api.call { try await EditorialAPI.editorialCapabilities(apiConfiguration: $0) }
+    }
+
+    static func editorialFields(_ fields: [FieldInputPayload]) -> [EditorialField] {
+        fields.map { EditorialField(identifier: $0.identifier, value: $0.value, format: $0.format.flatMap(EditorialField.Format.init(rawValue:)) ?? .raw) }
     }
 
     /// The FieldInputs of a draft, in the order of `fieldOrder`.
@@ -292,12 +343,19 @@ public struct ContentWriter: Sendable {
 
     public func create(_ draft: LocalDraft, fieldOrder: [String], publish: Bool) async throws -> WriteResult {
         guard let parent = draft.parentLocationID else { throw AppError.badInput(field: nil, message: "") }
+        let fields = Self.fieldInputs(draft, fieldOrder: fieldOrder)
+        if let rest, fields.allSatisfy({ $0.upload == nil }) {
+            let request = EditorialContentCreateRequest(parentNodeId: parent, classIdentifier: draft.classIdentifier,
+                                                        fields: Self.editorialFields(fields), language: draft.language,
+                                                        remoteId: draft.remoteID, publish: publish)
+            return WriteResult(try await rest.call { try await EditorialAPI.editorialContentCreate(editorialContentCreateRequest: request, apiConfiguration: $0) })
+        }
         var vars: [String: JSONValue] = [
             "parentId": .int(parent), "classIdentifier": .string(draft.classIdentifier),
             "remoteId": .string(draft.remoteID), "publish": .bool(publish),
         ]
         if let language = draft.language { vars["language"] = .string(language) }
-        return try await run("CreateContent", variables: vars, fields: Self.fieldInputs(draft, fieldOrder: fieldOrder), resultKey: "createContent")
+        return try await run("CreateContent", variables: vars, fields: fields, resultKey: "createContent")
     }
 
     public func update(_ draft: LocalDraft, fieldOrder: [String], publish: Bool) async throws -> WriteResult {
@@ -310,8 +368,15 @@ public struct ContentWriter: Sendable {
     /// E6: a new translation, prefilled from the main language, as a draft or published.
     public func translate(_ draft: LocalDraft, fieldOrder: [String], publish: Bool) async throws -> WriteResult {
         guard let id = draft.contentID, let language = draft.language else { throw AppError.badInput(field: nil, message: "") }
+        let fields = Self.fieldInputs(draft, fieldOrder: fieldOrder)
+        if let rest, fields.allSatisfy({ $0.upload == nil }) {
+            let request = EditorialTranslationAddRequest(fields: Self.editorialFields(fields), publish: publish)
+            return WriteResult(try await rest.call {
+                try await EditorialAPI.editorialTranslationAdd(objectId: id, language: language, editorialTranslationAddRequest: request, apiConfiguration: $0)
+            })
+        }
         let vars: [String: JSONValue] = ["id": .int(id), "language": .string(language), "publish": .bool(publish)]
-        return try await run("TranslateContent", variables: vars, fields: Self.fieldInputs(draft, fieldOrder: fieldOrder), resultKey: "translateContent")
+        return try await run("TranslateContent", variables: vars, fields: fields, resultKey: "translateContent")
     }
 
     public func updateDraft(_ draft: LocalDraft, fieldOrder: [String]) async throws -> WriteResult {
@@ -322,6 +387,12 @@ public struct ContentWriter: Sendable {
     }
 
     public func publishDraft(contentID: Int, version: Int, expectedVersion: Int?) async throws -> WriteResult {
+        // The contract's publish has no expectedVersion; a publish that must detect a newer version uses GraphQL.
+        if let rest, expectedVersion == nil {
+            let result = try await rest.call { try await EditorialAPI.editorialDraftsPublish(objectId: contentID, version: version, apiConfiguration: $0) }
+            return WriteResult(status: WriteResult.Status(rawValue: result.status.rawValue.uppercased()) ?? .draft,
+                               contentID: result.objectId, nodeID: nil, version: result.version)
+        }
         var vars: [String: JSONValue] = ["id": .int(contentID), "version": .int(version)]
         if let expectedVersion { vars["expectedVersion"] = .int(expectedVersion) }
         let data = try await graphQL.run("PublishDraft", variables: vars)
@@ -329,24 +400,88 @@ public struct ContentWriter: Sendable {
         return result
     }
 
+    /// Discards a draft. The contract's operation works without DraftEditing; GraphQL's discardDraft needs it.
     public func discardDraft(contentID: Int, version: Int) async throws -> WriteResult {
+        if let rest {
+            let result = try await rest.call { try await EditorialAPI.editorialDraftsDiscard(objectId: contentID, version: version, apiConfiguration: $0) }
+            return WriteResult(status: .deleted, contentID: result.objectId, nodeID: nil, version: result.version)
+        }
         let data = try await graphQL.run("DiscardDraft", variables: ["id": .int(contentID), "version": .int(version)])
         guard let result = WriteResult(data["discardDraft"]) else { throw AppError.invalidResponse }
         return result
     }
 
+    /// E1: the drafts of the requester across all objects (gap G3), newest first.
+    public func myDrafts(limit: Int = 50) async throws -> [EditorialMyDraft] {
+        guard let rest else { throw AppError.notSupported("editorial.myDrafts") }
+        return try await rest.call { try await EditorialAPI.editorialMyDrafts(limit: limit, apiConfiguration: $0) }.items
+    }
+
+    /// The stored values of a server draft (its edit form), for resuming it in the editor.
+    public func draftValues(contentID: Int, version: Int, language: String?) async throws -> [String: EditorValue] {
+        guard let rest else { throw AppError.notSupported("editorial.drafts.form") }
+        let form = try await rest.call {
+            try await EditorialAPI.editorialDraftsForm(objectId: contentID, version: version, language: language, apiConfiguration: $0)
+        }
+        var values: [String: EditorValue] = [:]
+        for field in form.fields where !field.hidden {
+            values[field.identifier] = EditorValue.fromForm(datatype: field.datatype, text: field.dataText, int: field.dataInt, float: field.dataFloat)
+        }
+        return values
+    }
+
+    /// A short-lived token to read a version with preview(token:) (spec E3, Preview).
+    public func previewToken(contentID: Int, version: Int, language: String?) async throws -> String {
+        if let rest {
+            let request = EditorialPreviewTokenRequest(language: language, ttl: 1800)
+            return try await rest.call {
+                try await EditorialAPI.editorialPreviewToken(objectId: contentID, version: version, editorialPreviewTokenRequest: request, apiConfiguration: $0)
+            }.token
+        }
+        var vars: [String: JSONValue] = ["id": .int(contentID), "version": .int(version), "ttl": .int(1800)]
+        if let language { vars["language"] = .string(language) }
+        let data = try await graphQL.run("CreatePreviewToken", variables: vars)
+        guard let token = data["createPreviewToken"]?["token"]?.stringValue else { throw AppError.invalidResponse }
+        return token
+    }
+
     // MARK: Locations (E5)
 
-    public func hide(nodeID: Int) async throws -> WriteResult { try await nodeAction("HideContent", "hideContent", ["nodeId": .int(nodeID)]) }
-    public func reveal(nodeID: Int) async throws -> WriteResult { try await nodeAction("RevealContent", "revealContent", ["nodeId": .int(nodeID)]) }
+    public func hide(nodeID: Int) async throws -> WriteResult {
+        if let rest { return WriteResult(try await rest.call { try await EditorialAPI.editorialLocationHide(nodeId: nodeID, apiConfiguration: $0) }) }
+        return try await nodeAction("HideContent", "hideContent", ["nodeId": .int(nodeID)])
+    }
+
+    public func reveal(nodeID: Int) async throws -> WriteResult {
+        if let rest { return WriteResult(try await rest.call { try await EditorialAPI.editorialLocationReveal(nodeId: nodeID, apiConfiguration: $0) }) }
+        return try await nodeAction("RevealContent", "revealContent", ["nodeId": .int(nodeID)])
+    }
+
     public func trash(nodeID: Int) async throws -> WriteResult {
-        try await nodeAction("DeleteLocation", "deleteContent", ["nodeId": .int(nodeID), "trash": .bool(true)])
+        if let rest {
+            return WriteResult(try await rest.call {
+                try await EditorialAPI.editorialLocationRemove(nodeId: nodeID, editorialLocationRemoveRequest: EditorialLocationRemoveRequest(moveToTrash: true), apiConfiguration: $0)
+            })
+        }
+        return try await nodeAction("DeleteLocation", "deleteContent", ["nodeId": .int(nodeID), "trash": .bool(true)])
     }
+
     public func move(nodeID: Int, to parentID: Int) async throws -> WriteResult {
-        try await nodeAction("MoveContent", "moveContent", ["nodeId": .int(nodeID), "newParentId": .int(parentID)])
+        if let rest {
+            return WriteResult(try await rest.call {
+                try await EditorialAPI.editorialLocationMove(nodeId: nodeID, editorialLocationMoveRequest: EditorialLocationMoveRequest(newParentNodeId: parentID), apiConfiguration: $0)
+            })
+        }
+        return try await nodeAction("MoveContent", "moveContent", ["nodeId": .int(nodeID), "newParentId": .int(parentID)])
     }
+
     public func addLocation(contentID: Int, parentID: Int) async throws -> WriteResult {
-        try await nodeAction("AddLocation", "addLocation", ["id": .int(contentID), "parentId": .int(parentID)])
+        if let rest {
+            return WriteResult(try await rest.call {
+                try await EditorialAPI.editorialLocationAdd(objectId: contentID, editorialLocationAddRequest: EditorialLocationAddRequest(parentNodeId: parentID), apiConfiguration: $0)
+            })
+        }
+        return try await nodeAction("AddLocation", "addLocation", ["id": .int(contentID), "parentId": .int(parentID)])
     }
 
     private func nodeAction(_ operation: String, _ key: String, _ variables: [String: JSONValue]) async throws -> WriteResult {
@@ -367,5 +502,25 @@ public struct ContentWriter: Sendable {
                                            uploads: [GraphQLUpload(data: data, fileName: fileName, mimeType: mimeType)])
         guard let write = WriteResult(result["uploadImage"]) else { throw AppError.invalidResponse }
         return write
+    }
+}
+
+/// The kernel's stored rich text XML as the simple HTML the editor and the renderer read.
+public enum KernelXML {
+    public static func html(fromStored xml: String) -> String {
+        guard xml.contains("<section") || xml.contains("<paragraph") else { return xml }
+        var s = xml
+        if let r = s.range(of: "?>") { s = String(s[r.upperBound...]) }
+        let map: [(String, String)] = [
+            ("<paragraph>", "<p>"), ("</paragraph>", "</p>"), ("<emphasize>", "<em>"), ("</emphasize>", "</em>"),
+            ("<strong>", "<strong>"), ("</strong>", "</strong>"), ("<line>", ""), ("</line>", "<br/>"),
+        ]
+        for (a, b) in map { s = s.replacingOccurrences(of: a, with: b) }
+        // headers carry a level in the section depth; the editor offers H2 to H4
+        s = s.replacingOccurrences(of: #"<header[^>]*>"#, with: "<h2>", options: .regularExpression)
+            .replacingOccurrences(of: "</header>", with: "</h2>")
+            .replacingOccurrences(of: #"<paragraph [^>]*>"#, with: "<p>", options: .regularExpression)
+            .replacingOccurrences(of: #"</?section[^>]*>"#, with: "", options: .regularExpression)
+        return s.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

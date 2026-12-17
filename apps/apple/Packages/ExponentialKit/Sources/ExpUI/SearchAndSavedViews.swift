@@ -85,13 +85,13 @@ public struct SearchView: View {
                 if search.origin == .offline && !search.results.isEmpty {
                     FreshnessBanner(origin: .offline, fetchedAt: Date()).listRowSeparator(.hidden)
                 }
-                ForEach(search.results, id: \.location.id) { item in
-                    NavigationLink(value: ReaderDestination.location(item.location.id)) {
+                ForEach(search.results, id: \.locationID) { item in
+                    NavigationLink(value: ReaderDestination.location(item.locationID)) {
                         ContentRow(item: item, thumbnailAlias: model.config.media.thumbnailAlias)
                     }
-                    .accessibilityIdentifier("search.row.\(item.location.id)")
+                    .accessibilityIdentifier("search.row.\(item.locationID)")
                     .onAppear {
-                        if item.location.id == search.results.last?.location.id {
+                        if item.locationID == search.results.last?.locationID {
                             Task { await search.loadMore(reader: services.reader) }
                         }
                     }

@@ -85,6 +85,8 @@ public struct SiteCapabilities: Equatable, Sendable {
     public var featureSets: Set<String>
     /// access.check answers per "module/function": yes, limited, no.
     public var functions: [String: String]
+    /// editorial.capabilities when the set is on (DraftEditing, edit locks, upload limit, languages).
+    public var editorial: EditorialCapabilities?
 
     public init(user: User? = nil, siteaccessName: String? = nil, languages: [String] = [],
                 translations: [(code: String, name: String)] = [], rootNodeID: Int? = nil,
@@ -103,6 +105,7 @@ public struct SiteCapabilities: Equatable, Sendable {
         a.user == b.user && a.siteaccessName == b.siteaccessName && a.languages == b.languages
             && a.translations.map(\.code) == b.translations.map(\.code) && a.rootNodeID == b.rootNodeID
             && a.graphQLAvailable == b.graphQLAvailable && a.featureSets == b.featureSets && a.functions == b.functions
+            && a.editorial == b.editorial
     }
 
     public var isSignedIn: Bool { user.map { !$0.anonymous } ?? false }
@@ -191,6 +194,9 @@ public struct SiteCapabilities: Equatable, Sendable {
         if result.featureSets.contains("access"), result.isSignedIn,
            let check = try? await operations.get("access/check", query: ["functions": (editorFunctions + adminFunctions).joined(separator: ",")]) {
             result.apply(accessCheck: check)
+        }
+        if result.featureSets.contains("editorial") {
+            result.editorial = await ContentWriter.editorialCapabilities(APIContext(site: site, session: session, transport: transport))
         }
         if !reachable { throw AppError.offline }
         return result

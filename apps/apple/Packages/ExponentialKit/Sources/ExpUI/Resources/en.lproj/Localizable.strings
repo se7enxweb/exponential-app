@@ -114,6 +114,7 @@
 "common_more_action" = "More";
 "common_no" = "No";
 "common_offline_banner" = "Offline – showing saved content";
+"common_ok_button" = "OK";
 "common_retry_button" = "Try Again";
 "common_updated_stamp" = "Updated %@";
 "common_yes" = "Yes";
@@ -154,6 +155,7 @@
 "drafts_local_badge" = "On this device";
 "drafts_new_badge" = "New";
 "drafts_pending_badge" = "Waiting for a connection";
+"drafts_server_heading" = "On the site";
 "drafts_title" = "My Drafts";
 "editor_cancelled_message" = "A workflow of the site stopped this. Nothing was changed.";
 "editor_conflict_message" = "Someone published a newer version while you were editing.";
@@ -174,6 +176,8 @@
 "editor_keyword_remove" = "Remove %@";
 "editor_offline_saved_message" = "You are offline. Your changes are saved on this device and can be sent later.";
 "editor_pending_toast" = "Sent for approval";
+"editor_preview_action" = "Preview";
+"editor_preview_token_note" = "The site issued a preview token for this saved version (30 minutes); a front end shows the version with it.";
 "editor_publish_action" = "Publish";
 "editor_published_toast" = "Published";
 "editor_relation_add" = "Add Content…";
@@ -309,6 +313,8 @@
 "signin_done_toast" = "Signed in to %@";
 "signin_failed_toast" = "Sign-in did not work. Please try again.";
 "signin_noclient_toast" = "This site has no sign-in for the app yet.";
+"signin_unavailable_message" = "%@ does not offer sign-in for apps yet. You can keep reading. The site's administrator can switch it on (Setup > App Connect), or you can use a personal API key.";
+"signin_unavailable_title" = "No Sign-In for Apps Yet";
 "translations_add_heading" = "Translate";
 "translations_existing_heading" = "Languages of this content";
 "translations_main_badge" = "Main language";

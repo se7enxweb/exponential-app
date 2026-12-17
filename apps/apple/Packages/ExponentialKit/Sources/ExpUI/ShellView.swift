@@ -75,6 +75,11 @@ public struct RootView: View {
         .task { await model.refreshCapabilities() }
         .onChange(of: model.pendingRoute, initial: true) { _, route in handleGlobal(route) }
         .sheet(item: $addSiteURL) { url in AddSiteView(initialAddress: url.value) }
+        .alert(model.notice?.title ?? "", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+            Button(L10n.t("common_ok_button")) { model.notice = nil }
+        } message: {
+            Text(model.notice?.message ?? "")
+        }
         .sheet(isPresented: $showingAbout) {
             NavigationStack {
                 AboutView(config: model.config)

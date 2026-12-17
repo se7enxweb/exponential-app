@@ -79,12 +79,22 @@ public final class AppModel {
     /// A message for the toast area (live region): sign-out after an expired session, a finished action.
     public var toast: String?
     public var isSigningIn = false
+    /// A message the person has to read (an alert), such as a site without sign-in for apps.
+    public var notice: Notice?
+    /// Sites whose last sign-in found no sign-in for apps (Settings explains it next to the button).
+    public private(set) var noAppSignIn: Set<String> = []
+
+    public struct Notice: Identifiable, Equatable {
+        public let id = UUID()
+        public let title: String
+        public let message: String
+    }
 
     public init(environment: AppEnvironment) {
         self.environment = environment
         self.config = environment.config
         self.brand = Brand(config: environment.config)
-        self.session = SessionManager(secrets: environment.secrets, config: environment.config)
+        self.session = SessionManager(secrets: environment.secrets, config: environment.config, allowHTTP: environment.allowHTTP)
         self.stateStore = JSONFileStore(url: environment.stateURL)
         self.draftStore = JSONFileStore(url: environment.stateURL?.deletingLastPathComponent().appendingPathComponent("drafts.json"))
         self.uploadsDirectory = (environment.stateURL?.deletingLastPathComponent() ?? FileManager.default.temporaryDirectory)
@@ -206,7 +216,7 @@ public final class AppModel {
     public func refreshCapabilities() async {
         guard let site = currentSite else { return }
         if environment.fixtureDirectory != nil { return }
-        if let caps = try? await SiteCapabilities.discover(site: site, session: session) {
+        if let caps = try? await SiteCapabilities.discover(site: site, session: session, transport: session.httpTransport) {
             capabilities[site.id] = caps
             if let root = caps.rootNodeID, root != site.rootLocationID {
                 var updated = site
@@ -225,7 +235,7 @@ public final class AppModel {
         isSigningIn = true
         defer { isSigningIn = false }
         do {
-            let attempt = try await session.oauthClient(for: site).beginAuthorization()
+            let attempt = try await session.beginSignIn(site: site)
             let callback = try await authenticator.authenticate(url: attempt.url, callbackScheme: config.app.urlScheme)
             try await session.completeSignIn(site: site, attempt: attempt, callback: callback)
             signedIn.insert(site.id)
@@ -238,6 +248,11 @@ public final class AppModel {
             toast = L10n.t("signin_denied_toast")
         } catch OAuthError.noClientConfigured {
             toast = L10n.t("signin_noclient_toast")
+        } catch OAuthError.noAppSignIn {
+            noAppSignIn.insert(site.id)
+            notice = Notice(title: L10n.t("signin_unavailable_title"), message: L10n.t("signin_unavailable_message", site.name))
+        } catch AppError.offline {
+            toast = L10n.t("error_offline_message")
         } catch {
             toast = L10n.t("signin_failed_toast")
         }
@@ -285,14 +300,14 @@ public final class AppModel {
 
     public func isBookmarked(_ item: ContentItem) -> Bool {
         guard let site = state.currentSiteID else { return false }
-        return state.isBookmarked(site: site, location: item.location.id)
+        return state.isBookmarked(site: site, location: item.locationID)
     }
 
     public func toggleBookmark(_ item: ContentItem) {
         guard let site = state.currentSiteID else { return }
-        let bookmark = Bookmark(siteID: site, contentID: item.id, locationID: item.location.id, name: item.name,
+        let bookmark = Bookmark(siteID: site, contentID: item.id, locationID: item.locationID, name: item.name,
                                 classIdentifier: item.classIdentifier)
-        let adding = !state.isBookmarked(site: site, location: item.location.id)
+        let adding = !state.isBookmarked(site: site, location: item.locationID)
         update { $0.toggleBookmark(bookmark) }
         toast = adding ? L10n.t("content_bookmark_added_toast") : L10n.t("content_bookmark_removed_toast")
     }
@@ -387,7 +402,7 @@ public final class AppModel {
             toast = L10n.t("error_notfound_message")
             return nil
         }
-        var draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location.parentId,
+        var draft = LocalDraft(siteID: services.site.id, contentID: content.id, parentLocationID: content.location?.parentId,
                                classIdentifier: content.classIdentifier, className: content.className,
                                language: language ?? content.language, name: content.name)
         draft.isTranslation = language.map { !content.languages.contains($0) } ?? false
@@ -401,7 +416,8 @@ public final class AppModel {
     }
 
     public func writer(for services: SiteServices) -> ContentWriter {
-        ContentWriter(graphQL: services.graphQL)
+        ContentWriter(graphQL: services.graphQL, api: APIContext(site: services.site, session: session, transport: session.httpTransport),
+                      capabilities: capabilities[services.site.id]?.editorial)
     }
 
     // MARK: Deep links
