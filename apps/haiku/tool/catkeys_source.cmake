@@ -1,0 +1,25 @@
+# Preprocesses the app's sources as one stream with B_COLLECTING_CATKEYS defined (what collectcatkeys reads), the
+# way Haiku's makefile-engine does: cmake -DCXX= -DINCLUDES=a|b -DSOURCES=x.cpp|y.cpp -DOUTPUT= -P this file.
+# SPDX-License-Identifier: GPL-2.0-or-later
+string(REPLACE "|" ";" include_list "${INCLUDES}")
+string(REPLACE "|" ";" source_list "${SOURCES}")
+set(stream "")
+foreach(source ${source_list})
+  file(READ "${source}" text)
+  string(APPEND stream "${text}\n")
+endforeach()
+file(WRITE "${OUTPUT}.cpp" "${stream}")
+set(flags "")
+foreach(dir ${include_list})
+  if(dir)
+    list(APPEND flags "-I${dir}")
+  endif()
+endforeach()
+execute_process(COMMAND "${CXX}" -E -x c++ -std=gnu++17 -DB_COLLECTING_CATKEYS ${flags} "${OUTPUT}.cpp"
+  OUTPUT_FILE "${OUTPUT}.raw" RESULT_VARIABLE result ERROR_VARIABLE errors)
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "preprocessing for the catalog failed:\n${errors}")
+endif()
+file(READ "${OUTPUT}.raw" raw)
+string(REGEX REPLACE "(^|\n)#[^\n]*" "\\1" filtered "${raw}")
+file(WRITE "${OUTPUT}" "${filtered}")

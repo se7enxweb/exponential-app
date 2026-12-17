@@ -1,0 +1,54 @@
+name: Haiku release
+
+# A release of the native Haiku app (apps/haiku) on its own tag line `haiku-v<version>` (spec 20; `v*` is the
+# Flutter app). The tag must be on main and equal apps/haiku/VERSION and the version of the HaikuPorts recipe; the
+# release carries the .hpkg and SHA256SUMS. Nothing is submitted to HaikuPorts. A pushed tag is permanent: bump the
+# versions first.
+on:
+  push:
+    tags: ['haiku-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tag is on main and matches the app's versions
+        id: check
+        run: |
+          v="${GITHUB_REF_NAME#haiku-v}"
+          [ "$(tr -d '[:space:]' < apps/haiku/VERSION)" = "$v" ] || { echo "::error::apps/haiku/VERSION is not $v"; exit 1; }
+          test -f "apps/haiku/haikuports/haiku-apps/exponential_app/exponential_app-$v.recipe" || { echo "::error::no recipe for $v"; exit 1; }
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tag is not on main"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: versions
+    uses: ./.github/workflows/haiku.yml
+
+  release:
+    needs: [versions, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: exponential-app-haiku-hpkg
+          path: dist
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && { echo "the release exists"; exit 0; }
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Exponential for Haiku ${{ needs.versions.outputs.version }}" \
+            --notes "The native Haiku app (apps/haiku). Install: pkgman install exponential_app-*.hpkg (needs Haiku R1/beta5 or later, x86_64)." \
+            dist/*.hpkg dist/SHA256SUMS
