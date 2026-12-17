@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import 'dart:typed_data';
 
+import 'editorial_rest.dart';
+import 'errors.dart';
 import 'models.dart';
 import 'site_api.dart';
 
@@ -120,8 +122,13 @@ mutation UploadImage(\$file: Upload!, \$parentId: Int!, \$name: String, \$alt: S
 
 /// Editor operations (spec 5.2, E1-E7).
 class EditorOps {
-  EditorOps(this.api);
+  EditorOps(this.api, {this.rest, this.draftEditing = false, this.signedUploads = false});
   final SiteApi api;
+
+  /// The editorial operations of the site, null when it has none (GraphQL then).
+  final EditorialRest? rest;
+  final bool draftEditing;
+  final bool signedUploads;
 
   Future<SessionInfo> session() async => SessionInfo(await api.graphql(Gql.session));
 
@@ -159,6 +166,38 @@ class EditorOps {
     );
   }
 
+  // ------------------------------------------------------------------ writes: editorial operations first
+  //
+  // A site with the editorial operations of 6.0.15 (spec G1) is written through them, with the generated client.
+  // A site without them (an older kernel, or the set switched off) is written through the GraphQL mutations, as
+  // before. Field values of an existing draft are still written with GraphQL (`updateDraft`/`updateContent`):
+  // the contract has no operation that writes fields into a draft.
+
+  bool get usesRest => rest != null;
+
+  /// Files go by signed upload when the site has the media upload operations and the editorial set.
+  bool get _signedUploads => rest != null && signedUploads;
+
+  static List<RestField> _restFields(List<FieldInput> fields) => [
+        for (final f in fields)
+          RestField(f.identifier, value: f.value, format: f.format, bytes: f.bytes, filename: f.filename, mimeType: f.mimeType),
+      ];
+
+  Future<void> _uploadFiles(int contentId, int version, List<FieldInput> fields, String? language) async {
+    for (final f in fields.where((f) => f.isFile)) {
+      await rest!.uploadIntoDraft(
+        contentId: contentId,
+        version: version,
+        attribute: f.identifier,
+        bytes: f.bytes!,
+        filename: f.filename ?? 'upload',
+        mimeType: f.mimeType,
+        language: language,
+        text: f.value,
+      );
+    }
+  }
+
   Future<MutationResult> create({
     required int parentId,
     required String classIdentifier,
@@ -167,6 +206,27 @@ class EditorOps {
     required String remoteId,
     bool publish = false,
   }) async {
+    final hasFiles = fields.any((f) => f.isFile);
+    if (rest != null && (!hasFiles || _signedUploads)) {
+      try {
+        final r = await rest!.createContent(
+          parentNodeId: parentId,
+          classIdentifier: classIdentifier,
+          fields: _restFields(fields),
+          language: language,
+          remoteId: remoteId,
+          publish: publish && !hasFiles,
+        );
+        if (hasFiles && r.contentId != null && r.version != null) {
+          await _uploadFiles(r.contentId!, r.version!, fields, language);
+          if (publish) return await rest!.publish(r.contentId!, r.version!);
+        }
+        return r;
+      } on ApiError catch (e) {
+        // a required file field cannot be empty at creation: the multipart mutation carries the file at once
+        if (!(hasFiles && e.kind == ApiErrorKind.badInput)) rethrow;
+      }
+    }
     final d = await _send(Gql.createContent, {
       'parentId': parentId,
       'classIdentifier': classIdentifier,
@@ -177,17 +237,35 @@ class EditorOps {
     return _result(d, 'createContent');
   }
 
+  /// A new version from the published one. With the editorial operations and draft editing: a draft
+  /// (editorialDraftsCreate), its fields (GraphQL updateDraft), its files (signed uploads); else updateContent.
   Future<MutationResult> update(int id, List<FieldInput> fields, {String? language, bool publish = false}) async {
+    if (rest != null && draftEditing) {
+      final version = await rest!.createDraft(id, language: language);
+      final r = await updateDraft(id, version, fields, language: language);
+      if (publish) return rest!.publish(id, version);
+      return MutationResult(r.status, contentId: id, nodeId: r.nodeId, version: version);
+    }
     final d = await _send(Gql.updateContent, {'id': id, 'language': language, 'publish': publish}, fields);
     return _result(d, 'updateContent');
   }
 
   Future<MutationResult> updateDraft(int id, int version, List<FieldInput> fields, {String? language}) async {
+    if (_signedUploads && fields.any((f) => f.isFile)) {
+      final text = fields.where((f) => !f.isFile).toList();
+      MutationResult r = MutationResult('DRAFT', contentId: id, version: version);
+      if (text.isNotEmpty) {
+        r = _result(await _send(Gql.updateDraft, {'id': id, 'version': version, 'language': language}, text), 'updateDraft');
+      }
+      await _uploadFiles(id, version, fields, language);
+      return MutationResult(r.status, contentId: id, nodeId: r.nodeId, version: version);
+    }
     final d = await _send(Gql.updateDraft, {'id': id, 'version': version, 'language': language}, fields);
     return _result(d, 'updateDraft');
   }
 
   Future<MutationResult> translate(int id, String language, List<FieldInput> fields, {bool publish = false}) async {
+    if (rest != null) return rest!.addTranslation(id, language, _restFields(fields), publish: publish);
     final d = await api.graphql(Gql.translateContent, variables: {
       'id': id,
       'language': language,
@@ -197,36 +275,64 @@ class EditorOps {
     return _result(d, 'translateContent');
   }
 
+  /// Publishes a draft. With [expectedVersion] a newer published version is a conflict (spec E3): the editorial
+  /// operation has no such check, so the current version is read first.
   Future<MutationResult> publish(int id, int version, {int? expectedVersion}) async {
+    if (rest != null) {
+      if (expectedVersion != null) {
+        final c = await contentVersion(id);
+        final current = (c?['currentVersion'] as num?)?.toInt();
+        if (current != null && current != expectedVersion) {
+          throw ApiError(ApiErrorKind.conflict, code: 'CONFLICT', message: 'A newer version is published.');
+        }
+      }
+      return rest!.publish(id, version);
+    }
     final d = await api.graphql(Gql.publishDraft,
         variables: {'id': id, 'version': version, 'expectedVersion': expectedVersion});
     return _result(d, 'publishDraft');
   }
 
   Future<MutationResult> discard(int id, int version) async {
+    if (rest != null) {
+      await rest!.discard(id, version);
+      return MutationResult('DELETED', contentId: id, version: version);
+    }
     final d = await api.graphql(Gql.discardDraft, variables: {'id': id, 'version': version});
     return _result(d, 'discardDraft');
   }
 
   Future<String?> previewToken(int id, {int? version, String? language}) async {
+    if (rest != null && version != null) return rest!.previewToken(id, version, language: language);
     final d = await api.graphql(Gql.createPreviewToken,
         variables: {'id': id, 'version': version, 'language': language, 'ttl': 1800});
     return (d['createPreviewToken'] as Map?)?['token'] as String?;
   }
 
-  Future<MutationResult> addLocation(int id, int parentId) async =>
-      _result(await api.graphql(Gql.addLocation, variables: {'id': id, 'parentId': parentId}), 'addLocation');
+  /// The drafts of the signed-in user on the whole site (spec G3); empty without the editorial operations.
+  Future<List<Map<String, dynamic>>> myDrafts() async => rest == null ? const [] : rest!.myDrafts();
 
-  Future<MutationResult> move(int nodeId, int newParentId) async => _result(
-      await api.graphql(Gql.moveContent, variables: {'nodeId': nodeId, 'newParentId': newParentId}), 'moveContent');
+  Future<MutationResult> addLocation(int id, int parentId) async => rest != null
+      ? rest!.addLocation(id, parentId)
+      : _result(await api.graphql(Gql.addLocation, variables: {'id': id, 'parentId': parentId}), 'addLocation');
 
-  Future<MutationResult> setHidden(int nodeId, bool hidden) async => hidden
-      ? _result(await api.graphql(Gql.hideContent, variables: {'nodeId': nodeId}), 'hideContent')
-      : _result(await api.graphql(Gql.revealContent, variables: {'nodeId': nodeId}), 'revealContent');
+  Future<MutationResult> move(int nodeId, int newParentId) async => rest != null
+      ? rest!.moveLocation(nodeId, newParentId)
+      : _result(await api.graphql(Gql.moveContent, variables: {'nodeId': nodeId, 'newParentId': newParentId}), 'moveContent');
 
-  Future<MutationResult> trashLocation(int nodeId) async =>
-      _result(await api.graphql(Gql.deleteLocation, variables: {'nodeId': nodeId, 'trash': true}), 'deleteContent');
+  Future<MutationResult> setHidden(int nodeId, bool hidden) async {
+    if (rest != null) return rest!.setHidden(nodeId, hidden);
+    return hidden
+        ? _result(await api.graphql(Gql.hideContent, variables: {'nodeId': nodeId}), 'hideContent')
+        : _result(await api.graphql(Gql.revealContent, variables: {'nodeId': nodeId}), 'revealContent');
+  }
 
+  Future<MutationResult> trashLocation(int nodeId) async => rest != null
+      ? rest!.removeLocation(nodeId)
+      : _result(await api.graphql(Gql.deleteLocation, variables: {'nodeId': nodeId, 'trash': true}), 'deleteContent');
+
+  /// E4: an image object below [parentId]. With the editorial and media operations: create the object as a
+  /// draft, send the file by signed upload with its alternative text, publish; else the uploadImage mutation.
   Future<MutationResult> uploadImage({
     required Uint8List bytes,
     required String filename,
@@ -237,6 +343,31 @@ class EditorOps {
     String? language,
     void Function(double)? onProgress,
   }) async {
+    if (_signedUploads) {
+      onProgress?.call(0.05);
+      final r = await rest!.createContent(
+        parentNodeId: parentId,
+        classIdentifier: 'image',
+        fields: [RestField('name', value: name ?? filename)],
+        language: language,
+        remoteId: 'app-upload-${DateTime.now().microsecondsSinceEpoch}',
+      );
+      onProgress?.call(0.3);
+      await rest!.uploadIntoDraft(
+        contentId: r.contentId!,
+        version: r.version!,
+        attribute: 'image',
+        bytes: bytes,
+        filename: filename,
+        mimeType: mimeType,
+        language: language,
+        text: alt,
+      );
+      onProgress?.call(0.8);
+      final p = await rest!.publish(r.contentId!, r.version!);
+      onProgress?.call(1);
+      return MutationResult(p.status, contentId: r.contentId, nodeId: r.nodeId, version: r.version);
+    }
     final d = await api.graphqlUpload(
       Gql.uploadImage,
       variables: {'parentId': parentId, 'name': name, 'alt': alt, 'language': language, 'publish': true},

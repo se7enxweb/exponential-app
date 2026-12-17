@@ -16,18 +16,71 @@ import 'field_editors.dart';
 import 'pickers.dart';
 
 /// E1 My drafts: local drafts and pending saves (spec G3: no server-wide list of the user's drafts).
-class DraftsScreen extends StatelessWidget {
+class DraftsScreen extends StatefulWidget {
   const DraftsScreen({super.key});
+  @override
+  State<DraftsScreen> createState() => _DraftsScreenState();
+}
+
+/// Local drafts merged with the user's drafts on the site (editorialMyDrafts, spec G3 resolved in 6.0.15).
+class _DraftsScreenState extends State<DraftsScreen> {
+  List<DraftRef> _server = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final app = context.app;
+      try {
+        final rows = await SiteApi.guard(app.editor.myDrafts);
+        if (!mounted) return;
+        setState(() => _server = [
+              for (final r in rows)
+                if (r['objectId'] != null && r['version'] != null)
+                  DraftRef(
+                    key: '${r['objectId']}:${r['version']}',
+                    siteId: app.site!.id,
+                    classIdentifier: '${r['classIdentifier'] ?? ''}',
+                    name: '${r['name'] ?? ''}',
+                    modified: DateTime.tryParse('${r['modified'] ?? ''}') ?? DateTime.now(),
+                    contentId: (r['objectId'] as num).toInt(),
+                    version: (r['version'] as num).toInt(),
+                    language: r['language'] as String?,
+                  ),
+            ]);
+      } catch (_) {
+        // offline or an older site: the local list stays
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final local = context.app.drafts;
+    final keys = local.map((d) => d.key).toSet();
+    final all = [...local, ..._server.where((d) => !keys.contains(d.key))]..sort((a, b) => b.modified.compareTo(a.modified));
+    return _DraftList(drafts: all, onRemoved: (key) => setState(() => _server = _server.where((d) => d.key != key).toList()));
+  }
+}
+
+class _DraftList extends StatelessWidget {
+  const _DraftList({required this.drafts, required this.onRemoved});
+  final List<DraftRef> drafts;
+  final void Function(String key) onRemoved;
 
   Future<void> _sendPending(BuildContext context, DraftRef d) async {
-    context.push('/edit/draft/${Uri.encodeComponent(d.key)}');
+    final local = context.app.drafts.any((x) => x.key == d.key);
+    if (local || d.contentId == null) {
+      context.push('/edit/draft/${Uri.encodeComponent(d.key)}');
+    } else {
+      context.push('/edit/${d.contentId}/${d.version ?? 0}${d.language != null ? '?language=${d.language}' : ''}');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
     final l = context.l10n;
-    final drafts = app.drafts;
     if (drafts.isEmpty) {
       return EmptyView(
         text: l.emptyDrafts,
@@ -62,6 +115,7 @@ class DraftsScreen extends StatelessWidget {
                 await SiteApi.guard(() => app.editor.discard(d.contentId!, d.version!));
               } catch (_) {}
             }
+            onRemoved(d.key);
             await app.removeDraftRef(d.key);
           },
           child: ListTile(

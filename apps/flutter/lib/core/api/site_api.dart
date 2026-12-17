@@ -31,6 +31,19 @@ class SiteApi {
 
   exp.ContentApi _content(bool cached) => exp.ContentApi(cached ? _coreCached : _core);
 
+  /// The generated client of the contract (editorial, media and the other operation sets of 6.0.15).
+  exp.ApiClient get core => _core;
+
+  /// The JSON body of an answer of the generated client, or the [ApiError] it stands for.
+  Map<String, dynamic> json(http.Response r) => _decode(r);
+
+  /// Sends a file to a signed upload address (spec G1: the signature is the permission, so no credential).
+  Future<void> putSigned(String url, Map<String, String> headers, List<int> bytes, {http.Client? client}) async {
+    final c = client ?? http.Client();
+    final r = await c.put(Uri.parse(url), headers: headers, body: bytes);
+    if (r.statusCode < 200 || r.statusCode >= 300) throw _error(r);
+  }
+
   // ---------------------------------------------------------------- core contract (Reader)
 
   Future<Fetched<Map<String, dynamic>>> version({bool cached = false}) async =>
