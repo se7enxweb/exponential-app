@@ -6,6 +6,7 @@ src/errors.vala
 src/fieldvalue.vala
 src/http.vala
 src/secrets.vala
+src/drafts.vala
 src/workspace.vala
 src/ui/about.vala
 src/ui/admin.vala

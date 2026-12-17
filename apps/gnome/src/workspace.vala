@@ -4,85 +4,6 @@
 
 namespace Exp {
 
-    public class Capabilities : Object {
-        public Exponential.Version? version = null;
-        public GenericSet<string> sets = new GenericSet<string> (str_hash, str_equal);
-        public GenericSet<string> operations = new GenericSet<string> (str_hash, str_equal);
-        public bool graphql = false;
-        public bool anonymous = true;
-        public string? user_id = null;
-        public string? user_name = null;
-        public string? login = null;
-        public string? siteaccess = null;
-        public string[] languages = {};
-        public int64 root_node_id = 2;
-        public HashTable<string, string> access = new HashTable<string, string> (str_hash, str_equal);
-        public GenericArray<string> notes = new GenericArray<string> ();
-
-        public bool has_op (string id) {
-            return operations.contains (id);
-        }
-
-        public bool allowed (string function) {
-            var v = access.lookup (function);
-            return v == "yes" || v == "limited";
-        }
-
-        public bool editor_available (bool signed_in) {
-            if (!signed_in || !graphql || anonymous) return false;
-            if (access.size () > 0) return allowed ("content/create") || allowed ("content/edit");
-            return true;
-        }
-
-        public bool admin_available (bool signed_in) {
-            if (!signed_in) return false;
-            if (allowed ("setup/managecache") || allowed ("setup/system_info") || allowed ("user/read")) return true;
-            foreach (var s in new string[] { "health.status", "notifications.list", "cache.status", "analytics.publishing", "editorial.inbox", "users.list" })
-                if (has_op (s)) return true;
-            return false;
-        }
-
-        /** Reads the answer of /operations: {"sets":[{"set":..}], "operations":[{"id":..}]}. */
-        public void read_operations (Json.Node n) {
-            if (n.get_node_type () != Json.NodeType.OBJECT) return;
-            var o = n.get_object ();
-            if (o.has_member ("sets") && o.get_member ("sets").get_node_type () == Json.NodeType.ARRAY)
-                o.get_array_member ("sets").foreach_element ((a, i, e) => {
-                    if (e.get_node_type () == Json.NodeType.OBJECT && e.get_object ().has_member ("set")) sets.add (e.get_object ().get_string_member ("set"));
-                });
-            if (o.has_member ("operations") && o.get_member ("operations").get_node_type () == Json.NodeType.ARRAY)
-                o.get_array_member ("operations").foreach_element ((a, i, e) => {
-                    if (e.get_node_type () == Json.NodeType.OBJECT && e.get_object ().has_member ("id")) operations.add (e.get_object ().get_string_member ("id"));
-                });
-        }
-
-        /** Reads access.check: {"functions":{"content/create":"yes",...}} or [{"function":..,"access":..}]. */
-        public void read_access (Json.Node n) {
-            Json.Node? list = n;
-            if (n.get_node_type () == Json.NodeType.OBJECT) {
-                var o = n.get_object ();
-                foreach (var key in new string[] { "functions", "results", "items", "checks" })
-                    if (o.has_member (key)) { list = o.get_member (key); break; }
-            }
-            if (list.get_node_type () == Json.NodeType.OBJECT) {
-                list.get_object ().foreach_member ((o, k, v) => {
-                    if (v.get_node_type () == Json.NodeType.VALUE) access.insert (k, v.get_string () ?? "");
-                    else if (v.get_node_type () == Json.NodeType.OBJECT && v.get_object ().has_member ("access"))
-                        access.insert (k, v.get_object ().get_string_member ("access"));
-                });
-            } else if (list.get_node_type () == Json.NodeType.ARRAY) {
-                list.get_array ().foreach_element ((a, i, e) => {
-                    if (e.get_node_type () != Json.NodeType.OBJECT) return;
-                    var eo = e.get_object ();
-                    var f = eo.has_member ("function") ? eo.get_string_member ("function")
-                          : (eo.has_member ("module") && eo.has_member ("name") ? eo.get_string_member ("module") + "/" + eo.get_string_member ("name") : null);
-                    var v = eo.has_member ("access") ? eo.get_string_member ("access") : (eo.has_member ("result") ? eo.get_string_member ("result") : null);
-                    if (f != null && v != null) access.insert (f, v);
-                });
-            }
-        }
-    }
-
     public class Workspace : Object {
         public AppConfig config { get; construct; }
         public Store store { get; construct; }
@@ -96,6 +17,11 @@ namespace Exp {
         public Capabilities caps { get; private set; default = new Capabilities (); }
         public int unread { get; set; default = 0; }
         public bool discovering { get; private set; default = false; }
+
+        /** The saver of drafts for the open site. */
+        public DraftSaver saver () {
+            return new DraftSaver (client, caps, store, Documents.get ("content.graphql"));
+        }
 
         public signal void site_changed ();
         public signal void capabilities_changed ();
@@ -239,6 +165,13 @@ namespace Exp {
                 } catch (Error e) {
                 }
             }
+            c.editorial = c.sets.contains ("editorial") || c.has_op ("editorial.capabilities");
+            if (c.editorial && signed_in ()) {
+                try {
+                    c.read_editorial_capabilities (yield client.operation ("GET", "/editorial/capabilities"));
+                } catch (Error e) {
+                }
+            }
             if (client.session != null && c.user_id != null) {
                 client.session.user_id = c.user_id;
                 client.session.user_name = c.user_name;
@@ -275,7 +208,7 @@ namespace Exp {
         public async void sign_in_start (Gtk.Window? parent) {
             if (site == null) return;
             try {
-                yield sign_in.start (site, parent);
+                yield sign_in.start (client, parent);
             } catch (Error e) {
                 toast (_("The browser could not be opened: %s").printf (e.message));
             }

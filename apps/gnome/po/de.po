@@ -1917,3 +1917,12 @@ msgstr "Web-App"
 #: src/ui/doclinks.vala:51
 msgid "About the web app"
 msgstr "Über die Web-App"
+
+#: src/ui/editor.vala
+msgid "Scheduled for publication."
+msgstr "Zur Veröffentlichung eingeplant."
+
+#: src/http.vala src/drafts.vala
+#, c-format
+msgid "The file is too large (%s); the site takes at most %s."
+msgstr "Die Datei ist zu groß (%s); die Site nimmt höchstens %s an."

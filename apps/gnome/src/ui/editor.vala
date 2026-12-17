@@ -4,140 +4,6 @@
 
 namespace Exp {
 
-    /** One field to write: its value, and a file when it has one. */
-    public class FieldInput : Object {
-        public string identifier;
-        public string value;
-        public string? format;
-        public File? file;
-        public string? mime;
-    }
-
-    /** The mutations of a draft, shared by the edit page and the pending saves (spec 8). */
-    public class DraftSaver : Object {
-        public Workspace workspace { get; construct; }
-        public DraftSaver (Workspace w) { Object (workspace: w); }
-
-        Json.Object variables_with_fields (GenericArray<FieldInput> fields, out string[] paths, out File[] files, out string[] mimes) {
-            var v = new Json.Object ();
-            var arr = new Json.Array ();
-            string[] p = {};
-            File[] f = {};
-            string[] m = {};
-            for (int i = 0; i < fields.length; i++) {
-                var fi = fields[i];
-                var o = new Json.Object ();
-                o.set_string_member ("identifier", fi.identifier);
-                o.set_string_member ("value", fi.value);
-                if (fi.format != null) o.set_string_member ("format", fi.format);
-                if (fi.file != null) {
-                    o.set_null_member ("upload");
-                    p += "variables.fields.%d.upload".printf (i);
-                    f += fi.file;
-                    m += fi.mime ?? "application/octet-stream";
-                }
-                arr.add_object_element (o);
-            }
-            v.set_array_member ("fields", arr);
-            paths = p; files = f; mimes = m;
-            return v;
-        }
-
-        async Json.Object run (string operation, Json.Object v, string[] paths, File[] files, string[] mimes) throws Error {
-            var doc = Documents.get ("content.graphql");
-            if (files.length > 0) return yield workspace.client.graphql_upload (doc, operation, v, paths, files, mimes, null);
-            return yield workspace.client.graphql (doc, operation, v);
-        }
-
-        /** Saves the draft: creates the content on the first save, else a new or updated draft version. */
-        public async Json.Object save (DraftRef d, GenericArray<FieldInput> fields, bool publish) throws Error {
-            string[] paths; File[] files; string[] mimes;
-            var v = variables_with_fields (fields, out paths, out files, out mimes);
-            if (d.language != "") v.set_string_member ("language", d.language);
-            Json.Object r;
-            if (d.content_id == 0) {
-                v.set_int_member ("parentId", d.parent_location_id);
-                v.set_string_member ("classIdentifier", d.class_identifier);
-                v.set_string_member ("remoteId", "app-" + d.local_id);
-                v.set_boolean_member ("publish", publish);
-                r = (yield run ("CreateContent", v, paths, files, mimes)).get_object_member ("createContent");
-            } else if (!publish && d.version > 0 && !d.local_only) {
-                v.set_int_member ("id", d.content_id);
-                v.set_int_member ("version", d.version);
-                try {
-                    r = (yield run ("UpdateDraft", v, paths, files, mimes)).get_object_member ("updateDraft");
-                } catch (Error e) {
-                    var k = Failures.kind_of (e);
-                    if (k == FailureKind.BAD_INPUT || k == FailureKind.CONFLICT || k == FailureKind.NETWORK || k == FailureKind.UNAUTHORIZED) throw e;
-                    // DraftEditing is off on the site (G4): every save is a new version
-                    v.remove_member ("version");
-                    v.set_boolean_member ("publish", false);
-                    r = (yield run ("UpdateContent", v, paths, files, mimes)).get_object_member ("updateContent");
-                }
-            } else {
-                v.set_int_member ("id", d.content_id);
-                v.set_boolean_member ("publish", publish);
-                r = (yield run ("UpdateContent", v, paths, files, mimes)).get_object_member ("updateContent");
-            }
-            apply (d, r);
-            return r;
-        }
-
-        public async Json.Object publish_draft (DraftRef d, int64 expected) throws Error {
-            var v = new Json.Object ();
-            v.set_int_member ("id", d.content_id);
-            v.set_int_member ("version", d.version);
-            if (expected > 0) v.set_int_member ("expectedVersion", expected);
-            var r = (yield workspace.client.graphql (Documents.get ("content.graphql"), "PublishDraft", v)).get_object_member ("publishDraft");
-            apply (d, r);
-            return r;
-        }
-
-        public async void discard (DraftRef d) throws Error {
-            if (d.content_id == 0 || d.version == 0 || d.local_only) return;
-            var v = new Json.Object ();
-            v.set_int_member ("id", d.content_id);
-            v.set_int_member ("version", d.version);
-            yield workspace.client.graphql (Documents.get ("content.graphql"), "DiscardDraft", v);
-        }
-
-        void apply (DraftRef d, Json.Object r) {
-            if (r.has_member ("contentId") && !r.get_member ("contentId").is_null ()) d.content_id = r.get_int_member ("contentId");
-            if (r.has_member ("version") && !r.get_member ("version").is_null ()) d.version = r.get_int_member ("version");
-            d.local_only = false;
-            d.pending_save = false;
-            d.modified = get_real_time () / 1000000;
-        }
-
-        /** Sends the saves that waited for a connection, in order (spec 8). Publish is never queued. */
-        public async int flush_pending () {
-            int n = 0;
-            if (workspace.client == null || !workspace.signed_in ()) return 0;
-            var pending = workspace.store.drafts_of (workspace.site.id);
-            foreach (var d in pending.data) {
-                if (!d.pending_save || d.form == null) continue;
-                var fields = new GenericArray<FieldInput> ();
-                foreach (var k in d.form.get_members ()) {
-                    var fi = new FieldInput ();
-                    fi.identifier = k;
-                    var fo = d.form.get_object_member (k);
-                    fi.value = fo.get_string_member_with_default ("value", "");
-                    var fmt = fo.get_string_member_with_default ("format", "");
-                    fi.format = fmt != "" ? fmt : null;
-                    if (fo.get_boolean_member_with_default ("send", true)) fields.add (fi);
-                }
-                try {
-                    yield save (d, fields, false);
-                    n++;
-                } catch (Error e) {
-                    break;
-                }
-            }
-            if (n > 0) workspace.store.save ();
-            return n;
-        }
-    }
-
     /** E1: the drafts this device knows (G3: no server operation lists a user's drafts). */
     public class DraftsPage : Page {
         public DraftsPage (Window win) {
@@ -149,7 +15,21 @@ namespace Exp {
         }
 
         public override void reload () {
-            var drafts = win.workspace.store.drafts_of (win.workspace.site.id);
+            show_list (win.workspace.store.drafts_of (win.workspace.site.id));
+            if (win.workspace.caps.editorial && win.workspace.signed_in ()) server_drafts.begin (fresh_cancellable ());
+        }
+
+        /** G3 closed: the drafts of the user on the site (GET /editorial/my-drafts), merged with this device's. */
+        async void server_drafts (Cancellable c) {
+            try {
+                var page = yield win.workspace.client.operation ("GET", "/editorial/my-drafts?limit=100", null, c);
+                if (!c.is_cancelled ()) show_list (win.workspace.store.merge_server_drafts (win.workspace.site.id, page));
+            } catch (Error e) {
+                if (!(e is IOError.CANCELLED)) win.toast (e.message);
+            }
+        }
+
+        void show_list (GenericArray<DraftRef> drafts) {
             if (drafts.length == 0) {
                 show_status ("document-edit-symbolic", _("No Drafts"),
                     _("Drafts you create or edit in the app appear here."));
@@ -204,7 +84,7 @@ namespace Exp {
         }
 
         async void flush () {
-            var n = yield new DraftSaver (win.workspace).flush_pending ();
+            var n = yield win.workspace.saver ().flush_pending ();
             win.toast (ngettext ("%d draft saved.", "%d drafts saved.", n).printf (n));
             reload ();
         }
@@ -223,7 +103,7 @@ namespace Exp {
 
         async void discard (DraftRef d) {
             try {
-                yield new DraftSaver (win.workspace).discard (d);
+                yield win.workspace.saver ().discard (d);
             } catch (Error e) {
                 win.toast (e.message);
                 if (Failures.kind_of (e) == FailureKind.NETWORK) return;
@@ -562,7 +442,7 @@ namespace Exp {
             if (!check_all ()) return;
             busy = true;
             save_btn.sensitive = publish_btn.sensitive = false;
-            var saver = new DraftSaver (win.workspace);
+            var saver = win.workspace.saver ();
             dirty = true;
             autosave ();
             try {
@@ -580,6 +460,10 @@ namespace Exp {
                     var node = Ui.num (r, "nodeId");
                     win.nav.pop ();
                     if (node > 0) win.open_location (node);
+                } else if (publish && status == "SCHEDULED") {
+                    finish_draft ();
+                    win.toast (_("Scheduled for publication."));
+                    win.nav.pop ();
                 } else if (publish && status == "PENDING") {
                     finish_draft ();
                     win.toast (_("Sent for approval."));
@@ -685,7 +569,7 @@ namespace Exp {
 
         async void discard () {
             try {
-                yield new DraftSaver (win.workspace).discard (draft);
+                yield win.workspace.saver ().discard (draft);
             } catch (Error e) {
                 win.toast (e.message);
                 return;

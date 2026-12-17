@@ -131,7 +131,29 @@ OPERATIONS = {"sets": [{"set": s, "description": "", "version": "1", "operations
               "operations": [{"id": i} for i in ("health.live", "health.ready", "health.status", "notifications.list",
                                                   "notifications.unreadCount", "notifications.markRead", "notifications.markAllRead",
                                                   "notifications.dismiss", "cache.status", "cache.purge", "access.check",
-                                                  "access.capabilities", "operations.list")]}
+                                                  "access.capabilities", "operations.list", "editorial.capabilities",
+                                                  "editorial.content.create", "editorial.drafts.create", "editorial.drafts.publish",
+                                                  "editorial.drafts.discard", "editorial.myDrafts", "media.uploads.sign",
+                                                  "media.uploads.commit")]}
+OPERATIONS["sets"].append({"set": "editorial", "description": "", "version": "1", "operations": 6})
+OPERATIONS["sets"].append({"set": "media", "description": "", "version": "1", "operations": 2})
+
+# RFC 8414 metadata (oauth-for-apps.md); "/legacy" answers only the fallback address, "/nometa" neither
+def metadata(any_port):
+    return {"issuer": BASE, "authorization_endpoint": BASE + "/oauth/authorize",
+            "token_endpoint": BASE + "/api/auth/v1/oauth/token", "response_types_supported": ["code"],
+            "grant_types_supported": ["authorization_code", "refresh_token"],
+            "token_endpoint_auth_methods_supported": ["client_secret_post", "none"],
+            "code_challenge_methods_supported": ["S256"], "exp_pkce_required_for_public_clients": True,
+            "exp_refresh_token_rotation": True, "exp_refresh_token_reuse_detection": "public",
+            "exp_loopback_redirect_any_port": any_port, "exp_token_scopes": False}
+
+# What the tests can read back: GET /_stats; POST /_control changes the stand-in (draftEditing, reset)
+STATS = {"refreshes": 0, "notModified": 0, "puts": 0, "commitText": None, "editorial": [], "graphql": []}
+CONTROL = {"draftEditing": False, "maxUploadSize": 4096}
+# Refresh token rotation with reuse detection: the valid one, and the ones already used
+TOKENS = {"valid": {"r1"}, "used": set(), "next": 2}
+UPLOADS = {}
 
 HEALTH = {"status": "ok", "kernel": "6.0.15", "php": "8.5.13", "siteaccess": "site",
           "checks": [{"name": "database", "ok": True, "ms": 0.4}, {"name": "var", "ok": True, "ms": 0},
@@ -179,6 +201,7 @@ class Handler(BaseHTTPRequestHandler):
         data = json.dumps(body).encode()
         etag = '"%s"' % hashlib.sha1(data).hexdigest()[:16]
         if self.headers.get("If-None-Match") == etag:
+            STATS["notModified"] += 1
             self.send_response(304)
             self.send_header("ETag", etag)
             self.send_header("Content-Length", "0")
@@ -190,6 +213,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         p = u.path
+        if p == "/_stats":
+            return self.send(200, STATS)
+        if p in ("/.well-known/oauth-authorization-server", "/api/auth/v1/oauth/metadata", "/legacy/api/auth/v1/oauth/metadata"):
+            return self.send(200, metadata(not p.startswith("/legacy")))
+        if p.startswith("/legacy/") or p.startswith("/nometa/"):
+            return self.problem(404, "not_found", "Not found")
         if p.startswith("/img/"):
             name = p[5:].replace(".png", "")
             return self.send(200, IMAGES.get(name, IMAGES["stone"]), "image/png")
@@ -253,6 +282,17 @@ class Handler(BaseHTTPRequestHandler):
                                 "responses": {"entries": 412, "bytes": 3355443, "lastExpiry": "2026-12-15T22:00:00Z"}})
         if p.startswith("/access/check"):
             return self.answer({"functions": {f: "yes" for f in q.get("functions", "").split(",")}})
+        if p == "/editorial/capabilities":
+            return self.answer({"mutationsEnabled": True, "draftEditing": CONTROL["draftEditing"], "editLocks": True,
+                                "maxUploadSize": CONTROL["maxUploadSize"], "languages": ["eng-GB", "ger-DE"]})
+        if p == "/editorial/my-drafts":
+            items = [{"objectId": 161, "version": 6, "status": "draft", "creatorId": 14, "mine": True,
+                      "created": "2026-12-16T10:00:00Z", "modified": "2026-12-16T11:00:00Z", "initialLanguage": "eng-GB",
+                      "languages": ["eng-GB"], "language": "eng-GB", "name": "Walking the Coast Path", "classIdentifier": "article"},
+                     {"objectId": 162, "version": 2, "status": "draft", "creatorId": 14, "mine": True,
+                      "created": "2026-12-15T10:00:00Z", "modified": "2026-12-15T12:00:00Z", "initialLanguage": "eng-GB",
+                      "languages": ["eng-GB"], "language": "eng-GB", "name": "Forest Mornings", "classIdentifier": "article"}]
+            return self.answer({"items": items, "total": len(items), "offset": 0, "limit": int(q.get("limit", 20))})
         if p.startswith("/access/capabilities"):
             return self.answer({"nodes": [{"nodeId": int(q.get("nodeIds", "2").split(",")[0]), "createClasses": ["article", "folder"]}]})
         return self.problem(404, "not_found", "Not found")
@@ -260,6 +300,70 @@ class Handler(BaseHTTPRequestHandler):
     def body(self):
         n = int(self.headers.get("Content-Length", 0))
         return self.rfile.read(n) if n else b""
+
+    def editorial(self, p, data):
+        STATS["editorial"].append(p)
+        parts = p.strip("/").split("/")
+        if p == "/editorial/content":
+            for k in ("parentNodeId", "classIdentifier", "fields"):
+                if k not in data:
+                    return self.problem(422, "invalid", "%s is required" % k)
+            if data.get("publish"):
+                return self.problem(422, "invalid", "the app publishes in a second step")
+            for f in data["fields"]:
+                if f.get("identifier") == "title" and len(f.get("value") or "") > 100:
+                    return self.problem(422, "invalid", 'Field "title": the text is longer than 100 characters.')
+            return self.answer({"status": "DRAFT", "contentId": 170, "nodeId": 70, "version": 1})
+        if len(parts) == 4 and parts[1] == "objects" and parts[3] == "drafts":
+            return self.answer({"objectId": int(parts[2]), "version": 6, "status": "draft", "creatorId": 14, "mine": True,
+                                "created": "2026-12-16T10:00:00Z", "modified": "2026-12-16T10:00:00Z",
+                                "initialLanguage": data.get("language", "eng-GB"), "languages": ["eng-GB"]})
+        if len(parts) == 6 and parts[3] == "versions" and parts[5] in ("publish", "discard"):
+            oid, ver = int(parts[2]), int(parts[4])
+            if parts[5] == "publish":
+                return self.answer({"objectId": oid, "version": ver, "publishAt": None, "takeDownAt": None,
+                                    "deferred": False, "status": "published"})
+            return self.answer({"objectId": oid, "version": ver, "status": "archived", "creatorId": 14, "mine": True,
+                                "created": "", "modified": "", "initialLanguage": "eng-GB", "languages": ["eng-GB"]})
+        if p == "/media/uploads":
+            for k in ("contentId", "version", "attribute", "name", "size"):
+                if k not in data:
+                    return self.problem(422, "invalid", "%s is required" % k)
+            if data["size"] > CONTROL["maxUploadSize"]:
+                return self.problem(422, "too_large", "The file is too large.")
+            uid = "u%d" % (len(UPLOADS) + 1)
+            UPLOADS[uid] = {"uploadId": uid, "state": "signed", "contentId": data["contentId"], "version": data["version"],
+                            "attribute": data["attribute"], "language": data.get("language", "eng-GB"), "name": data["name"],
+                            "type": data.get("type", "application/octet-stream"), "size": data["size"], "bytes": None,
+                            "sha256": None, "reason": None, "expires": "2026-12-31T00:00:00Z"}
+            return self.answer({"upload": UPLOADS[uid], "url": BASE + "/upload/" + uid, "method": "PUT",
+                                "headers": {"X-Upload-Signature": "sig-" + uid}, "maxBytes": CONTROL["maxUploadSize"]})
+        if len(parts) == 4 and parts[1] == "uploads" and parts[3] == "commit":
+            up = UPLOADS.get(parts[2])
+            if not up or up["bytes"] is None:
+                return self.problem(409, "not_uploaded", "The bytes did not arrive.")
+            up["state"] = "committed"
+            STATS["commitText"] = data.get("text")
+            return self.answer(up)
+        return self.problem(404, "not_found", "Not found")
+
+    def do_PUT(self):
+        u = urlparse(self.path)
+        raw = self.body()
+        if u.path.startswith("/upload/"):
+            uid = u.path[len("/upload/"):]
+            up = UPLOADS.get(uid)
+            if not up or self.headers.get("X-Upload-Signature") != "sig-" + uid:
+                return self.problem(403, "bad_signature", "The upload address is not valid.")
+            if len(raw) != up["size"]:
+                return self.problem(422, "size", "The size differs from the signed size.")
+            if self.headers.get("Authorization"):
+                return self.problem(400, "token", "The storage address takes no token.")
+            up["bytes"] = len(raw)
+            up["state"] = "uploaded"
+            STATS["puts"] += 1
+            return self.send(200, {"ok": True})
+        self.problem(404, "not_found", "Not found")
 
     def do_DELETE(self):
         if self.token() != "good":
@@ -271,11 +375,36 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.body()
         if u.path == "/api/auth/v1/oauth/token":
             form = {k: v[0] for k, v in parse_qs(raw.decode()).items()}
-            if form.get("grant_type") == "refresh_token" and form.get("refresh_token") == "r1":
-                return self.send(200, {"access_token": "good", "refresh_token": "r2", "expires_in": 3600, "token_type": "bearer"})
+            if form.get("grant_type") == "refresh_token":
+                STATS["refreshes"] += 1
+                time.sleep(0.2)  # a slow server: a second refresh at the same time would reuse the token
+                rt = form.get("refresh_token")
+                if rt in TOKENS["used"]:
+                    TOKENS["valid"].clear()
+                    return self.send(400, {"error": "invalid_grant",
+                                           "error_description": "Specified refresh-token was already used; the sign-in was revoked."})
+                if rt in TOKENS["valid"]:
+                    TOKENS["valid"].discard(rt)
+                    TOKENS["used"].add(rt)
+                    new = "r%d" % TOKENS["next"]
+                    TOKENS["next"] += 1
+                    TOKENS["valid"].add(new)
+                    return self.send(200, {"access_token": "good", "refresh_token": new, "expires_in": 3600, "token_type": "bearer"})
             if form.get("grant_type") == "authorization_code" and form.get("code") == "c1" and len(form.get("code_verifier", "")) >= 43:
-                return self.send(200, {"access_token": "good", "refresh_token": "r1", "expires_in": 3600, "token_type": "bearer"})
+                if form.get("redirect_uri", "").startswith("http://127.0.0.1:") and form.get("redirect_uri") != STATE.get("authorizeRedirect", form.get("redirect_uri")):
+                    return self.send(400, {"error": "invalid_grant", "error_description": "redirect_uri does not match."})
+                new = "r%d" % TOKENS["next"]
+                TOKENS["next"] += 1
+                TOKENS["valid"].add(new)
+                return self.send(200, {"access_token": "good", "refresh_token": new, "expires_in": 3600, "token_type": "bearer"})
             return self.send(400, {"error": "invalid_grant", "error_description": "The grant is not valid."})
+        if u.path == "/_control":
+            data = json.loads(raw or b"{}")
+            CONTROL.update({k: v for k, v in data.items() if k in CONTROL})
+            if data.get("reset"):
+                TOKENS.update({"valid": {"r1"}, "used": set(), "next": 2})
+                STATS.update({"refreshes": 0, "notModified": 0, "puts": 0, "commitText": None, "editorial": [], "graphql": []})
+            return self.send(200, {"ok": True})
         if u.path.startswith("/api/content/v1/"):
             if self.token() == "expired":
                 return self.problem(401, "expired_token", "The access token expired")
@@ -286,6 +415,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not data.get("all") and not data.get("tags"):
                     return self.problem(422, "invalid", "Name the tags to purge, or all: true.")
                 return self.answer({"dryRun": False, "http": "tags", "responses": "expired", "tags": data.get("tags", []), "all": bool(data.get("all"))})
+            p = u.path[len("/api/content/v1"):]
+            if p.startswith("/editorial/") or p.startswith("/media/"):
+                return self.editorial(p, json.loads(raw or b"{}"))
             return self.answer({"changed": 1, "unread": 0})
         if u.path == "/api/graphql":
             if self.token() == "expired":
@@ -303,6 +435,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def graphql(self, req):
         op = req.get("operationName")
+        STATS["graphql"].append(op)
         v = req.get("variables") or {}
         good = self.token() == "good"
 
@@ -336,7 +469,9 @@ class Handler(BaseHTTPRequestHandler):
             status = "PUBLISHED" if v.get("publish") else "DRAFT"
             return self.send(200, {"data": {"createContent": {"status": status, "contentId": 170, "nodeId": 70, "version": 1}}})
         if op == "UpdateDraft":
-            return err("DISABLED", "Draft editing is switched off (DraftEditing).")
+            if not CONTROL["draftEditing"]:
+                return err("DISABLED", "Draft editing is switched off (DraftEditing).")
+            return self.send(200, {"data": {"updateDraft": {"status": "DRAFT", "contentId": v["id"], "nodeId": 61, "version": v["version"]}}})
         if op == "UpdateContent":
             status = "PUBLISHED" if v.get("publish") else "DRAFT"
             STATE["published"][v["id"]] = STATE["published"].get(v["id"], 1) + (1 if v.get("publish") else 0)

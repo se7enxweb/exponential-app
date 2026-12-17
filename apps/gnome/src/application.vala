@@ -40,7 +40,8 @@ namespace Exp {
             var sign_in = new SignIn (config.redirect_uri ());
             workspace = new Workspace (config, store, cache, secrets, http, sign_in);
             workspace.capabilities_changed.connect (() => {
-                new DraftSaver (workspace).flush_pending.begin ((o, r) => {
+                if (workspace.client == null) return;
+                workspace.saver ().flush_pending.begin ((o, r) => {
                     var n = ((DraftSaver) o).flush_pending.end (r);
                     if (n > 0) workspace.toast (ngettext ("%d waiting draft was saved.", "%d waiting drafts were saved.", n).printf (n));
                 });

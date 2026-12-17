@@ -293,6 +293,47 @@ namespace Exp {
             return list;
         }
 
+        /**
+         * The drafts of this device merged with GET /editorial/my-drafts of the site (spec E1): a draft both know
+         * (same object and version) is listed once, with the site's name and time; drafts only the site knows are
+         * added; drafts only this device knows stay. Newest first. Nothing is saved.
+         */
+        public GenericArray<DraftRef> merge_server_drafts (string site_id, Json.Node page) {
+            var list = drafts_of (site_id);
+            if (page.get_node_type () != Json.NodeType.OBJECT || !page.get_object ().has_member ("items")) return list;
+            var items = page.get_object ().get_member ("items");
+            if (items.get_node_type () != Json.NodeType.ARRAY) return list;
+            foreach (var e in items.get_array ().get_elements ()) {
+                if (e.get_node_type () != Json.NodeType.OBJECT) continue;
+                var o = e.get_object ();
+                var id = o.get_int_member_with_default ("objectId", 0);
+                var version = o.get_int_member_with_default ("version", 0);
+                if (id <= 0 || version <= 0) continue;
+                DraftRef? known = null;
+                foreach (var d in list.data) if (d.content_id == id && d.version == version) { known = d; break; }
+                var modified_iso = o.get_string_member_with_default ("modified", "");
+                var dt = modified_iso != "" ? new DateTime.from_iso8601 (modified_iso, new TimeZone.utc ()) : null;
+                if (known == null) {
+                    known = new DraftRef ();
+                    known.local_id = "server-%lld-%lld".printf (id, version);
+                    known.site_id = site_id;
+                    known.content_id = id;
+                    known.version = version;
+                    known.language = o.get_string_member_with_default ("language", "");
+                    known.class_identifier = o.get_string_member_with_default ("classIdentifier", "");
+                    known.name = o.get_string_member_with_default ("name", "");
+                    known.modified = dt != null ? dt.to_unix () : 0;
+                    known.local_only = false;
+                    list.add (known);
+                } else {
+                    if (known.name == "") known.name = o.get_string_member_with_default ("name", "");
+                    if (dt != null && dt.to_unix () > known.modified && !known.pending_save) known.modified = dt.to_unix ();
+                }
+            }
+            list.sort ((a, b) => (int) (b.modified - a.modified).clamp (-1, 1));
+            return list;
+        }
+
         public void forget_site (string site_id) {
             for (int i = (int) bookmarks.length - 1; i >= 0; i--) if (bookmarks[i].site_id == site_id) bookmarks.remove_index (i);
             for (int i = (int) drafts.length - 1; i >= 0; i--) if (drafts[i].site_id == site_id) drafts.remove_index (i);
