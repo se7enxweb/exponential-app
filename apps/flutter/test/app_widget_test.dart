@@ -129,7 +129,8 @@ void main() {
     final barTitle = find.descendant(of: bar, matching: find.text('Power-up Smoothie'));
     expect(barTitle, findsOneWidget);
     expect(tester.getRect(barTitle).overlaps(tester.getRect(hero)), isFalse);
-    expect(tester.getRect(hero).top, greaterThanOrEqualTo(tester.getRect(bar).bottom));
+    final appBar = find.descendant(of: bar, matching: find.byType(AppBar));
+    expect(tester.getRect(hero).top, greaterThanOrEqualTo(tester.getRect(appBar).bottom));
   });
 
   testWidgets('Reader-only: no mode switcher for anonymous users', (tester) async {
