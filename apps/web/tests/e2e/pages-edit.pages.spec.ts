@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Editor proof against the demo through the published web app: sign in (OAuth + PKCE on the site's own pages), open
-// content, edit, save, discard, and land back on the content. Runs only with DEMO_E2E_LOGIN and DEMO_E2E_PASSWORD
-// (never committed); it writes a draft and removes it again, and never publishes.
+// content, edit, save, discard, and land back on the content. Runs only with DEMO_E2E_LOGIN, DEMO_E2E_PASSWORD and
+// DEMO_E2E_NODE (repository secrets: the test account and the one location it may edit); it writes a draft of that
+// content and removes it again, and never publishes.
 import { test, expect } from '@playwright/test';
 
 const login = process.env.DEMO_E2E_LOGIN;
 const password = process.env.DEMO_E2E_PASSWORD;
-const locationId = process.env.DEMO_E2E_NODE ?? '139';
+const locationId = process.env.DEMO_E2E_NODE;
 
-test.skip(!login || !password, 'needs DEMO_E2E_LOGIN and DEMO_E2E_PASSWORD');
+test.skip(!login || !password || !locationId, 'needs DEMO_E2E_LOGIN, DEMO_E2E_PASSWORD and DEMO_E2E_NODE');
 
 test('sign in, edit, save, discard and leave the editor', async ({ page }) => {
   test.setTimeout(180_000);
@@ -30,7 +31,8 @@ test('sign in, edit, save, discard and leave the editor', async ({ page }) => {
   const edit = page.getByRole('link', { name: 'Edit', exact: true });
   await expect(edit).toBeVisible({ timeout: 30_000 });
   await edit.click();
-  const title = page.getByRole('textbox', { name: /^Title/ }).first();
+  // the first single-line text field of the class (a folder's Name, an article's Title)
+  const title = page.locator('form input[type="text"]').first();
   await expect(title).toBeVisible({ timeout: 30_000 });
   await title.fill(`${await title.inputValue()} (app check)`);
 
