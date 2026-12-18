@@ -19,7 +19,7 @@ function definitions(doc: string): string[] {
   let depth = 0;
   let start = -1;
   for (let i = 0; i < text.length; i++) {
-    const c = text[i];
+    const c = text.charAt(i);
     if (c === '"') {
       // skip a string (block strings included) so a brace inside it does not count
       const block = text.startsWith('"""', i);
