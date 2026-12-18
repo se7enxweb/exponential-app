@@ -19,7 +19,8 @@ test('sign in, edit, save, discard and leave the editor', async ({ page }) => {
   await page.fill('input[name="Login"]', login!);
   await page.fill('input[name="Password"]', password!);
   await page.click('input[name="LoginButton"]');
-  for (let i = 0; i < 60 && !page.url().includes('se7enxweb.github.io'); i++) {
+  // compare the host: the authorize address itself names se7enxweb.github.io in its redirect_uri
+  for (let i = 0; i < 60 && new URL(page.url()).host !== 'se7enxweb.github.io'; i++) {
     const authorize = page.getByRole('button', { name: 'Authorize', exact: true });
     if (await authorize.count()) await authorize.click();
     await page.waitForTimeout(1000);
