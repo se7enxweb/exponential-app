@@ -43,6 +43,7 @@ jobs:
           node signin.mjs "$RUNNER_TEMP/token.json"
 
       - name: Token for the builds (masked)
+        id: token
         run: |
           t=$(jq -r .access_token "$RUNNER_TEMP/token.json")
           echo "::add-mask::$t"
@@ -62,6 +63,7 @@ jobs:
             --dart-define=E2E_SITE=$DEMO_URL --dart-define=E2E_ACCESS_TOKEN=$E2E_ACCESS_TOKEN --dart-define=E2E_NODE=$E2E_NODE
 
       - name: Web build (Chrome)
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
         env:
           E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
         run: |
@@ -75,12 +77,15 @@ jobs:
             --dart-define=E2E_SITE=$DEMO_URL --dart-define=E2E_ACCESS_TOKEN=$E2E_ACCESS_TOKEN --dart-define=E2E_NODE=$E2E_NODE
 
       - name: Enable KVM for the Android emulator
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: actions/setup-java@v4
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
         with: { distribution: temurin, java-version: '21' }
       - name: Android build (emulator)
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
