@@ -130,6 +130,9 @@ export async function beginSignIn(
     state,
     code_challenge: challenge,
     code_challenge_method: 'S256',
+    // always present, empty without scopes: the kernel's consent page loops when the authorize request has no scope
+    // parameter at all (the consent key of the GET and of the Authorize POST differ); keep until the kernel fix lands
+    scope: '',
   }).toString();
   return url.toString();
 }
