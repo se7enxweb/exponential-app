@@ -395,6 +395,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Discard this draft? This cannot be undone.';
 
   @override
+  String get editorDiscardUnavailable =>
+      'This site does not let apps discard drafts, so the draft stays on the site. You can remove it there.';
+
+  @override
   String get editorSaved => 'Draft saved';
 
   @override
