@@ -111,6 +111,12 @@ final class ExponentialUITests: XCTestCase {
         let copyrightText = copyright.label.isEmpty ? (copyright.value as? String ?? "") : copyright.label
         XCTAssertTrue(copyrightText.hasPrefix("Copyright (C) 1998 - "), "copyright line: \(copyrightText)")
         let license = app.descendants(matching: .any)["about.license"]
+        #if os(iOS)
+        // the list is lazy: the link exists only once it is scrolled near the screen
+        for _ in 0..<10 where !license.exists {
+            app.swipeUp()
+        }
+        #endif
         XCTAssertTrue(license.waitForExistence(timeout: 5), "license link")
         let list = app.descendants(matching: .any)["about.list"].firstMatch
         for _ in 0..<8 where !license.isHittable {
