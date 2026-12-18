@@ -5,6 +5,8 @@ name: E2E demo
 # "Test drafts" folder, save a draft and discard it. The test account (secrets DEMO_E2E_*) may edit that folder only.
 on:
   workflow_dispatch:
+  push:
+    branches: [e2e-demo]   # while the proof is built; removed before the merge
   schedule:
     - cron: '17 9 * * 1'
 
