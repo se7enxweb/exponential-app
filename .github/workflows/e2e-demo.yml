@@ -1,0 +1,89 @@
+name: E2E demo
+
+# End-to-end proof against https://demo.exponential.earth (owner 2026-12-17): sign in with OAuth code + PKCE through the
+# site's own sign-in and consent pages (once per run), then the Linux, web and Android builds each open the
+# "Test drafts" folder, save a draft and discard it. The test account (secrets DEMO_E2E_*) may edit that folder only.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-demo
+  cancel-in-progress: false
+
+env:
+  DEMO_URL: https://demo.exponential.earth
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: apps/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Sign in (OAuth code + PKCE in a browser)
+        working-directory: apps/flutter/e2e
+        env:
+          DEMO_E2E_LOGIN: ${{ secrets.DEMO_E2E_LOGIN }}
+          DEMO_E2E_PASSWORD: ${{ secrets.DEMO_E2E_PASSWORD }}
+        run: |
+          npm install --no-audit --no-fund >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          node signin.mjs "$RUNNER_TEMP/token.json"
+
+      - name: Token for the builds (masked)
+        run: |
+          t=$(jq -r .access_token "$RUNNER_TEMP/token.json")
+          echo "::add-mask::$t"
+          echo "E2E_ACCESS_TOKEN=$t" >> "$GITHUB_ENV"
+
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev libsecret-1-dev libjsoncpp-dev xvfb
+      - run: flutter pub get
+
+      - name: Linux build
+        env:
+          E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
+        run: |
+          xvfb-run -a flutter test integration_test/demo_edit_test.dart -d linux \
+            --dart-define=E2E_SITE=$DEMO_URL --dart-define=E2E_ACCESS_TOKEN=$E2E_ACCESS_TOKEN --dart-define=E2E_NODE=$E2E_NODE
+
+      - name: Web build (Chrome)
+        env:
+          E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
+        run: |
+          # the test page runs on localhost, an origin the demo's CORS list does not name; the browser of this test
+          # skips that check (CORS for the real web app on GitHub Pages is checked by the demo's own answers)
+          npx --yes @puppeteer/browsers install chromedriver@stable --path "$RUNNER_TEMP/cd" >/dev/null
+          "$(find "$RUNNER_TEMP/cd" -name chromedriver -type f | head -1)" --port=4444 &
+          sleep 2
+          flutter drive --driver=test_driver/integration_test.dart --target=integration_test/demo_edit_test.dart \
+            -d web-server --browser-name=chrome --web-browser-flag=--disable-web-security --headless \
+            --dart-define=E2E_SITE=$DEMO_URL --dart-define=E2E_ACCESS_TOKEN=$E2E_ACCESS_TOKEN --dart-define=E2E_NODE=$E2E_NODE
+
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Android build (emulator)
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          working-directory: apps/flutter
+          script: flutter test integration_test/demo_edit_test.dart -d emulator-5554 --dart-define=E2E_SITE=$DEMO_URL --dart-define=E2E_ACCESS_TOKEN=$E2E_ACCESS_TOKEN --dart-define=E2E_NODE=$E2E_NODE
