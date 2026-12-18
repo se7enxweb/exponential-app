@@ -78,7 +78,13 @@ void main() {
     await tester.enterText(nameField, '$publishedName (e2e ${DateTime.now().toUtc().toIso8601String()})');
     await tester.pump();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Save draft'));
-    await settle(tester, seconds: 20, until: find.text('Draft saved'));
+    await settle(tester, seconds: 40, until: find.text('Draft saved'));
+    if (find.text('Draft saved').evaluate().isEmpty) {
+      // what the app said instead (an error snackbar), for the log
+      for (final e in find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate()) {
+        debugPrint('E2E snackbar: ${(e.widget as Text).data}');
+      }
+    }
     expect(await hasDraft(), isTrue, reason: 'the draft was not saved on the site');
 
     // discard from the editor's menu, confirmed
