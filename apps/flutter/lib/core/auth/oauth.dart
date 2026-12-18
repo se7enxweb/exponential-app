@@ -44,6 +44,9 @@ Uri authorizeUrl(SiteEntry site, String redirectUri, Pkce pkce) => site.authoriz
       'state': pkce.state,
       'code_challenge': pkce.challenge,
       'code_challenge_method': 'S256',
+      // an explicit empty scope: the site's consent form posts scope back, and a kernel that keys the consent by it
+      // (6.0.15 before the fix) refuses an Authorize whose request named no scope
+      'scope': '',
     });
 
 /// The authorization code flow with PKCE in the system browser.

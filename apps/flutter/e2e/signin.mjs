@@ -23,6 +23,9 @@ const state = b64url(crypto.randomBytes(24));
 const authorize = `${site}/oauth/authorize?` + new URLSearchParams({
   response_type: 'code', client_id: clientId, redirect_uri: redirect, state,
   code_challenge: challenge, code_challenge_method: 'S256',
+  // an explicit (empty) scope: the consent form posts scope back, and a kernel that keys the consent by it refuses an
+  // Authorize whose GET had no scope at all
+  scope: '',
 });
 
 const browser = await chromium.launch();
@@ -39,6 +42,8 @@ try {
   await page.fill('input[name="Password"]', password);
   await page.click('input[name="LoginButton"]');
   for (let i = 0; i < 60 && !back; i++) {
+    // a redirect to the app's page is a navigation the route above may not see: read the address too
+    if (page.url().startsWith(redirect)) { back = page.url(); break; }
     if (await page.locator('input[name="AuthorizeButton"]').count()) {
       console.log('consent page: Authorize');
       await page.click('input[name="AuthorizeButton"]');
