@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Editor proof against the demo through the published web app: sign in (OAuth + PKCE on the site's own pages), open
-// content, edit, save, discard, and land back on the content. Runs only with DEMO_E2E_LOGIN and DEMO_E2E_PASSWORD
-// (never committed); it writes a draft and removes it again, and never publishes.
+// content, edit, save, discard, and land back on the content. Runs only with DEMO_E2E_LOGIN, DEMO_E2E_PASSWORD and
+// DEMO_E2E_NODE (repository secrets: the test account and the one location it may edit); it writes a draft of that
+// content and removes it again, and never publishes.
 import { test, expect } from '@playwright/test';
 
 const login = process.env.DEMO_E2E_LOGIN;
 const password = process.env.DEMO_E2E_PASSWORD;
-const locationId = process.env.DEMO_E2E_NODE ?? '139';
+const locationId = process.env.DEMO_E2E_NODE;
 
-test.skip(!login || !password, 'needs DEMO_E2E_LOGIN and DEMO_E2E_PASSWORD');
+test.skip(!login || !password || !locationId, 'needs DEMO_E2E_LOGIN, DEMO_E2E_PASSWORD and DEMO_E2E_NODE');
 
 test('sign in, edit, save, discard and leave the editor', async ({ page }) => {
   test.setTimeout(180_000);
@@ -19,8 +20,10 @@ test('sign in, edit, save, discard and leave the editor', async ({ page }) => {
   await page.fill('input[name="Login"]', login!);
   await page.fill('input[name="Password"]', password!);
   await page.click('input[name="LoginButton"]');
-  for (let i = 0; i < 60 && !page.url().includes('se7enxweb.github.io'); i++) {
-    if (await page.locator('input[name="AuthorizeButton"]').count()) await page.click('input[name="AuthorizeButton"]');
+  // compare the host: the authorize address itself names se7enxweb.github.io in its redirect_uri
+  for (let i = 0; i < 60 && new URL(page.url()).host !== 'se7enxweb.github.io'; i++) {
+    const authorize = page.getByRole('button', { name: 'Authorize', exact: true });
+    if (await authorize.count()) await authorize.click();
     await page.waitForTimeout(1000);
   }
   await expect(page).toHaveURL(new RegExp(`/web/location/${locationId}$`), { timeout: 60_000 });
@@ -28,7 +31,8 @@ test('sign in, edit, save, discard and leave the editor', async ({ page }) => {
   const edit = page.getByRole('link', { name: 'Edit', exact: true });
   await expect(edit).toBeVisible({ timeout: 30_000 });
   await edit.click();
-  const title = page.getByRole('textbox', { name: /^Title/ }).first();
+  // the first single-line text field of the class (a folder's Name, an article's Title)
+  const title = page.locator('form input[type="text"]').first();
   await expect(title).toBeVisible({ timeout: 30_000 });
   await title.fill(`${await title.inputValue()} (app check)`);
 
