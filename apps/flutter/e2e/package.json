@@ -1,0 +1,7 @@
+{
+  "name": "exponential-app-e2e",
+  "private": true,
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "dependencies": { "playwright": "^1.49.0" }
+}

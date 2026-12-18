@@ -137,8 +137,15 @@ class EditorOps {
     return (d['content'] as Map?)?.cast<String, dynamic>();
   }
 
-  MutationResult _result(Map<String, dynamic> d, String field) =>
-      MutationResult.fromJson((d[field] as Map?)?.cast<String, dynamic>() ?? const {});
+  /// The payload of a mutation; an answer without it (a field the site does not know, an empty answer) is an error,
+  /// never a silent success.
+  MutationResult _result(Map<String, dynamic> d, String field) {
+    final m = d[field];
+    if (m is! Map) {
+      throw ApiError(ApiErrorKind.unknown, message: 'The site answered $field without a result (${d.keys.join(', ')}).');
+    }
+    return MutationResult.fromJson(m.cast<String, dynamic>());
+  }
 
   /// Sends [fields]; when one carries a file the request is a multipart request (one file per request).
   Future<Map<String, dynamic>> _send(String query, Map<String, dynamic> vars, List<FieldInput> fields) async {
