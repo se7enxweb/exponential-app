@@ -66,6 +66,10 @@ private Q_SLOTS:
         QCOMPARE(q.queryItemValue(QStringLiteral("code_challenge")), QStringLiteral("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"));
         QCOMPARE(q.queryItemValue(QStringLiteral("code_challenge_method")), QStringLiteral("S256"));
         QVERIFY(url.toString(QUrl::FullyEncoded).contains(QStringLiteral("redirect_uri=earth.exponential.app%3A%2Foauth%2Fcallback")));
+        // scope is always present, empty here (the consent page loops on kernels where it is missing)
+        QVERIFY(q.hasQueryItem(QStringLiteral("scope")));
+        QCOMPARE(q.queryItemValue(QStringLiteral("scope")), QString());
+        QVERIFY(url.toString(QUrl::FullyEncoded).endsWith(QStringLiteral("&scope=")));
     }
     void parseCallback()
     {

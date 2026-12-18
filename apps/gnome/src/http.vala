@@ -446,7 +446,9 @@ namespace Exp {
         /** The authorize address for a sign-in with PKCE S256. */
         public string authorize_url (string redirect_uri, string state, string challenge) {
             var ep = authorization_endpoint ();
-            return "%s%sresponse_type=code&client_id=%s&redirect_uri=%s&state=%s&code_challenge=%s&code_challenge_method=S256".printf (
+            // scope is always sent, empty when the app asks for none: kernels with the consent loop bug keep showing
+            // the consent page for an authorize request without a scope parameter instead of answering with the code.
+            return "%s%sresponse_type=code&client_id=%s&redirect_uri=%s&state=%s&code_challenge=%s&code_challenge_method=S256&scope=".printf (
                 ep, ep.contains ("?") ? "&" : "?", Uri.escape_string (site.client_id, null, false),
                 Uri.escape_string (redirect_uri, null, false), Uri.escape_string (state, null, false), challenge);
         }
