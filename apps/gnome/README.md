@@ -110,7 +110,7 @@ None for the Linux column of the parity matrix. Notes:
 
 ## Client and API gaps found while building
 
-- **exponentialcms-client-vala 0.0.1 and 0.0.2**: `Client.call()` sends no `If-None-Match`, does not expose `ETag`, status or
+- **exponentialcms-client-vala 0.0.1 to 0.0.3**: `Client.call()` sends no `If-None-Match`, does not expose `ETag`, status or
   `X-Request-Id`, has no hook for token refresh and throws a plain error for every non-2xx answer. The app uses
   the generated **models** and its own transport (`src/http.vala`). Wanted in the client: conditional requests,
   response metadata, an auth provider callback, RFC 9457 problems as typed errors.
