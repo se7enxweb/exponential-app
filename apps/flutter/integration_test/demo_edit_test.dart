@@ -24,9 +24,16 @@ const site = String.fromEnvironment('E2E_SITE', defaultValue: 'https://demo.expo
 const token = String.fromEnvironment('E2E_ACCESS_TOKEN');
 const nodeId = int.fromEnvironment('E2E_NODE');
 
+/// Every snackbar text the app showed, for the log when a step fails.
+final seen = <String>{};
+
 Future<void> settle(WidgetTester tester, {int seconds = 20, Finder? until}) async {
   for (var i = 0; i < seconds * 4; i++) {
     await tester.pump(const Duration(milliseconds: 250));
+    for (final e in find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate()) {
+      final t = (e.widget as Text).data;
+      if (t != null) seen.add(t);
+    }
     if (until != null && until.evaluate().isNotEmpty) return;
   }
 }
@@ -79,13 +86,13 @@ void main() {
     await tester.pump();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Save draft'));
     await settle(tester, seconds: 40, until: find.text('Draft saved'));
-    if (find.text('Draft saved').evaluate().isEmpty) {
-      // what the app said instead (an error snackbar), for the log
-      for (final e in find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate()) {
-        debugPrint('E2E snackbar: ${(e.widget as Text).data}');
-      }
+    final saved = await hasDraft();
+    if (!saved) {
+      debugPrint('E2E messages: ${seen.join(' | ')}');
+      debugPrint('E2E local drafts: ${state.drafts.map((d) => '${d.key} pending=${d.pendingSave}').join(', ')}');
+      debugPrint('E2E my drafts on the site: ${await state.editor.myDrafts()}');
     }
-    expect(await hasDraft(), isTrue, reason: 'the draft was not saved on the site');
+    expect(saved, isTrue, reason: 'the draft was not saved on the site');
 
     // discard from the editor's menu, confirmed
     await tester.tap(find.byType(PopupMenuButton<String>).last);
