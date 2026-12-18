@@ -55,6 +55,17 @@ final class OAuthTests: XCTestCase {
         XCTAssertEqual(items["code_challenge"], attempt.pkce.challenge)
     }
 
+    func testScopeParameterIsAlwaysSentEvenWhenEmpty() throws {
+        for scopes in ["", "   ", "read"] {
+            let client = OAuthClient(site: site, redirectURI: "earth.exponential.app:/oauth/callback", scopes: scopes, transport: StubTransport([]))
+            let url = try client.beginAuthorization().url
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            let scope = try XCTUnwrap(items.first { $0.name == "scope" }, "scope missing for \"\(scopes)\"")
+            XCTAssertEqual(scope.value ?? "", scopes.trimmingCharacters(in: .whitespaces))
+            XCTAssertTrue(url.absoluteString.contains("scope="), url.absoluteString)
+        }
+    }
+
     func testNoClientIDMeansNoSignIn() {
         var anonymous = site
         anonymous.clientID = nil
