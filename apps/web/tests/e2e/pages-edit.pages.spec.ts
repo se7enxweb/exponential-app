@@ -20,7 +20,8 @@ test('sign in, edit, save, discard and leave the editor', async ({ page }) => {
   await page.fill('input[name="Password"]', password!);
   await page.click('input[name="LoginButton"]');
   for (let i = 0; i < 60 && !page.url().includes('se7enxweb.github.io'); i++) {
-    if (await page.locator('input[name="AuthorizeButton"]').count()) await page.click('input[name="AuthorizeButton"]');
+    const authorize = page.getByRole('button', { name: 'Authorize', exact: true });
+    if (await authorize.count()) await authorize.click();
     await page.waitForTimeout(1000);
   }
   await expect(page).toHaveURL(new RegExp(`/web/location/${locationId}$`), { timeout: 60_000 });
