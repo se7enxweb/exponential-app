@@ -26,13 +26,14 @@ white-label: one configuration file sets the name, colors, logo and default site
 
 ## The apps
 
-Every app is built to the same [specification](docs/spec.md), with the same three modes, the same white-label
-configuration and an About screen that leads to the documentation on
+There are nine Exponential apps. All nine are built to the same [specification](docs/spec.md), with the same three
+modes, the same white-label configuration and an About screen that leads to the documentation on
 [doc.exponential.earth](https://doc.exponential.earth).
 
 | App | Platforms | Built with | Folder | Release tags |
 |---|---|---|---|---|
-| Exponential (Flutter) | iOS, Android, macOS, Windows, Linux, web | Flutter | [apps/flutter](apps/flutter) | `v*` |
+| Exponential (Flutter) | iOS, Android, macOS, Windows, Linux | Flutter | [apps/flutter](apps/flutter) | `v*` |
+| Exponential (Flutter) for the web | any modern browser | Flutter (web build) | [apps/flutter](apps/flutter) | [deployed to GitHub Pages](https://se7enxweb.github.io/exponential-app/) |
 | Exponential for the web | any modern browser, installable as a PWA | React + TypeScript | [apps/web](apps/web) | deployed to GitHub Pages |
 | Exponential Native | iPhone, iPad, Mac | SwiftUI | [apps/apple](apps/apple) | `apple-v*` |
 | Exponential for Windows | Windows 10 and 11 | WinUI 3 / C# | [apps/windows](apps/windows) | `windows-v*` |
