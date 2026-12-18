@@ -67,6 +67,10 @@ describe('OAuth with PKCE', () => {
     expect(url.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(url.searchParams.get('redirect_uri')).toBe(`${window.location.origin}/oauth/callback`);
     expect(url.searchParams.get('state')).toBeTruthy();
+    // the scope parameter is always sent (empty): without it the kernel's consent page loops
+    expect(url.searchParams.has('scope')).toBe(true);
+    expect(url.searchParams.get('scope')).toBe('');
+    expect(url.search).toContain('scope=');
   });
 
   it('refuses a callback whose state does not match', async () => {
