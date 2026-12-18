@@ -18,8 +18,11 @@ const _json = {'content-type': 'application/json'};
 
 /// A kernel mock: [newKernel] answers the editorial and media operations of 6.0.15, an old one answers 404 there.
 class KernelMock {
-  KernelMock({required this.newKernel, this.currentVersion = 3});
+  KernelMock({required this.newKernel, this.currentVersion = 3, this.graphqlDraftEditing = true});
   final bool newKernel;
+
+  /// graphql.ini DraftEditing: off, the schema has no updateDraft and discardDraft (the kernel's default).
+  final bool graphqlDraftEditing;
   final int currentVersion;
   final List<String> calls = [];
   final List<String> graphqlOps = [];
@@ -32,10 +35,22 @@ class KernelMock {
           final q = body['query'] as String;
           final op = RegExp(r'(query|mutation) (\w+)').firstMatch(q)!.group(2)!;
           graphqlOps.add(op);
+          if (!graphqlDraftEditing && (op == 'DiscardDraft' || op == 'UpdateDraft')) {
+            final field = op == 'DiscardDraft' ? 'discardDraft' : 'updateDraft';
+            return http.Response(
+                jsonEncode({
+                  'errors': [
+                    {'message': 'Cannot query field "$field" on type "Mutation".', 'extensions': {'code': 'VALIDATION'}}
+                  ]
+                }),
+                200,
+                headers: _json);
+          }
           final data = switch (op) {
             'CreateContent' => {'createContent': {'status': 'DRAFT', 'contentId': 7, 'nodeId': 70, 'version': 1}},
             'UpdateDraft' => {'updateDraft': {'status': 'DRAFT', 'contentId': 5, 'nodeId': 50, 'version': 4}},
             'UpdateContent' => {'updateContent': {'status': 'DRAFT', 'contentId': 5, 'nodeId': 50, 'version': 4}},
+            'DiscardDraft' => {'discardDraft': {'status': 'DELETED', 'contentId': 5, 'version': 4}},
             'PublishDraft' => {'publishDraft': {'status': 'PUBLISHED', 'contentId': 5, 'nodeId': 50, 'version': 4}},
             'ContentVersion' => {'content': {'id': 5, 'currentVersion': currentVersion}},
             _ => <String, dynamic>{},
@@ -156,6 +171,30 @@ void main() {
       expect(k.graphqlOps, containsAll(['CreateContent', 'PublishDraft']));
       expect(k.calls.where((c) => c.startsWith('POST /editorial')), isEmpty);
       expect(await ops.myDrafts(), isEmpty);
+    });
+  });
+
+  group('discard on every path', () {
+    test('new kernel: the editorial operation', () async {
+      final k = KernelMock(newKernel: true);
+      final ops = await _ops(k);
+      await ops.discard(5, 4);
+      expect(k.calls, contains('POST /editorial/objects/5/versions/4/discard'));
+      expect(k.graphqlOps, isNot(contains('DiscardDraft')));
+    });
+
+    test('old kernel with DraftEditing: GraphQL discardDraft', () async {
+      final k = KernelMock(newKernel: false);
+      final ops = await _ops(k);
+      final r = await ops.discard(5, 4);
+      expect(r.status, 'DELETED');
+      expect(k.graphqlOps, contains('DiscardDraft'));
+    });
+
+    test('old kernel without DraftEditing: a missing mutation is "disabled", not bad input', () async {
+      final k = KernelMock(newKernel: false, graphqlDraftEditing: false);
+      final ops = await _ops(k);
+      await expectLater(ops.discard(5, 4), throwsA(isA<ApiError>().having((e) => e.kind, 'kind', ApiErrorKind.disabled)));
     });
   });
 }

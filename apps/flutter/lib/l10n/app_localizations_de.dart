@@ -400,6 +400,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diesen Entwurf verwerfen? Das kann nicht rückgängig gemacht werden.';
 
   @override
+  String get editorDiscardUnavailable =>
+      'Diese Website lässt Apps keine Entwürfe verwerfen, daher bleibt der Entwurf auf der Website. Sie können ihn dort entfernen.';
+
+  @override
   String get editorSaved => 'Entwurf gespeichert';
 
   @override

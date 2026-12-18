@@ -200,7 +200,10 @@ class SiteApi {
       final ext = first['extensions'];
       final code = ext is Map ? ext['code'] as String? : null;
       final msg = first['message'] as String?;
-      throw ApiError(ApiError.kindFor(null, code),
+      // A mutation this site's schema does not have (updateDraft and discardDraft need graphql.ini
+      // DraftEditing=enabled) is switched off there, not bad input: callers fall back or explain it.
+      final missing = code == 'VALIDATION' && msg != null && RegExp(r'^Cannot query field ".+" on type "Mutation"').hasMatch(msg);
+      throw ApiError(missing ? ApiErrorKind.disabled : ApiError.kindFor(null, code),
           code: code, message: msg, field: ApiError.fieldFromMessage(msg), requestId: r.headers['x-request-id']);
     }
     return (j['data'] as Map?)?.cast<String, dynamic>() ?? const {};

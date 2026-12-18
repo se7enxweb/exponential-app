@@ -809,6 +809,12 @@ abstract class AppLocalizations {
   /// **'Discard this draft? This cannot be undone.'**
   String get editorDiscardConfirm;
 
+  /// No description provided for @editorDiscardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This site does not let apps discard drafts, so the draft stays on the site. You can remove it there.'**
+  String get editorDiscardUnavailable;
+
   /// No description provided for @editorSaved.
   ///
   /// In en, this message translates to:

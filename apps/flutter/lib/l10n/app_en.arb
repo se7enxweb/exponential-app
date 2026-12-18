@@ -209,6 +209,7 @@
   "editorPublish": "Publish",
   "editorDiscard": "Discard draft",
   "editorDiscardConfirm": "Discard this draft? This cannot be undone.",
+  "editorDiscardUnavailable": "This site does not let apps discard drafts, so the draft stays on the site. You can remove it there.",
   "editorSaved": "Draft saved",
   "editorSavedOffline": "Saved on this device. It will be sent when you're online.",
   "editorPublished": "Published",
