@@ -94,6 +94,9 @@ QUrl authorizeUrl(const Pending &p)
     q.addQueryItem(QStringLiteral("state"), p.state);
     q.addQueryItem(QStringLiteral("code_challenge"), Pkce::challengeS256(p.verifier));
     q.addQueryItem(QStringLiteral("code_challenge_method"), QStringLiteral("S256"));
+    // Always sent, empty when the app asks for no scope: kernels with the consent loop bug keep showing the consent
+    // page for an authorize request without a scope parameter instead of answering with the code.
+    q.addQueryItem(QStringLiteral("scope"), QString());
     // Encode every reserved character of the values (the redirect URI contains ':' and '/').
     QString query;
     for (const auto &[k, v] : q.queryItems(QUrl::FullyDecoded)) {

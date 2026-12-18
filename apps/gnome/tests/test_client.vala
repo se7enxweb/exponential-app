@@ -314,7 +314,8 @@ async void oauth_discovery () throws Error {
     assert_true (m.refresh_token_rotation);
     assert_cmpstr (c.token_endpoint (), CompareOperator.EQ, base_url + "/api/auth/v1/oauth/token");
     var url = c.authorize_url ("http://127.0.0.1:50123/oauth/callback", "st", "ch");
-    assert_true (url.has_prefix (base_url + "/oauth/authorize?response_type=code&client_id=exponential-app&redirect_uri=http%3A%2F%2F127.0.0.1%3A50123%2Foauth%2Fcallback&state=st&code_challenge=ch&code_challenge_method=S256"));
+    assert_true (url.has_prefix (base_url + "/oauth/authorize?response_type=code&client_id=exponential-app&redirect_uri=http%3A%2F%2F127.0.0.1%3A50123%2Foauth%2Fcallback&state=st&code_challenge=ch&code_challenge_method=S256&scope="));
+    assert_true (url.has_suffix ("&scope="));
     // only the fallback address
     var legacy = client (null, base_url + "/legacy");
     var lm = yield legacy.discover_oauth ();
