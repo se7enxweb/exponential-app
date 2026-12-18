@@ -80,8 +80,11 @@ void main() {
     await settle(tester, until: find.widgetWithText(OutlinedButton, 'Save draft'));
     expect(find.widgetWithText(OutlinedButton, 'Save draft'), findsOneWidget);
 
-    // the folder's name field is the first text field of the form
-    final nameField = find.byType(TextField).first;
+    // the folder's name field: the text field that shows the published name
+    await settle(tester, seconds: 20,
+        until: find.byWidgetPredicate((w) => w is TextField && w.controller?.text == publishedName));
+    final nameField = find.byWidgetPredicate((w) => w is TextField && w.controller?.text == publishedName);
+    expect(nameField, findsOneWidget, reason: 'the name field of the folder is not in the form');
     await tester.enterText(nameField, '$publishedName (e2e ${DateTime.now().toUtc().toIso8601String()})');
     await tester.pump();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Save draft'));
