@@ -87,12 +87,13 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Save draft'));
     await settle(tester, seconds: 40, until: find.text('Draft saved'));
     final saved = await hasDraft();
-    if (!saved) {
-      debugPrint('E2E messages: ${seen.join(' | ')}');
-      debugPrint('E2E local drafts: ${state.drafts.map((d) => '${d.key} pending=${d.pendingSave}').join(', ')}');
-      debugPrint('E2E my drafts on the site: ${await state.editor.myDrafts()}');
-    }
-    expect(saved, isTrue, reason: 'the draft was not saved on the site');
+    // the reason carries what the app showed: the web driver does not pass the browser console to the log
+    final why = saved
+        ? ''
+        : 'messages: ${seen.join(' | ')}; local drafts: '
+            '${state.drafts.map((d) => '${d.key} pending=${d.pendingSave}').join(', ')}; '
+            'my drafts on the site: ${await state.editor.myDrafts()}';
+    expect(saved, isTrue, reason: 'the draft was not saved on the site. $why');
 
     // discard from the editor's menu, confirmed
     await tester.tap(find.byType(PopupMenuButton<String>).last);
