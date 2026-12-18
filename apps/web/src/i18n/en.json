@@ -170,6 +170,7 @@
   "editor_conflict_title": "A newer version exists",
   "editor_discard": "Discard",
   "editor_discard_confirm": "Discard this draft? Your changes will be lost.",
+  "editor_discard_unavailable": "This site does not let apps discard drafts, so the draft stays on the site. You can remove it there.",
   "editor_discarded": "Draft discarded",
   "editor_editing": "Editing, version {version}",
   "editor_error_alt": "Add alternative text, or describe why the image is decorative.",

@@ -53,6 +53,26 @@ describe('error mapping (spec section 15)', () => {
     expect(documentFor('Session')).toContain('currentUser');
     expect(() => documentFor('Nope')).toThrow();
   });
+  it('sends the operation alone: a site without DraftEditing still answers the others', () => {
+    const doc = documentFor('ContentVersion');
+    expect(doc).toMatch(/^query ContentVersion/);
+    expect(doc).not.toContain('discardDraft');
+    expect(doc).not.toContain('updateDraft');
+    expect(documentFor('DiscardDraft')).toMatch(/^mutation DiscardDraft[^]*discardDraft[^]*\}$/);
+  });
+  it('adds the fragments an operation uses, and only those', () => {
+    const docs = ['query A { a { ...F } }\nquery B { b { ...G } }\nfragment F on T { x ...H }\nfragment G on T { y }\nfragment H on T { z }'];
+    const doc = documentFor('A', docs);
+    expect(doc).toContain('fragment F');
+    expect(doc).toContain('fragment H');
+    expect(doc).not.toContain('fragment G');
+    expect(doc).not.toContain('query B');
+  });
+  it('a mutation missing from the site\'s schema is switched off there, not bad input', () => {
+    const e = errorFromGraphQL([{ message: 'Cannot query field "discardDraft" on type "Mutation".', extensions: { code: 'VALIDATION' } }]);
+    expect(e.kind).toBe('disabled');
+    expect(errorFromGraphQL([{ message: 'Cannot query field "x" on type "Content".', extensions: { code: 'VALIDATION' } }]).kind).toBe('bad_input');
+  });
 });
 
 describe('sites, locale, recent searches, breadcrumb', () => {

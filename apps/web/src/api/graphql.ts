@@ -12,12 +12,58 @@ import sessionDoc from '../../../../contract/graphql/session.graphql?raw';
 
 const DOCUMENTS = [contentDoc, locationsDoc, mediaDoc, sessionDoc];
 
-/** The document that defines an operation, or an error naming the missing operation. */
+/** The top-level definitions of a document (operations and fragments), each as its own text, comments dropped. */
+function definitions(doc: string): string[] {
+  const text = doc.replace(/#[^\n]*/g, '');
+  const out: string[] = [];
+  let depth = 0;
+  let start = -1;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      // skip a string (block strings included) so a brace inside it does not count
+      const block = text.startsWith('"""', i);
+      const end = block ? text.indexOf('"""', i + 3) : text.indexOf('"', i + 1);
+      i = end < 0 ? text.length : end + (block ? 2 : 0);
+      continue;
+    }
+    if (depth === 0 && start < 0 && /\S/.test(c)) start = i;
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0 && start >= 0) {
+      out.push(text.slice(start, i + 1).trim());
+      start = -1;
+    }
+  }
+  return out;
+}
+
+/**
+ * The operation to send, alone, with the fragments it uses: a site validates the whole document it receives, so
+ * sending a document with every operation failed on a site whose schema lacks one of the others (updateDraft and
+ * discardDraft need graphql.ini DraftEditing=enabled): "Cannot query field discardDraft", even for a query.
+ */
 export function documentFor(operationName: string, documents: string[] = DOCUMENTS): string {
-  const pattern = new RegExp(`\\b(query|mutation|subscription)\\s+${operationName}\\b`);
-  const doc = documents.find((d) => pattern.test(d));
-  if (!doc) throw new Error(`GraphQL operation ${operationName} is not in contract/graphql`);
-  return doc;
+  const pattern = new RegExp(`^(query|mutation|subscription)\\s+${operationName}\\b`);
+  const all = documents.flatMap(definitions);
+  const operation = all.find((d) => pattern.test(d));
+  if (!operation) throw new Error(`GraphQL operation ${operationName} is not in contract/graphql`);
+  const fragments = new Map(all.flatMap((d) => {
+    const m = /^fragment\s+(\w+)/.exec(d);
+    return m ? [[m[1]!, d] as const] : [];
+  }));
+  const used = new Set<string>();
+  const queue = [operation];
+  while (queue.length) {
+    for (const m of queue.pop()!.matchAll(/\.\.\.\s*(\w+)/g)) {
+      const name = m[1]!;
+      const fragment = fragments.get(name);
+      if (fragment && !used.has(name)) {
+        used.add(name);
+        queue.push(fragment);
+      }
+    }
+  }
+  return [operation, ...[...used].map((n) => fragments.get(n)!)].join('\n\n');
 }
 
 interface GraphQLError {
@@ -29,7 +75,9 @@ interface GraphQLError {
 export function errorFromGraphQL(errors: GraphQLError[], status = 200): AppError {
   const first = errors[0];
   const code = first?.extensions?.code ?? null;
-  const kind = kindFromCode(code, status >= 400 ? status : undefined);
+  // a mutation this site's schema does not have (updateDraft, discardDraft without DraftEditing): switched off there
+  const missing = code === 'VALIDATION' && /^Cannot query field ".+" on type "Mutation"/.test(first?.message ?? '');
+  const kind = missing ? 'disabled' : kindFromCode(code, status >= 400 ? status : undefined);
   return new AppError(kind === 'unknown' ? 'server' : kind, {
     status,
     detail: first?.message ?? null,

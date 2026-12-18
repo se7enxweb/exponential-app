@@ -16,6 +16,7 @@ import { readJson, removeKey, writeJson } from '../../lib/persist';
 import { useApp, useSite } from '../../state/AppContext';
 import { createContent, discardDraft, loadVersion, publishDraft, updateContent, updateDraft, type Payload } from '../../editor/api';
 import { forgetDraft, rememberDraft } from '../../editor/drafts';
+import { leaveEditor } from '../../editor/leave';
 import { decodeField, encodeField, HIDDEN_DATATYPES, type EditorValue, type FieldInput } from '../../editor/encode';
 import { FieldEditor, type FormField } from '../../editor/FieldEditor';
 
@@ -253,11 +254,20 @@ function EditForm({ initial, contentId: initialId, version: initialVersion, pare
     if (!window.confirm(t('editor_discard_confirm'))) return;
     setBusy('discard');
     try {
-      if (server.id && server.version && server.version !== initial.currentVersion) await discardDraft(site, { id: server.id, version: server.version });
+      let stays = false;
+      if (server.id && server.version && server.version !== initial.currentVersion) {
+        try {
+          await discardDraft(site, { id: server.id, version: server.version });
+        } catch (e) {
+          // no discardDraft on this site (graphql.ini DraftEditing off): the draft stays there, the editor is left
+          if (toAppError(e).kind !== 'disabled') throw e;
+          stays = true;
+        }
+      }
       if (server.id && server.version) forgetDraft(site.id, server.id, server.version);
       removeKey(autosaveKey);
-      toast(t('editor_discarded'));
-      navigate(-1);
+      toast(t(stays ? 'editor_discard_unavailable' : 'editor_discarded'));
+      leaveEditor(navigate);
     } catch (e) {
       handleError(e);
     } finally {
