@@ -60,6 +60,6 @@ parts:
       - libsecret-1-0
     override-pull: |
       craftctl default
-      git clone --depth 1 --branch v0.0.2 https://github.com/se7enxweb/exponentialcms-client-vala.git \
+      git clone --depth 1 --branch v0.0.3 https://github.com/se7enxweb/exponentialcms-client-vala.git \
         apps/gnome/subprojects/exponentialcms-client
     parse-info: [usr/share/metainfo/earth.exponential.AppGnome.metainfo.xml]
