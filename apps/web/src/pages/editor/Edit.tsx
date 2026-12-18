@@ -14,7 +14,9 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useI18n } from '../../i18n/i18n';
 import { readJson, removeKey, writeJson } from '../../lib/persist';
 import { useApp, useSite } from '../../state/AppContext';
-import { createContent, discardDraft, loadVersion, publishDraft, updateContent, updateDraft, type Payload } from '../../editor/api';
+import { createContent, loadVersion, updateContent, type Payload } from '../../editor/api';
+import { discardDraftAnyWay, publishDraftAnyWay, writeDraftInPlace } from '../../editor/writes';
+import { useDiscovery } from '../../hooks/queries';
 import { forgetDraft, rememberDraft } from '../../editor/drafts';
 import { decodeField, encodeField, HIDDEN_DATATYPES, type EditorValue, type FieldInput } from '../../editor/encode';
 import { FieldEditor, type FormField } from '../../editor/FieldEditor';
@@ -98,6 +100,7 @@ function EditForm({ initial, contentId: initialId, version: initialVersion, pare
   const { config } = useApp();
   const toast = useToast();
   const navigate = useNavigate();
+  const discovery = useDiscovery();
   const autosaveKey = `exp.autosave.${site.id}.${initialId ?? `new-${parentId}-${initial.classIdentifier}`}.${initial.language ?? ''}`;
   const [values, setValues] = useState<Record<string, EditorValue>>(() => {
     const saved = readJson<Record<string, EditorValue> | null>(autosaveKey, null);
@@ -181,25 +184,38 @@ function EditForm({ initial, contentId: initialId, version: initialVersion, pare
     else toast(err.detail ? `${t(`error_${err.kind}_title`)}: ${err.detail}` : t(`error_${err.kind}_message`));
   };
 
-  /** Saves to the server as a draft; returns the draft's version. */
-  const saveDraft = async (): Promise<{ id: number; version: number } | null> => {
+  /**
+   * Saves to the server as a draft; returns the draft's version, or 'local' when the site cannot edit a draft in
+   * place (graphql.ini DraftEditing off, gap G4): the changes stay on this device until publishing, so the site gets
+   * one draft per editing session instead of a new version on every save.
+   */
+  const saveDraft = async (forPublish = false): Promise<{ id: number; version: number } | 'local' | null> => {
     const { fields, files } = payload();
     let result: Payload;
+    let replaced: { id: number; version: number } | null = null;
     if (!server.id) {
       if (!parentId) throw new AppError('bad_input', { detail: 'parent' });
       result = await createContent(site, { parentId, classIdentifier: initial.classIdentifier, language: initial.language, remoteId: remoteId.current, publish: false }, fields, files);
-    } else if (server.version) {
-      try {
-        result = await updateDraft(site, { id: server.id, version: server.version, language: initial.language }, fields, files);
-      } catch (e) {
-        // DraftEditing off on the site (gap G4): one new draft for this session
-        if (toAppError(e).kind !== 'disabled' && toAppError(e).kind !== 'forbidden') throw e;
+    } else if (server.version && server.version !== initial.currentVersion) {
+      const inPlace = await writeDraftInPlace(site, { id: server.id, version: server.version, language: initial.language }, fields, files);
+      if (inPlace) {
+        result = inPlace;
+      } else if (!forPublish) {
+        writeJson(autosaveKey, values);
+        return 'local';
+      } else {
+        // a new draft with the changes, then the earlier one of this session goes
+        replaced = { id: server.id, version: server.version };
         result = await updateContent(site, { id: server.id, language: initial.language, publish: false }, fields, files);
       }
     } else {
       result = await updateContent(site, { id: server.id, language: initial.language, publish: false }, fields, files);
     }
     if (!result.contentId || !result.version) return null;
+    if (replaced && replaced.version !== result.version) {
+      await discardDraftAnyWay(site, discovery.data, replaced).catch(() => 'kept');
+      forgetDraft(site.id, replaced.id, replaced.version);
+    }
     setServer({ id: result.contentId, version: result.version });
     rememberDraft(site.id, { contentId: result.contentId, version: result.version, language: initial.language ?? '', classIdentifier: initial.classIdentifier, name: initial.name, modified: new Date().toISOString(), localOnly: false });
     removeKey(autosaveKey);
@@ -214,7 +230,11 @@ function EditForm({ initial, contentId: initialId, version: initialVersion, pare
     if (!validate()) return;
     setBusy('save');
     try {
-      if (await saveDraft()) toast(t('editor_saved'));
+      const saved = await saveDraft();
+      if (saved === 'local') {
+        setDirty(false);
+        toast(t('editor_saved_locally'));
+      } else if (saved) toast(t('editor_saved'));
     } catch (e) {
       handleError(e);
     } finally {
@@ -227,9 +247,19 @@ function EditForm({ initial, contentId: initialId, version: initialVersion, pare
     setBusy('publish');
     setConflict(false);
     try {
-      const draft = dirty || !server.version ? await saveDraft() : { id: server.id!, version: server.version };
-      if (!draft) return;
-      const result = await publishDraft(site, { id: draft.id, version: draft.version, expectedVersion: force ? null : initial.currentVersion });
+      const hasLocal = readJson(autosaveKey, null) !== null;
+      const onServer = server.version && server.version !== initial.currentVersion;
+      const saved = dirty || hasLocal || !onServer ? await saveDraft(true) : { id: server.id!, version: server.version! };
+      if (!saved || saved === 'local') return;
+      const draft = saved;
+      let result = await publishDraftAnyWay(site, discovery.data, { id: draft.id, version: draft.version, expectedVersion: force ? null : initial.currentVersion });
+      if (!result) {
+        // neither publishDraft nor the editorial set: publish the fields as a new version, then drop the draft
+        const { fields, files } = payload();
+        result = await updateContent(site, { id: draft.id, language: initial.language, publish: true }, fields, files);
+        await discardDraftAnyWay(site, discovery.data, draft).catch(() => 'kept');
+      }
+      removeKey(autosaveKey);
       forgetDraft(site.id, draft.id, draft.version);
       if (result.status === 'PUBLISHED') {
         toast(t('editor_published'));
@@ -252,17 +282,23 @@ function EditForm({ initial, contentId: initialId, version: initialVersion, pare
   const onDiscard = async () => {
     if (!window.confirm(t('editor_discard_confirm'))) return;
     setBusy('discard');
+    // discarding always leaves the editor: the local changes go, and the server draft goes where the site allows it
+    let message = t('editor_discarded');
     try {
-      if (server.id && server.version && server.version !== initial.currentVersion) await discardDraft(site, { id: server.id, version: server.version });
-      if (server.id && server.version) forgetDraft(site.id, server.id, server.version);
-      removeKey(autosaveKey);
-      toast(t('editor_discarded'));
-      navigate(-1);
+      if (server.id && server.version && server.version !== initial.currentVersion) {
+        const outcome = await discardDraftAnyWay(site, discovery.data, { id: server.id, version: server.version });
+        if (outcome === 'kept') message = t('editor_discard_kept');
+      }
     } catch (e) {
-      handleError(e);
-    } finally {
-      setBusy(null);
+      const err = toAppError(e);
+      message = t('editor_discard_failed', { reason: err.detail ?? t(`error_${err.kind}_title`) });
     }
+    if (server.id && server.version) forgetDraft(site.id, server.id, server.version);
+    removeKey(autosaveKey);
+    setDirty(false);
+    setBusy(null);
+    toast(message);
+    navigate(initial.currentVersion && server.id ? `/content/${server.id}` : '/edit/drafts', { replace: true });
   };
 
   // keyboard: Ctrl/Cmd+S saves, Ctrl/Cmd+Enter publishes (spec section 12)

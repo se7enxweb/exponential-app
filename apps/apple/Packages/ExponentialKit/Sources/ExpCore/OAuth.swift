@@ -103,7 +103,9 @@ public struct OAuthClient: Sendable {
             URLQueryItem(name: "response_type", value: "code"),
             URLQueryItem(name: "client_id", value: clientID),
             URLQueryItem(name: "redirect_uri", value: redirectURI),
-            URLQueryItem(name: "scope", value: scopes),
+            // Always present, empty when there are no scopes: kernels before the fix loop on the consent page when
+            // the authorize request has no scope parameter at all.
+            URLQueryItem(name: "scope", value: scopes.trimmingCharacters(in: .whitespaces)),
             URLQueryItem(name: "state", value: state),
             URLQueryItem(name: "code_challenge", value: pkce.challenge),
             URLQueryItem(name: "code_challenge_method", value: pkce.method),

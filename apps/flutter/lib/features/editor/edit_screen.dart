@@ -24,6 +24,16 @@ String newRemoteId() {
 }
 
 /// E3 Edit: the form of the class contract, save draft, preview, publish, discard (spec 4).
+/// Leaves the editor after a discard: back where the user came from, or to My drafts when the editor was opened
+/// directly (a link, a reload): `pop` alone found nothing to pop there and the user stayed in the editor.
+void leaveEditorAfterDiscard(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go('/edit/drafts');
+  }
+}
+
 class EditScreen extends StatefulWidget {
   const EditScreen({
     super.key,
@@ -364,20 +374,32 @@ class _EditScreenState extends State<EditScreen> {
     final app = context.app;
     final l = context.l10n;
     if (!await confirm(context, l.editorDiscardConfirm, ok: l.editorDiscard)) return;
+    var stays = false;
     try {
       if (_contentId != null && _version != null) {
         try {
           await SiteApi.guard(() => app.editor.discard(_contentId!, _version!));
         } on ApiError catch (e) {
-          if (e.kind != ApiErrorKind.disabled || !app.caps.has('editorial.drafts.discard')) rethrow;
-          await SiteApi.guard(() => app.editor.discardVersion(_contentId!, _version!));
+          if (e.kind != ApiErrorKind.disabled) rethrow;
+          if (app.caps.has('editorial.drafts.discard')) {
+            await SiteApi.guard(() => app.editor.discardVersion(_contentId!, _version!));
+          } else {
+            // No way to discard on this site (no editorial operations, graphql.ini DraftEditing off): the draft
+            // stays there; the editor is left all the same, with the reason.
+            stays = true;
+          }
         }
       }
-      await app.removeDraftRef(_draftKey);
-      if (mounted) context.pop();
     } catch (e) {
       if (mounted) showError(context, e);
+      return;
     }
+    await app.removeDraftRef(_draftKey);
+    if (!mounted) return;
+    // nothing to autosave on the way out (PopScope saves a dirty form when the editor is left)
+    _dirty = false;
+    if (stays) showSnack(context, l.editorDiscardUnavailable);
+    leaveEditorAfterDiscard(context);
   }
 
   void _preview() {
