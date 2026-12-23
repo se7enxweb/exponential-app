@@ -29,6 +29,7 @@ describe('field values by shape', () => {
     expect(fieldKind({ url: 'https://x', text: 'X' })).toBe('link');
     expect(fieldKind(content.fields.metadata)).toBe('metadata');
     expect(fieldKind(content.fields.tags)).toBe('tags');
+    expect(fieldKind([{ id: 58, keyword: 'Mediterranean diet', remoteId: 'r', parentId: 36, mainTagId: 0, depth: 2, pathString: '/36/58/', languages: ['eng-US'] }])).toBe('taglist');
   });
   it('reads eztags keywords', () => {
     expect(parseTags('58|#38|#Mediterranean diet|#Health|#36|#36|#eng-US|#eng-US')).toEqual(['Mediterranean diet', 'Health']);
