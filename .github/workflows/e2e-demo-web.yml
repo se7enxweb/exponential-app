@@ -42,6 +42,9 @@ jobs:
           DEMO_E2E_PASSWORD: ${{ secrets.DEMO_E2E_PASSWORD }}
           DEMO_E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
         run: |
+          # the Test drafts folder by its remote id: a rebuild of the demo gives it a new node id
+          n=$(curl -fsS https://demo.exponential.earth/api/content/v1/content/remote/app-e2e-test-drafts | jq -r '.mainLocationId // empty' || true)
+          [ -n "$n" ] && export DEMO_E2E_NODE="$n"
           if [ -z "$DEMO_E2E_LOGIN" ] || [ -z "$DEMO_E2E_PASSWORD" ] || [ -z "$DEMO_E2E_NODE" ]; then echo "::error::the DEMO_E2E_* secrets are not set"; exit 1; fi
           npx playwright test tests/e2e/pages-edit.pages.spec.ts --project=pages --reporter=line,html
       - uses: actions/upload-artifact@v4

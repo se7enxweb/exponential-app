@@ -2,7 +2,8 @@ name: E2E demo
 
 # End-to-end proof against https://demo.exponential.earth (owner 2026-12-17): sign in with OAuth code + PKCE through the
 # site's own sign-in and consent pages (once per run), then the Linux, web and Android builds each open the
-# "Test drafts" folder, save a draft and discard it. The test account (secrets DEMO_E2E_*) may edit that folder only.
+# "Test drafts" folder (remote id app-e2e-test-drafts; secret DEMO_E2E_NODE only when the lookup fails), save a draft
+# and discard it. The test account (secrets DEMO_E2E_*) may edit that folder only.
 on:
   workflow_dispatch:
   schedule:
@@ -47,6 +48,16 @@ jobs:
           echo "::add-mask::$t"
           echo "E2E_ACCESS_TOKEN=$t" >> "$GITHUB_ENV"
 
+      - name: The Test drafts folder by its remote id (a rebuild of the demo gives it a new node id)
+        env:
+          DEMO_E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
+        run: |
+          n=$(curl -fsS "$DEMO_URL/api/content/v1/content/remote/app-e2e-test-drafts" | jq -r '.mainLocationId // empty' || true)
+          [ -n "$n" ] || n="$DEMO_E2E_NODE"
+          [ -n "$n" ] || { echo "::error::no Test drafts folder (remote id app-e2e-test-drafts) and DEMO_E2E_NODE is not set"; exit 1; }
+          echo "Test drafts: node $n"
+          echo "E2E_NODE=$n" >> "$GITHUB_ENV"
+
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev libsecret-1-dev libjsoncpp-dev libwebkit2gtk-4.0-dev xvfb
@@ -54,16 +65,12 @@ jobs:
       - run: flutter pub get
 
       - name: Linux build
-        env:
-          E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
         run: |
           xvfb-run -a flutter test integration_test/demo_edit_test.dart -d linux \
             --dart-define=E2E_SITE=$DEMO_URL --dart-define=E2E_ACCESS_TOKEN=$E2E_ACCESS_TOKEN --dart-define=E2E_NODE=$E2E_NODE
 
       - name: Web build (Chrome)
         if: ${{ !cancelled() && steps.token.outcome == 'success' }}
-        env:
-          E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
         run: |
           # the test page runs on localhost, an origin the demo's CORS list does not name; the browser of this test
           # skips that check (CORS for the real web app on GitHub Pages is checked by the demo's own answers)
@@ -85,8 +92,6 @@ jobs:
       - name: Android build (emulator)
         if: ${{ !cancelled() && steps.token.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          E2E_NODE: ${{ secrets.DEMO_E2E_NODE }}
         with:
           api-level: 34
           arch: x86_64
