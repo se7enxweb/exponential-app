@@ -96,6 +96,14 @@ export function FieldValue({ name, value, onOpenImage }: { name: string; value: 
           ))}
         </div>
       );
+    case 'taglist':
+      return (
+        <div className="chips">
+          {(value as { id: number; keyword: string }[]).map((tag) => (
+            <Link key={tag.id} className="chip" to={`/search?q=${encodeURIComponent(tag.keyword)}`}>{tag.keyword}</Link>
+          ))}
+        </div>
+      );
     case 'selection':
       return <div className="chips">{(value as { id: number; name: string | null }[]).map((o) => <span key={o.id} className="badge">{o.name}</span>)}</div>;
     case 'authors':
@@ -144,7 +152,7 @@ export function FieldValue({ name, value, onOpenImage }: { name: string; value: 
 
 export function FieldView({ name, label, value, onOpenImage }: { name: string; label?: string; value: unknown; onOpenImage?: (image: Image) => void }) {
   const kind = fieldKind(value);
-  // eztags arrive as the raw stored string (gap G11): hidden, as the spec says, until the contract converts them
+  // the raw stored string of an eztags field stays hidden: Exponential 6.0.15 answers its tags in <field>_tags (G11)
   if (kind === 'empty' || kind === 'object' || kind === 'metadata' || kind === 'tags') return null;
   const showLabel = kind !== 'richtext' && kind !== 'image';
   return (

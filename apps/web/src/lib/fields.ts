@@ -22,11 +22,13 @@ export const isMatrix = (v: unknown): v is Matrix => isObj(v) && has(v, 'columns
 export const isPrice = (v: unknown): v is Price => isObj(v) && has(v, 'price', 'incVat', 'exVat');
 export const isRating = (v: unknown): v is Rating => isObj(v) && has(v, 'average', 'count');
 export const isSelection = (v: unknown): v is SelectionOption => isObj(v) && has(v, 'id', 'name') && Object.keys(v).length === 2;
+/** a tag of an eztags field, as Exponential 6.0.15 answers it in <field>_tags */
+export const isTag = (v: unknown): v is { id: number; keyword: string } => isObj(v) && has(v, 'id', 'keyword', 'parentId', 'pathString') && typeof v['keyword'] === 'string';
 export const isAuthor = (v: unknown): v is { name: string | null; email?: string | null } => isObj(v) && 'name' in v && Object.keys(v).length <= 3 && !('id' in v);
 
 export type FieldKind =
   | 'empty' | 'text' | 'number' | 'boolean' | 'date' | 'richtext' | 'image' | 'reference' | 'references' | 'file' | 'link' | 'enhancedlink'
-  | 'metadata' | 'geo' | 'matrix' | 'price' | 'rating' | 'selection' | 'authors' | 'tags' | 'list' | 'object';
+  | 'metadata' | 'geo' | 'matrix' | 'price' | 'rating' | 'selection' | 'authors' | 'tags' | 'taglist' | 'list' | 'object';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?$/;
 /** the stored string of an eztags field: ids|#keywords|#parent ids|#locales */
@@ -44,6 +46,7 @@ export function fieldKind(value: unknown): FieldKind {
   if (Array.isArray(value)) {
     if (value.length === 0) return 'empty';
     if (value.every(isReference)) return 'references';
+    if (value.every(isTag)) return 'taglist';
     if (value.every(isSelection)) return 'selection';
     if (value.every(isAuthor)) return 'authors';
     return 'list';

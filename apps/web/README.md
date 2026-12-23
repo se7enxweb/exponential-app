@@ -101,7 +101,8 @@ All are in `docs/spec.md` section 18; nothing is faked.
 - **G2 OAuth client**: sign-in needs a public client for the redirect `https://se7enxweb.github.io/exponential-app/web/oauth/callback`.
 - **G14 classes closed to anonymous readers**: field labels come from the field identifiers, class filter chips are
   hidden for anonymous readers.
-- **G11 eztags as a raw string**: such fields are hidden, as the spec says.
+- **G11 eztags as a raw string**: the raw string stays hidden; the tags Exponential 6.0.15 answers in `<field>_tags`
+  are shown as chips that search for the keyword.
 - **G15 operations 404**: treated as "no feature sets".
 - **G3, G4, G5**: local drafts list, one server draft per session without DraftEditing, no translation removal.
 
